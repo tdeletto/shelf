@@ -1,4 +1,4 @@
-# Shelf design spec v1: "Menu with Liner pages"
+# Shelf design spec v1.1: "Menu with Liner pages"
 
 Files in `/home/user/shelf/design/`:
 
@@ -13,6 +13,33 @@ Files in `/home/user/shelf/design/`:
 | `shots/` | Screenshots of `reference.html` at deviceScaleFactor 1. QA compares the build against these. |
 
 Artwork in the reference is placeholder. The dashed "Spotify logo" box marks where the official logo asset goes.
+
+---
+
+## Changes in v1.1 (after QA)
+
+- **Contrast (D-1):** `--accent-tint` is now opaque, `#E6EBF5` light and `#222D42` dark. It was translucent before, which made the remote output pill 4.38:1 on the ground. The pill now reads 4.86:1 and 5.70:1 on any background. §6 lists every pair against both ground and surface.
+- **Keyboard (D-2):** plain letters in lists only do type-to-jump. Single-letter actions moved to Shift + letter. See §4.2.
+- **Matching the build:**
+  - Redirect URI is the app's own directory URL (D-3).
+  - Paths are relative (D-4).
+  - Settings › Account shows display name, avatar, "Signed in to Spotify" and the Premium note, with no email or plan (D-5).
+  - Playlists can't be saved or added; Shelf doesn't request `playlist-modify-public` (D-6).
+- **Narrow screens and zoom (D-7):** behaviour below 360px and at 200% zoom is specified, with frames 19 and 20 in the reference.
+- **Smaller fixes:**
+  - Toast placement over sheets and Now Playing (D-8).
+  - Albums sort (D-9).
+  - Pointer-fine target sizes (D-10).
+  - The popover is non-modal (D-11).
+  - Picker note covers tablets (D-12).
+  - Genre removal has Undo (D-13).
+  - Screens without the bar are listed (D-14).
+  - Rows with a toggle use a list pattern rather than a listbox, with a reachable button (B-1).
+  - Back-label collision (B-6).
+  - Page-level errors on the Genre page (B-4).
+  - Guard against the long-press click on a new scrim (B-10).
+  - Copy for 404 editorial playlists (B-11).
+- **New icon:** `sort` in `icons.svg`. Nothing else in `tokens.css`, `icons.svg`, `icon.svg` or `fonts/` changed.
 
 ---
 
@@ -70,6 +97,14 @@ Everywhere: now-playing bar with output pill → Output picker
 - The A–Z fast index is on the right edge (§9.3). Show it only when the list has more than 30 items.
 - **Artists:** text rows. The title is the name, the count on the right is "N albums" in the library (or "N songs" if the artist has no saved albums), then a chevron.
 - **Albums:** art rows. Title is the album, subtitle is the artist, then a chevron.
+  - **Sort (D-9):** a `sort` icon button on the right of the top bar (label "Sort albums: Title") opens a small sheet on phone or a popover on desktop. It is a radio list with a check on the current option:
+    - **Title** (A–Z, default);
+    - **Artist** (A–Z by artist, then year);
+    - **Year, newest first**;
+    - **Recently added**.
+  - Store the choice locally.
+  - Section headers follow the sort: letters for Title and Artist; decades ("1970s") for Year; "This month", "Earlier this year", then years for Recently added.
+  - The A–Z index only shows for Title and Artist. Type-to-jump always matches the album title.
 - **Songs:** text rows. Title is the song, subtitle is "Artist · Album". There is no chevron: tapping a row plays it, with the rest of the list as the queue. The ⋯ menu (long-press, or right-click on desktop) offers: Go to album, Go to artist, Add to queue, Remove from library, Open in Spotify.
 
 ### 2.3 Artist page (liner style)
@@ -107,7 +142,7 @@ Same as the liner page, with these differences:
 - If there is a description, show it in Newsreader italic 16/24 ink-2, at most 3 lines with "More" to expand. Strip any HTML.
 - The meta line is "24 songs · 1 hr 32 min".
 - Track rows add the artist as a second line (14 ink-2), so rows are 60px.
-- Instead of following, the in-library toggle saves the playlist.
+- **No save toggle (D-6).** Shelf does not request `playlist-modify-public`, because that scope would also allow editing the user's public playlists. So the actions row is Play, Shuffle and ⋯ (Add to queue, Open in Spotify, Copy link). To save a playlist, use Open in Spotify.
 - Load tracks 50 per page as the user scrolls. Show skeleton rows at the end while the next page loads.
 
 ### 2.6 Genres
@@ -117,7 +152,7 @@ The Personal tier has no artist genres, so genres cannot group the library. Inst
 **Genres list.** A card of text rows with no counts and a chevron. The top bar has "Edit" on the right as a text button in accent-text.
 
 - **Seed list (20):** Ambient, Blues, Classical, Country, Dance, Electronic, Folk, Funk, Hip hop, Indie, Jazz, Latin, Metal, Pop, Punk, R&B, Reggae, Rock, Singer-songwriter, Soul.
-- **Edit mode:** each row gets a remove-circle (ink-2) on the left and a drag handle on the right. The last row is "+ Add genre", which opens a text field with placeholder "Genre name, e.g. shoegaze". "Done" replaces "Edit". Keyboard reorder: with the row focused, Alt+↑ / Alt+↓.
+- **Edit mode:** each row gets a remove-circle (ink-2) on the left and a drag handle on the right. The last row is "+ Add genre", which opens a text field with placeholder "Genre name, e.g. shoegaze". "Done" replaces "Edit". Keyboard reorder: with the row focused, Alt+↑ / Alt+↓. Removing a genre happens at once and shows the toast "Removed Folk" with **Undo** (D-13), restoring it to its old position.
 - Store the list locally.
 - **Empty list:** "No genres" / "Add a genre to browse it across Spotify." with the button "Add genre".
 
@@ -128,6 +163,7 @@ The Personal tier has no artist genres, so genres cannot group the library. Inst
 - "Show more artists" sits below the card as a text button in accent-text, centred, 44px tall.
 - **Section "Songs":** the same, with the subtitle "Artist". Tapping plays the song. Rows have an Add toggle, and "Show more songs" sits below.
 - Albums cannot be filtered by genre, so this page has no Albums section.
+- **Errors (B-4):** a 403, quota or 5xx response replaces the **whole page body** (below the scope note) with one state block. Never show one per section, never leave empty cards under the headings, and don't also show a toast for the same error.
 - **No results:** "Nothing found for Folk" / "Spotify has no artists or songs tagged with this genre. Try a broader name." Do not count this as an error.
 
 ### 2.7 Search
@@ -136,7 +172,7 @@ The Personal tier has no artist genres, so genres cannot group the library. Inst
 - **Tabs:** All · Artists · Albums · Songs · Playlists, as text tabs. The active tab is ink with a 2px ink underline; the others are ink-2.
 - **All tab:** a section for each type, each showing at most 3 rows, with "Show all" on the right of the section header, which switches to that tab.
 - **Type tabs:** 10 results per request. A "Show more" text button sits below the card and fetches the next 10. Never use infinite scroll.
-- **Rows:** art (none for songs), title and subtitle, and on the right an **Add toggle**: add-circle in ink-2 that becomes in-library in accent-text.
+- **Rows:** art (none for songs), title and subtitle, and on the right an **Add toggle**: add-circle in ink-2 that becomes in-library in accent-text. **Playlist results have no Add toggle (D-6)**: they open the playlist, with a chevron.
   - One tap adds: the result is saved or followed, and the toast "Added to your library" appears with "Undo". Removing shows "Removed from your library" with "Undo".
   - Tapping the row opens the item. Tapping a song row plays it.
 - **Before typing:** "Search all of Spotify" / "Find artists, albums, songs and playlists. Add anything to your library in one tap." Recent searches are stored locally (up to 8) as text rows with a clear-all text button.
@@ -150,7 +186,7 @@ The Personal tier has no artist genres, so genres cannot group the library. Inst
    - left: chevron-down button;
    - centre: two lines, caps "PLAYING FROM ALBUM" (or PLAYLIST, ARTIST, LIBRARY, SEARCH) at 11/14 ink-2, then the context name at 14/500;
    - right: queue button (opens Up next).
-2. **Art:** full width, square, unaltered. Size it `min(100vw − 32px, 100dvh − 460px)` and centre it horizontally on short screens.
+2. **Art:** full width, square, unaltered. Size it `min(100vw − 32px, 100dvh − 420px)` and centre it horizontally on short screens. At a 320 × 568 viewport this gives about 148px, which is fine.
 3. **Title block:**
    - title in Newsreader 26/30 on one line, with an ellipsis if too long;
    - artist in Newsreader italic 18/24, linking to the artist;
@@ -162,6 +198,8 @@ The Personal tier has no artist genres, so genres cannot group the library. Inst
    - Repeat cycles off → context → track, and the track state uses the repeat-one icon.
 6. **Volume:** volume-low icon, slider, volume-high icon. If the active device reports that volume can't be controlled, hide the row.
 7. **Footer row**, pinned to the bottom: on the left, the full output pill (§9.8). On the right, the Spotify logo slot followed by "Open in Spotify".
+   - **Below 360px wide (D-7),** the footer stacks: the pill on the first line, left-aligned with a full name up to 200px, then the attribution on a second line.
+   - **At 200% zoom (D-7),** the top-bar centre column is `min-width: 0` and both lines ellipsize. When the caps line can't fit beside the 44px buttons (centre column narrower than 120px, or root font-size ≥ 150%), hide "PLAYING FROM …" and keep only the context name. Text never overlaps the buttons.
 
 **Desktop:** Now Playing shows in the right pane: art 360, the same text stack, and transport in the bar.
 
@@ -169,10 +207,10 @@ The Personal tier has no artist genres, so genres cannot group the library. Inst
 
 ### 2.9 Output picker ("Play on")
 
-The picker is a **bottom sheet** on phone and tablet, and a **popover** on desktop: 360 wide, anchored 8px above the output pill, right-aligned with it. Open it from any output pill, or press `O`.
+The picker is a **bottom sheet** on phone and tablet, and a **popover** on desktop: 360 wide, anchored 8px above the output pill, right-aligned with it. Open it from any output pill, or press Shift + O.
 
 - **Header:** "Play on" (17/600) with a refresh icon button on the right. While refreshing, the icon rotates once (600ms; none under reduced motion) and the list shows skeleton device rows.
-- **Phone-only note** at the top, shown only when no device of type Smartphone appears in the list: "Phones play through the Spotify app. Open it once and this phone appears here." followed by the inline link "Open Spotify" (deep link `spotify:`). Never show the note on desktop.
+- **Phone and tablet note** at the top. Show it wherever the Web Playback SDK isn't offered (phones and tablets), and only when no Smartphone or Tablet device appears in the list. Copy (D-12): "Phones and tablets play through the Spotify app. Open it once and this device appears here." followed by the inline link "Open Spotify" (deep link `spotify:`). Never show the note on desktop.
 - **Device rows**, 64px: 40px circular tile with the device icon, name (16/500), type line (14 ink-2), and a check on the right for the active device.
   - The active row gets an accent tile with a white icon and the name in accent-text. Under it sits a volume row: slider plus a number 0–100.
   - **Type line copy:** Speaker → "Speaker"; "Google Nest speaker" or "Cast device" when the name or type suggests it; group → "Speaker group"; Computer → "Computer · Spotify app"; Smartphone → "Phone · Spotify app"; TV → "TV"; this SDK player → "Plays here, in Shelf".
@@ -188,7 +226,10 @@ A menu-style screen of cards:
 
 - **Appearance:** a 3-option segmented control, Match system · Light · Dark.
 - **Library:** the row "Last updated" with the value "2 hours ago", then "Refresh library" as an accent text row, then "Clear cached library" (text row, ink).
-- **Account:** the Spotify display name and email (from `/me`), "Product: Premium", then "Sign out" (ink text plus sign-out icon).
+- **Account (D-5):** Personal-tier `/me` gives no email or plan, and Shelf doesn't request `user-read-email` or `user-read-private`. The card holds:
+  1. A row with a 40px circular avatar: the first profile image if present, unaltered with `object-fit: cover` (profile photos are not cover art). Otherwise the first letter of the name in ink-2 on `--tile`. Then `display_name` (17/500), falling back to "Spotify account", and the subtitle "Signed in to Spotify".
+  2. A wrapping 14/20 ink-2 note: "Playback control needs Spotify Premium on this account. Browsing works without it."
+  3. "Sign out", an ink row with the sign-out icon on the right. It asks first, in a small sheet: "Sign out of Shelf?" / "Your cached library and settings on this device are cleared." / [Sign out] [Cancel].
 - **Spotify app:** the Client ID, masked as "•••• 3f9a" with a "Change" button, and the Redirect URI with a Copy button. Below them, "Open developer dashboard ↗" and the line "Up to 5 extra people can use your app. Add them under User Management."
 - **About:** "Shelf 1.0", then "Content from Spotify" with the logo slot, then "Open Spotify ↗". Fine print: "Shelf is not made by Spotify. Album art and metadata belong to their owners."
 
@@ -199,10 +240,11 @@ A menu-style screen of cards:
   1. Open the **Spotify Developer Dashboard ↗** and choose **Create app**.
   2. Name it anything. Under APIs, tick **Web API** and **Web Playback SDK**.
   3. Add this Redirect URI, exactly: a tile with the URI and a **Copy** button.
-     - The app computes the URI as `location.origin + "/callback"`.
+     - **The URI is the app's own directory URL (D-3):** `new URL('./', location.href).href`, for example `https://name.github.io/shelf/`, including the trailing slash. Never use `origin + "/callback"`, which breaks when Shelf is served from a sub-path.
      - The URI wraps instead of truncating. Allow breaks after `//` and before each `/`.
      - After Copy, the button reads "Copied" for 2s and a toast says "Redirect URI copied".
      - If the origin is `http://localhost`, show this under the tile in 13 ink-2: "Spotify doesn't accept localhost. Open Shelf at http://127.0.0.1:PORT instead."
+     - If the origin is plain `http://` and not a loopback address, show: "Spotify needs an https:// address. Open Shelf over https to connect."
   4. Save, then copy the app's **Client ID** into the box below.
 - **Input:** "Client ID", 48px tall, with placeholder "32 letters and numbers". It validates 32 hex characters.
   - When invalid on blur, show 13px ink text with an alert icon: "That doesn't look like a Client ID. It's 32 letters and numbers, shown on your app's page."
@@ -275,27 +317,31 @@ There is exactly one selection bar per list. On touch the bar appears on press a
 
 ### 4.2 Keyboard map (desktop and any hardware keyboard)
 
+**Rule (D-2):** inside a list, plain letters and digits only do type-to-jump, and never change anything. Every single-key action uses **Shift + letter**, so it works the same whether or not a list has focus. Shortcuts do nothing while a text field has focus, except Esc.
+
 | Key | Action |
 |---|---|
-| ↑ / ↓ | Move selection in the focused list (wraps: no; holds: repeat) |
+| ↑ / ↓ | Move selection in the focused list (no wrapping; holding the key repeats) |
 | Page Up / Page Down, Home / End | Jump a screen, or to the first or last item |
 | Enter / → | Open the selected item (drill in). On a song or track row: play it |
 | Backspace / Esc / ← | Back one level (Esc closes a sheet, popover or Now Playing first) |
-| Space | Play / pause (except when a text field has focus) |
+| Space | Play / pause, when focus is not in a text field. Never type-to-jump |
 | Ctrl/Cmd + → / ← | Next / previous track |
 | Ctrl/Cmd + ↑ / ↓ | Volume up / down 5 |
 | Shift + → / ← | Seek ±10 s |
 | / | Open Search and focus the field |
-| Letters / digits | Type-ahead in the focused list: jumps to the first item starting with the typed string; the buffer resets after 700ms |
-| O | Open the output picker |
-| N | Open Now Playing |
-| Q | Open Up next |
-| S / R | Toggle shuffle / cycle repeat |
-| L | Add or remove the selected item, or the current track, from the library |
+| Letters / digits | Type-to-jump in the focused list: jumps to the first item starting with the typed string; the buffer resets after 700ms. Outside a list they do nothing |
+| Shift + O | Open the output picker |
+| Shift + N | Open Now Playing |
+| Shift + Q | Open Up next |
+| Shift + S | Toggle shuffle |
+| Shift + R | Cycle repeat |
+| Shift + L | Add or remove the selected item from the library. With no list focused, it applies to the current track. The Undo toast always follows |
+| Shift + A | Albums sort menu (on Albums) |
 | Tab | Move between regions: menu → pane → bar |
-| ? | Shortcut overlay (sheet listing this table) |
+| ? (Shift + /) | Shortcut overlay (sheet listing this table) |
 
-Lists use `role="listbox"` with roving `aria-activedescendant` (see §7), so arrows work without a Tab stop per row.
+Lists without inline controls use `role="listbox"` with roving `aria-activedescendant` (see §7), so arrows work without a Tab stop per row.
 
 ### 4.3 Pointer, wheel and touch
 
@@ -334,44 +380,43 @@ All motion is short and directional. Under `prefers-reduced-motion: reduce` ever
 
 ## 6. Colour and contrast (WCAG 2.2 AA)
 
+Every text colour is checked against **both** the ground and the surfaces it can sit on. Ratios are listed as *ground / surface* (dark: *ground / surface / surface-2*). Opaque fills (accent, tint, ink, toast) give the same ratio wherever they sit.
+
 ### 6.1 Light theme
 
-| Pair | Ratio | Use |
+| Text / element | On ground #F1EEE8 / surface #FFFFFF | Use |
 |---|---|---|
-| ink #17150F on ground #F1EEE8 | 15.76 | titles, body |
-| ink on surface #FFFFFF | 18.25 | rows |
-| ink-2 #5F5950 on ground | 5.98 | meta, section headers, captions |
-| ink-2 on surface | 6.93 | subtitles, counts |
-| accent-text #1F5FD1 on ground | 5.02 | links |
-| accent-text on surface | 5.81 | add toggles, links in cards |
+| ink #17150F | 15.76 / 18.25 | titles, body |
+| ink-2 #5F5950 | 5.98 / 6.93 | meta, subtitles, counts, section headers |
+| ink-2 on hover tint (ground / surface) | 5.11 / 6.41 | hovered rows |
+| accent-text #1F5FD1 | 5.02 / 5.81 | links, add toggles, Show more |
+| playing #A3402B | 5.45 / 6.31 | current track |
 | white on accent #1F5FD1 | 5.81 | selection bar title |
 | on-accent-2 (white 86%) on accent | 4.75 | selection bar subtitle |
-| playing #A3402B on ground | 5.45 | current track in liner |
-| playing on surface | 6.31 | current item in rows |
+| **accent-text on accent-tint #E6EBF5 (opaque)** | **4.86** | remote output pill, everywhere |
 | on-ink #F1EEE8 on ink | 15.76 | solid buttons, banner, A–Z bubble |
-| toast action #9DBBF5 on toast #17150F | 9.44 | "Undo" |
-| accent-text on accent tint (pill) | 5.03 | remote output pill |
-| ink on tile #F1EEE8 | 15.76 | redirect URI |
-| *Non-text:* ink-3 #8A847A chevron on surface | 3.71 | ≥3 ✓ |
-| *Non-text:* focus #1F5FD1 on ground | 5.02 | ≥3 ✓ |
+| toast-fg on toast #17150F / action #9DBBF5 | 15.76 / 9.44 | toast text / "Undo" |
+| ink / ink-2 on tile #F1EEE8 | 15.76 / 5.98 | redirect URI, segmented control |
+| *Non-text:* ink-3 #8A847A chevrons, unavailable letters | 3.20 / 3.71 | ≥3 ✓ |
+| *Non-text:* focus ring #1F5FD1 | 5.02 / 5.81 | ≥3 ✓ |
 
 ### 6.2 Dark theme
 
-| Pair | Ratio | Use |
+| Text / element | On ground #12110F / surface #1C1A17 / surface-2 #24221E | Use |
 |---|---|---|
-| ink #EEEAE2 on ground #12110F | 15.73 | |
-| ink on surface #1C1A17 | 14.47 | |
-| ink on surface-2 #24221E | 13.23 | sheets |
-| ink-2 #A8A196 on ground / surface / surface-2 | 7.37 / 6.78 / 6.20 | |
-| accent-text #7FA6F5 on ground / surface-2 | 7.80 / 6.56 | |
+| ink #EEEAE2 | 15.73 / 14.47 / 13.23 | |
+| ink-2 #A8A196 | 7.37 / 6.78 / 6.20 | |
+| ink-2 on hover / press tint | 6.03 / 5.99 | |
+| accent-text #7FA6F5 | 7.80 / 7.17 / 6.56 | |
+| playing #E2876B | 7.11 / 6.54 / 5.98 | |
 | white on accent #2A63CF | 5.55 | |
 | on-accent-2 on accent | 4.55 | |
-| playing #E2876B on ground / surface | 7.11 / 6.54 | |
+| **accent-text on accent-tint #222D42 (opaque)** | **5.70** | remote output pill |
 | on-ink #12110F on ink | 15.73 | solid buttons are light in dark |
-| toast action #1F5FD1 on toast #EEEAE2 | 4.84 | |
-| accent-text on accent tint | 5.62 | |
-| *Non-text:* ink-3 #6F695F chevron on surface | 3.19 | ≥3 ✓ |
-| *Non-text:* focus #7FA6F5 on ground | 7.80 | |
+| toast-fg on toast #EEEAE2 / action #1F5FD1 | 15.73 / 4.84 | |
+| ink / ink-2 on tile #2C2925 | 12.06 / 5.65 | |
+| *Non-text:* ink-3 #6F695F | 3.47 / 3.19 / *2.92* | ≥3 on ground and surface. **Don't use ink-3 on surface-2 (sheets);** use ink-2 there |
+| *Non-text:* focus #7FA6F5 | 7.80 / 7.17 / 6.56 | |
 
 ### 6.3 Slider and theme notes
 
@@ -385,7 +430,14 @@ All motion is short and directional. Under `prefers-reduced-motion: reduce` ever
 
 ## 7. Accessibility
 
-- **Touch targets** are ≥44 × 44 everywhere. Visuals can be smaller (pill 32, chevron 20) while the hit box is 44.
+- **Targets (D-10):**
+  - With `(pointer: coarse)`, or any touch layout (phone, tablet), every target is ≥44 × 44. Visuals can be smaller (pill 32, chevron 20) while the hit box is 44.
+  - With `(pointer: fine)` on desktop, the bar's transport buttons may be 40 × 40. AA requires only 24, and the rest of the controls stay at 44.
+  - Every slider, including the desktop inline scrubber, has a hit area **at least 32px tall** on desktop and 44px on touch. The 4px track is drawn centred inside it.
+- **Rows with an inline control (B-1):** Search results, the Genre page and More on Spotify have Add toggles. Don't nest the button inside a `role="option"`. Use `role="list"` with `listitem`s, each holding two real controls: the row body as a link/button ("Harbour Lights, album by Ida Brennan") and the toggle button ("Add Harbour Lights to library" / "Remove … from library", `aria-pressed`).
+  - Use a roving tabindex: ↑/↓ moves between row bodies, → or Tab moves to that row's toggle, and ← returns.
+  - The visual selection bar is the same.
+- **Menu row labels:** the accessible name must start with the visible text, for example "Artists 160" rather than "Artists, 160", so speech input matches.
 - **Lists:**
   - Use `role="listbox"` + `aria-label` (for example "Albums") on the scroll container's card group and `role="option"` on rows. Set `aria-selected="true"` on the selected row and use `aria-activedescendant` on the focused listbox.
   - Use `aria-setsize` and `aria-posinset` for virtualised lists.
@@ -409,10 +461,15 @@ All motion is short and directional. Under `prefers-reduced-motion: reduce` ever
   | Close sheet | "Close" |
 
 - **Sliders:** native `<input type="range">` styled to the design, with `aria-valuetext` "1:24 of 3:55" for the scrubber and "Volume 60" for volume.
-- **Sheets and popovers:** `role="dialog"`, `aria-modal="true"` on phone, labelled by their heading. Focus moves to the heading on open, is trapped inside, and returns to the opener on close. Esc closes.
+- **Sheets (phone and tablet)** are modal: `role="dialog"`, `aria-modal="true"`, labelled by their heading. Focus moves to the heading on open, is trapped inside, and returns to the opener on close. Esc closes.
+- **The desktop popover (D-11)** is non-modal: `role="dialog"` without `aria-modal`, no scrim, no focus trap.
+  - Focus moves to its heading on open.
+  - It closes on Esc, on an outside click, **or when focus leaves it** (`focusout` to an element outside), returning focus to the pill when closed with Esc.
+  - Global shortcuts (Space, Ctrl+arrows) keep working while it is open, unless focus is inside it.
 - **Focus:** `:focus-visible` gives a 2px `--focus` outline with 2px offset. Never remove outlines without this replacement.
 - **Skip link:** "Skip to now playing", visible on focus, at `--z-skip`.
 - **Reduced motion and transparency:** honoured. The interface has no transparency effects anyway.
+- **Back button (B-6):** the back label is capped at `(bar width − title width) / 2 − 8px` and ellipsizes. If it would be shorter than 48px, show the chevron alone with `aria-label` "Back to …". The back label and title never touch.
 - **Text** resizes to 200% without loss. Rows grow in height (`min-height`, not `height`), and titles ellipsize to one line but the full name goes in `title` and `aria-label`.
 
 ---
@@ -490,6 +547,7 @@ See §3. Height 80, `--surface`.
 - **Visual:** 32 high, pill radius, 1px `--line-strong` border, 16px device icon, then the name in 13/500.
 - **Hit area:** 44 high.
 - **Sizes:** the full pill truncates the name at 160px; the compact pill at 84px.
+- **Icon-only below 360px (D-7):** in the phone compact bar the pill becomes a 32 × 32 circle with just the device icon, in a 44 hit area. It keeps its state fill (remote = `--accent-tint` with an accent-text icon) and its `aria-label` "Output: Kitchen. Change". This keeps the track title readable at 320px.
 
 | State | Look |
 |---|---|
@@ -511,7 +569,8 @@ See §2.9. Hairlines start at 60 so they align with the text.
 ### 9.11 Sheet and popover
 
 - **Sheet:** `--surface-2`, top radius 16, padding `8 16 (16 + safe area)`, a 36 × 4 grabber in `--line-strong`, max height 85dvh, scrolls inside. Scrim `--scrim`; tapping the scrim closes the sheet.
-- **Popover:** 360 wide, radius 12, `--shadow-pop`, no scrim. A click outside or Esc closes it.
+- **Popover:** 360 wide, radius 12, `--shadow-pop`, no scrim. It is non-modal; see §7 for how it closes.
+- **Long-press guard (B-10):** ignore clicks on a newly opened scrim for 300ms after the sheet opens, so lifting the finger after a long-press doesn't close the ⋯ sheet straight away.
 
 ### 9.12 Attribution row (`.attrib`)
 
@@ -528,7 +587,14 @@ See §2.9. Hairlines start at 60 so they align with the text.
 
 ### 9.13 Toast (`.toast`)
 
-- **Box:** sits 12 above the bar, inset 16 (max 420 on desktop, bottom-centred over the pane), min height 48, radius 12, `--toast-bg`/`--toast-fg`, 14/20.
+- **Box:** inset 16 (max 420 on desktop, bottom-centred over the pane), min height 48, radius 12, `--toast-bg`/`--toast-fg`, 14/20.
+- **Placement (D-8):** 12px above the lowest persistent thing at the bottom of the screen:
+  - normally the now-playing bar;
+  - on full-screen Now Playing and Up next, the safe area plus 12;
+  - while a sheet is open, 12 above the sheet's top edge;
+  - with the desktop popover open, the normal position (the popover sits to the right).
+  - The toast layer `--z-toast` is above sheets.
+- **Suppressed:** "Playing on X" is not shown while the output picker is open, because the check mark already says it.
 - **Action:** an optional action in 600 `--toast-action`.
 - **Behaviour:** one toast at a time; a new one replaces the old.
 
@@ -581,11 +647,12 @@ Tone: plain, calm, second person, no exclamation marks, no blame.
 | 429 QUOTA_EXCEEDED | Spotify’s request limit is reached | This app has used its share of requests for now. Your saved library still works. Try again later; Shelf won’t retry on its own. | Back to library |
 | Offline | banner: Offline. Your saved library is still here. | Playback controls are disabled (38%). Lists come from the cache. | |
 | Session expired (refresh failed) | Your Spotify session ended | Reconnect to carry on. Your library and settings are still here. | Reconnect Spotify |
+| Editorial playlist items (403 or 404 on Get Playlist Items) | Spotify doesn’t list these songs | This playlist is made by Spotify, which doesn’t share its track list with apps like Shelf. You can still play it. | Play · Open in Spotify ↗ |
 | Server error 5xx | Spotify didn’t respond | Something went wrong on Spotify’s side (error 502). Try again in a moment. | Try again |
 | 401 once | (silent token refresh; no UI) | | |
 | Redirect mismatch at sign-in | Spotify didn’t accept the Redirect URI | Add this address under Redirect URIs in your app’s settings, exactly as shown, then try again. [URI + Copy] | Try again |
 | Invalid Client ID at sign-in | Spotify doesn’t recognise this Client ID | Check it on your app’s page in the developer dashboard and paste it again. | Change Client ID |
-| Toasts | Added to your library · Removed from your library · Added to queue · Redirect URI copied · Library updated · Playing on Kitchen | | Undo (add/remove only) |
+| Toasts | Added to your library · Removed from your library · Added to queue · Redirect URI copied · Library updated · Playing on Kitchen · Removed Folk | | Undo (add/remove and genre removal) |
 
 Error codes appear only as small ink-2 text under the actions, for example "Error 403". Never use red.
 
@@ -596,7 +663,7 @@ Error codes appear only as small ink-2 text under the actions, for example "Erro
 - **Construction:** 24 × 24 viewBox, `fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"`.
 - **Filled icons:** those marked **filled** use `fill="currentColor" stroke="none"`.
 - **Sizes:** 24 default, 20 in buttons, 16 in the pill and bars indicator, 32 for transport on Now Playing.
-- **Source:** all icons are in `icons.svg` as symbols with the same ids (`<svg class="i"><use href="/icons.svg#play"/></svg>`), or inline them.
+- **Source:** all icons are in `icons.svg` as symbols with the same ids (`<svg class="i"><use href="icons.svg#play"/></svg>`), or inline them.
 
 | id | type | SVG content (inside the 24×24 svg) |
 |---|---|---|
@@ -645,6 +712,7 @@ Error codes appear only as small ink-2 text under the actions, for example "Erro
 | `sun` | stroke | `<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>` |
 | `moon` | stroke | `<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>` |
 | `sign-out` | stroke | `<path d="M9.5 20H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3.5"/><path d="M15.5 16.5L20 12l-4.5-4.5M20 12H9"/>` |
+| `sort` | stroke | `<path d="M4 6h10M4 12h7M4 18h4"/><path d="M18 5v14M14.5 15.5L18 19l3.5-3.5"/>` |
 | `clock` | stroke | `<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>` |
 
 
@@ -654,18 +722,18 @@ Error codes appear only as small ink-2 text under the actions, for example "Erro
 
 - **Mark:** `icon.svg` shows three record spines standing on a shelf, with a fourth leaning on its neighbour. The spine you're playing is rust (#C9573D). The spines and shelf are cream #F1EEE8 on ink #17150F, full bleed. It is original: it has no circle-and-waves (Spotify) and no note or apple (Apple).
 - **Maskable:** all marks are inside the central safe circle (outermost point at r ≈ 184 of 256). One file works for `purpose: "any maskable"`. Export PNGs at 192, 512 and 180 (apple-touch-icon, no transparency).
-- **Favicon:** use the SVG directly (`<link rel="icon" href="/icon.svg" type="image/svg+xml">`).
-- **Manifest:**
+- **Favicon:** use the SVG directly (`<link rel="icon" href="icon.svg" type="image/svg+xml">`).
+- **Manifest (D-4):** all paths are **relative**, so Shelf works from a sub-path such as `/shelf/` on GitHub Pages.
   ```json
   {
     "name": "Shelf", "short_name": "Shelf",
     "description": "Your music library, and nothing else.",
-    "display": "standalone", "start_url": "/", "scope": "/",
+    "display": "standalone", "start_url": "./", "scope": "./",
     "theme_color": "#F1EEE8", "background_color": "#F1EEE8",
     "icons": [
-      { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-      { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-      { "src": "/icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+      { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+      { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+      { "src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
     ]
   }
   ```
@@ -679,10 +747,12 @@ Error codes appear only as small ink-2 text under the actions, for example "Erro
 1. One ground for the whole app. Menus sit on white cards; liner pages sit directly on the ground with no cards.
 2. Blue means selection, focus and the active device only. Rust means playing only. Never use green or red.
 3. Every screen after sign-in has the now-playing bar with the output pill, including when idle ("Choose output").
+   - **Exceptions (D-14):** full-screen Now Playing and Up next on phone, which have their own transport and pill; Setup; Session ended. Sheets cover the bar while open.
 4. On phones, never offer "This browser". Show the Spotify-app note only when no phone device is listed.
 5. Artwork is never cropped, overlaid or rounded beyond 4px. The Spotify logo slot and "Open in Spotify" appear on liner footers, Now Playing, setup and About.
 6. Genres browse the whole catalogue (`genre:"…"` search, artists and songs only, 10 per page, "Show more"), and the copy says so.
 7. Search and catalogue lists page 10 at a time with "Show more". There is no infinite scroll against the API.
-8. On QUOTA_EXCEEDED, show the calm state and never retry automatically. On other 429s, wait for Retry-After and retry at most 3 times.
-9. The redirect URI is shown in full (wrapping, never truncated) with Copy.
-10. Under reduced motion, all durations are 0. Focus rings are always visible for keyboard users.
+8. Plain letters in lists only do type-to-jump. Action keys are Shift + letter.
+9. On QUOTA_EXCEEDED, show the calm state and never retry automatically. On other 429s, wait for Retry-After and retry at most 3 times.
+10. The redirect URI (the app's directory URL) is shown in full (wrapping, never truncated) with Copy.
+11. Under reduced motion, all durations are 0. Focus rings are always visible for keyboard users.

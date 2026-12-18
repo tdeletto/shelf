@@ -54,7 +54,7 @@ const npbar = (o = {}) => `
   <div class="np-progress"><span style="width:${o.p || 36}%"></span></div>
   ${art(0, 'art')}
   <div class="txt"><div class="t">${o.t || 'The Long Way Round'}</div><div class="s">${o.s || 'Ida Brennan'}</div></div>
-  ${pill(o.dev || 'Kitchen', o.devIcon || 'speaker', o.remote !== false, true)}
+  ${o.iconOnly ? `<button class="pill-hit" aria-label="Output: Kitchen. Change"><span class="pill remote icon-only">${ic('speaker')}</span></button>` : pill(o.dev || 'Kitchen', o.devIcon || 'speaker', o.remote !== false, true)}
   <button class="iconbtn" aria-label="Pause">${ic('pause')}</button>
 </div>`;
 const npbarIdle = () => `
@@ -66,7 +66,7 @@ const npbarIdle = () => `
 const frame = (label, inner, o = {}) => `
 <figure class="shot">
   <figcaption>${label}</figcaption>
-  <div class="frame" data-theme="${o.theme || 'light'}"><div class="app">${inner}</div>${o.overlay || ''}<div class="homeind"></div></div>
+  <div class="frame${o.cls ? ' ' + o.cls : ''}" data-theme="${o.theme || 'light'}"><div class="app">${inner}</div>${o.overlay || ''}<div class="homeind"></div></div>
 </figure>`;
 
 // ---------- data ----------
@@ -110,7 +110,7 @@ ${o.banner || ''}
 ${o.idle ? npbarIdle() : npbar()}`;
 
 const AZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'.split('');
-const azIndex = (dim = 'QXZ#') => `<nav class="az" aria-label="Jump to letter">${AZ.map(l => `<span class="${dim.includes(l) ? 'dim' : ''}">${l}</span>`).join('')}</nav>`;
+const azIndex = (dim = 'QXZ#', compact = false) => `<nav class="az" aria-label="Jump to letter">${AZ.map((l, i) => compact && i % 2 && l !== '#' ? `<span class="dot">•</span>` : `<span class="${dim.includes(l) ? 'dim' : ''}">${l}</span>`).join('')}</nav>`;
 
 const albumRows1 = [
   ['A', [[0 + 4, 'Afterglow Avenue', 'The Low Lanterns'], [2, 'All the Quiet Rooms', 'Ida Brennan'], [6, 'Atlas of Small Things', 'Marlowe &amp; Finch']]],
@@ -127,7 +127,7 @@ const albumGroups = (groups, o = {}) => groups.map(([L, items]) => `
   ${card(items.map(([n, t, s, f], k) => row({ t, s, artN: n, sel: f === 'selplay' || (o.selFirst && L === 'A' && k === 0), playing: f === 'selplay', hover: o.hoverRow && L === 'B' && k === 1 })))}`).join('');
 
 const scrAlbums = (o = {}) => `
-${topbar(back('Music'), 'Albums', '')}
+${topbar(back('Music'), 'Albums', iconbtn('sort', 'Sort albums: A to Z'))}
 <main class="scroll has-az">${albumGroups(o.groups || albumRows1, o)}</main>
 ${azIndex()}
 ${npbar()}`;
@@ -211,7 +211,7 @@ const devRow = (icon, name, sub, active) => `
 
 const pickerBody = (o = {}) => `
   <div class="sheet-head"><h2 id="pk">Play on</h2>${iconbtn('refresh', 'Refresh devices')}</div>
-  ${o.phoneNote ? `<p class="note">Phones play through the Spotify app. Open it once and this phone appears here. <button class="link">Open Spotify</button></p>` : ''}
+  ${o.phoneNote ? `<p class="note">Phones and tablets play through the Spotify app. Open it once and this device appears here. <button class="link">Open Spotify</button></p>` : ''}
   <div class="devs" role="listbox" aria-labelledby="pk">
     ${devRow('speaker', 'Kitchen', 'Google Nest speaker', true)}
     ${devRow('speaker-group', 'Downstairs', 'Speaker group · 3 speakers')}
@@ -241,7 +241,7 @@ const scrSetup = () => `
       <li><span class="sn">1</span><div>Open the <a href="#">Spotify Developer Dashboard ${ic('external')}</a> and choose <b>Create app</b>.</div></li>
       <li><span class="sn">2</span><div>Name it anything. Under APIs, tick <b>Web API</b> and <b>Web Playback SDK</b>.</div></li>
       <li><span class="sn">3</span><div>Add this Redirect URI, exactly:
-        <div class="uri"><span class="uri-v">https://shelf.example.com<wbr>/callback</span><button class="btn outline sm">${ic('copy')}Copy</button></div></div></li>
+        <div class="uri"><span class="uri-v">https://name.github.io<wbr>/shelf/</span><button class="btn outline sm">${ic('copy')}Copy</button></div></div></li>
       <li><span class="sn">4</span><div>Save, then copy the app’s <b>Client ID</b> into the box below.</div></li>
     </ol>
     <label class="field-l" for="cid">Client ID</label>
@@ -373,6 +373,43 @@ ${empty('sign-out', 'Your Spotify session ended', 'Reconnect to carry on. Your l
 <div class="btn-col"><button class="btn solid">Reconnect Spotify</button></div>
 </main>`;
 
+
+const scrNowNarrow = () => scrNow().replace('<div class="np-foot">', '<div class="np-foot narrow">');
+const scrAlbumNarrow = () => `
+${topbar(back('Music'), 'Albums', iconbtn('sort', 'Sort albums: A to Z'))}
+<main class="scroll has-az">${albumGroups(albumRows1)}</main>
+${azIndex('QXZ#', true)}
+${npbar({ iconOnly: true })}`;
+
+const seg = (opts, on) => `<div class="seg" role="radiogroup" aria-label="Appearance">${opts.map(o => `<button role="radio" aria-checked="${o === on}" class="${o === on ? 'on' : ''}">${o}</button>`).join('')}</div>`;
+const scrSettings = () => `
+${topbar(back('Music'), 'Settings', '')}
+<main class="scroll">
+  <h2 class="sect">Appearance</h2>
+  <div class="card pad-s">${seg(['Match system', 'Light', 'Dark'], 'Match system')}</div>
+  <h2 class="sect">Account</h2>
+  ${card([
+    `<div class="row acct"><span class="avatar" aria-hidden="true">M</span><div class="txt"><div class="t">Maya Brennan</div><div class="s">Signed in to Spotify</div></div></div>`,
+    `<div class="row"><div class="txt"><div class="s wrap">Playback control needs Spotify Premium on this account. Browsing works without it.</div></div></div>`,
+    `<div class="row"><div class="txt"><div class="t">Sign out</div></div>${ic('sign-out', 'chev')}</div>`,
+  ])}
+  <h2 class="sect">Library</h2>
+  ${card([row({ t: 'Last updated', count: '2 hours ago', chev: false }), `<div class="row"><div class="txt"><div class="t link-t">Refresh library</div></div></div>`])}
+  <h2 class="sect">Spotify app</h2>
+  ${card([row({ t: 'Client ID', count: '•••• 3f9a', chev: true })])}
+</main>
+${npbar()}`;
+
+const sortSheet = () => `
+<div class="scrim"></div>
+<section class="sheet" role="dialog" aria-modal="true" aria-labelledby="srt">
+  <div class="grabber"></div>
+  <div class="sheet-head"><h2 id="srt">Sort albums</h2></div>
+  <div class="devs" role="radiogroup" aria-labelledby="srt">
+    ${['Title', 'Artist', 'Year, newest first', 'Recently added'].map((t, i) => `<div class="dev sortopt" role="radio" aria-checked="${i === 0}"><div class="txt"><div class="t">${t}</div></div>${i === 0 ? ic('check', 'tick') : ''}</div>`).join('')}
+  </div>
+</section>`;
+
 // ---------- desktop ----------
 const desktop = (theme = 'light', pop = false, cap = 'Desktop · 1280 × 800 · menu column + liner pane + persistent bar') => `
 <figure class="shot">
@@ -380,7 +417,7 @@ const desktop = (theme = 'light', pop = false, cap = 'Desktop · 1280 × 800 · 
   <div class="frame desk-frame" data-theme="${theme}">
     <div class="app desk">
       <aside class="d-menu">
-        ${topbar(back('Music'), 'Albums', iconbtn('search', 'Search (/)'))}
+        ${topbar(back('Music'), 'Albums', iconbtn('sort', 'Sort albums: A to Z') + iconbtn('search', 'Search (/)'))}
         <div class="scroll has-az">${albumGroups(albumRowsH)}</div>
         ${azIndex()}
       </aside>
@@ -523,7 +560,7 @@ const html = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Shelf · visual reference v1</title>
+<title>Shelf · Shelf · visual reference v1.1</title>
 <link rel="stylesheet" href="tokens.css">
 <style>
 ${css}
@@ -532,7 +569,7 @@ ${css}
 <body>
 <div class="page">
   <header class="page-head">
-    <div><span class="wordmark">Shelf</span><span class="ph-sub">Visual reference v1 · Menu with Liner pages</span></div>
+    <div><span class="wordmark">Shelf</span><span class="ph-sub">Visual reference v1.1 · Menu with Liner pages</span></div>
     <p>Static reference for build and QA. Artwork is placeholder; real covers are shown unaltered. The dashed “Spotify logo” box is a slot for the official asset.</p>
   </header>
 
@@ -562,6 +599,14 @@ ${css}
     ${frame('14 · Request limit reached', scrQuota())}
     ${frame('15 · Offline banner + rate-limit toast', scrOffline())}
     ${frame('16 · Session ended', scrExpired())}
+  </div>
+
+  <h2 class="row-title">Phone · settings, sort, narrow (320 × 568)</h2>
+  <div class="strip">
+    ${frame('17 · Settings', scrSettings())}
+    ${frame('18 · Albums sort sheet', scrAlbums(), { overlay: sortSheet() })}
+    ${frame('19 · 320 px: icon-only pill in bar', scrAlbumNarrow(), { cls: 'narrow' })}
+    ${frame('20 · 320 px: Now Playing, footer wraps', scrNowNarrow(), { cls: 'narrow' })}
   </div>
 
   <h2 class="row-title">Desktop</h2>

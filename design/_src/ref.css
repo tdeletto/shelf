@@ -158,7 +158,7 @@ body { background: #DCD8D0; font-family: var(--font-sans); color: #17150F; -webk
 .np-from { display: flex; flex-direction: column; align-items: center; }
 .np-from .caps { font: var(--w-semi) 11px/14px var(--font-sans); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--ink-2); }
 .np-from .from { font: var(--w-medium) var(--fs-meta)/18px var(--font-sans); }
-.np-art { width: 100%; aspect-ratio: 1; border-radius: var(--r-art); overflow: hidden; }
+.np-art { width: min(100%, calc(844px - 44px - 420px)); align-self: center; aspect-ratio: 1; border-radius: var(--r-art); overflow: hidden; }
 .np-head { display: flex; align-items: flex-start; gap: 8px; margin-top: 20px; }
 .np-head .txt { flex: 1; min-width: 0; }
 .np-head .lib { margin: -4px -10px 0 0; }
@@ -326,3 +326,25 @@ body { background: #DCD8D0; font-family: var(--font-sans); color: #17150F; -webk
 .sw small { display: block; color: var(--ink-2); font-size: 12px; }
 .steps li > div { min-width: 0; }
 .l-actions > .iconbtn:last-child { margin-right: -10px; }
+
+/* v1.1 additions */
+.frame.narrow { width: 320px; height: 568px; border-radius: 20px; }
+.frame.narrow .np-art { width: min(100%, calc(568px - 44px - 380px)); }
+.frame.narrow .np-head { margin-top: 12px; }
+.frame.narrow .transport { margin-top: 0; }
+.frame.narrow .volume { margin-top: 0; }
+.pill.icon-only { width: 32px; padding: 0; justify-content: center; }
+.np-foot.narrow { flex-direction: column; align-items: flex-start; gap: 0; }
+.np-foot.narrow .open-sp { min-height: 36px; }
+.tb-r { gap: 0; }
+.seg { display: flex; background: var(--tile); border-radius: var(--r-sel); padding: 3px; }
+.seg button { flex: 1; height: 38px; border-radius: 6px; font: var(--w-medium) var(--fs-meta)/1 var(--font-sans); color: var(--ink-2); }
+.seg button.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(23,21,15,.12); }
+.card.pad-s { padding: 8px; }
+.avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--tile); display: grid; place-items: center; font: var(--w-semi) 16px/1 var(--font-sans); color: var(--ink-2); flex: none; }
+.row .s.wrap { white-space: normal; padding: 10px 0; }
+.link-t { color: var(--accent-text); }
+.sortopt { min-height: 52px; }
+.sortopt + .sortopt::before { left: 8px !important; }
+.az .dot { color: var(--ink-3); }
+.frame.narrow .az span { height: 12px; line-height: 12px; }
