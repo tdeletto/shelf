@@ -19,7 +19,7 @@ export default function genre(ctx) {
 
   function section(type, title, moreLabel, desc) {
     const items = [];
-    const list = listbox({ ctx, scroller: scroll, label: title, items, virtual: false, row: (it, i) => desc(it, i, items) });
+    const list = listbox({ ctx, scroller: scroll, label: title, items, virtual: false, actions: true, row: (it, i) => desc(it, i, items) });
     lists.push(list);
     const status = h('div', skeleton({ rows: 3, art: type === 'artist' }));
     const more = h('button.more-btn', { type: 'button', hidden: true, on: { click: () => load() } }, moreLabel);
@@ -40,22 +40,41 @@ export default function genre(ctx) {
         checkEmpty();
       } catch (e) {
         if (!alive) return;
-        status.replaceChildren(errorState(e, () => { status.replaceChildren(skeleton({ rows: 3 })); load(); }));
         more.hidden = true;
+        if (offset === 0) { status.replaceChildren(); pageError(e); return; }
+        // A later page failed: say so once, under this section, without a full error block.
+        status.replaceChildren(h('p.inline-err', { role: 'status' }, e.message || 'Couldn’t load more.'));
+        more.hidden = false;
       } finally { more.disabled = false; }
     }
+    sec.reload = () => { status.replaceChildren(skeleton({ rows: 3, art: type === 'artist' })); load(); };
     load();
     return sec;
   }
 
-  const content = h('div',
-    h('p.scope', icon('search'), h('span', `${name} from all of Spotify, not just your library. Add what you like.`)),
+  // First-page failures share one page-level error state (not one per section).
+  let errShown = false;
+  function pageError(e) {
+    if (errShown) return;
+    errShown = true;
+    content.hidden = true;
+    const box = h('div.genre-err');
+    box.append(errorState(e, () => { errShown = false; box.remove(); content.hidden = false; secs.forEach((x) => x.reload()); }));
+    scroll.append(box);
+  }
+
+  let content = null;
+  const secs = [
     section('artist', 'Artists', 'Show more artists', (a) => artistDesc(a, { lib: true, sub: library.isFollowed(a.id) ? 'In your library' : 'Artist' })),
     section('track', 'Songs', 'Show more songs', (t, i, all) => songDesc(t, {
       lib: true,
       sub: (t.artists || []).map((a) => a.name).join(', '),
       play: () => player.playUris(all.slice(i, i + 100).map((x) => x.uri), 0, { item: hintOf(t) }).catch(errorToast),
     })),
+  ];
+  content = h('div',
+    h('p.scope', icon('search'), h('span', `${name} from all of Spotify, not just your library. Add what you like.`)),
+    ...secs,
     attribution(null, { center: true }));
   scroll.append(content);
 

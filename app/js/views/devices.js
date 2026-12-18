@@ -3,7 +3,7 @@
 // Polls only while open. Tapping a row transfers playback; the sheet stays open meanwhile.
 import { h, icon } from '../ui/dom.js';
 import { openSheet } from '../ui/sheet.js';
-import { toast, errorToast } from '../ui/toast.js';
+import { errorToast } from '../ui/toast.js';
 import { emptyState } from '../ui/rows.js';
 import { deviceIcon, setSwitching } from '../ui/pill.js';
 import * as devices from '../devices.js';
@@ -34,9 +34,9 @@ export function typeLine(d) {
 export function openDevicePicker(pending) {
   if (open) { if (pending) open.pending = pending; return; }
   const desktop = router.isDesktop();
-  const note = h('p.note', { hidden: true }, 'Phones play through the Spotify app. Open it once and this phone appears here. ', h('a.link', { href: 'spotify:', rel: 'noopener' }, 'Open Spotify'));
+  const note = h('p.note', { hidden: true }, 'Phones and tablets play through the Spotify app. Open it once and this device appears here. ', h('a.link', { href: 'spotify:', rel: 'noopener' }, 'Open Spotify'));
   const pendingNote = h('p.note', { hidden: !pending }, 'Choose where to play. Nothing is playing right now, so Shelf needs a device.');
-  const listEl = h('div.devs', { role: 'listbox', 'aria-label': 'Devices' });
+  const listEl = h('div.devs', { role: 'group', 'aria-label': 'Devices' });
   const refreshBtn = h('button.iconbtn', { type: 'button', 'aria-label': 'Refresh devices' }, icon('refresh'));
   const hint = h('p.hint', icon('bluetooth'), h('span', 'Bluetooth? Connect it in your phone or computer settings, then pick that device here.'));
   const state = { pending, stop: null, busy: null, list: [] };
@@ -63,7 +63,9 @@ export function openDevicePicker(pending) {
         await go();
       }
       if (p) { state.pending = null; pendingNote.hidden = true; }
-      toast(`Playing on ${d.isThisBrowser ? 'this browser' : d.name}`);
+      // The tick in the open sheet already shows it; announce instead of covering a row with a toast.
+      const live = document.getElementById('live');
+      if (live) live.textContent = `Playing on ${d.isThisBrowser ? 'this browser' : d.name}`;
     } catch (e) {
       errorToast(e);
     } finally {
@@ -85,7 +87,7 @@ export function openDevicePicker(pending) {
     // "This browser" exists on desktop only; never offer it on phones.
     list = list.filter((d) => desktop || !d.isThisBrowser);
     state.list = list;
-    note.hidden = desktop || list.some((d) => (d.type || '').toLowerCase() === 'smartphone');
+    note.hidden = desktop || list.some((d) => ['smartphone', 'tablet'].includes((d.type || '').toLowerCase()));
     if (!list.length) {
       listEl.replaceChildren(emptyState({ icon: 'speaker', title: 'No devices found', body: 'Open Spotify on a phone or computer on this network, or wake your speaker, then refresh.', action: { label: 'Refresh', fn: () => refresh(true) } }));
       return;
@@ -94,12 +96,11 @@ export function openDevicePicker(pending) {
     for (const d of list) {
       const name = d.isThisBrowser ? 'This browser' : d.name;
       const row = h('button.dev', {
-        type: 'button', role: 'option', 'aria-selected': String(d.isActive), disabled: d.isRestricted, dataset: { id: d.id },
+        type: 'button', 'aria-current': d.isActive ? 'true' : null, disabled: d.isRestricted, dataset: { id: d.id },
         class: `${d.isActive ? 'active ' : ''}${state.busy === d.id ? 'busy' : ''}`,
-        'aria-label': `${name}, ${typeLine(d)}${d.isActive ? ', playing here' : ''}`,
       },
       h('span.tile', icon(deviceIcon(d))),
-      h('div.txt', h('div.t', name), h('div.s', d.isRestricted ? `${typeLine(d)} · can’t be controlled from Shelf` : typeLine(d))),
+      h('div.txt', h('div.t', name), h('div.s', h('span.vh', ', '), d.isRestricted ? `${typeLine(d)} · can’t be controlled from Shelf` : typeLine(d), d.isActive ? h('span.vh', ', playing here') : null)),
       d.isActive ? h('span.tick', icon('check')) : null);
       row.addEventListener('click', () => pick(d, row));
       rows.push(row);

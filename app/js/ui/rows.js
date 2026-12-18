@@ -65,7 +65,7 @@ export function libToggle({ isOn, set, variant = 'lib', name = '' }) {
     const on = isOn();
     btn.classList.toggle('on', on);
     btn.setAttribute('aria-pressed', String(on));
-    btn.setAttribute('aria-label', on ? `In your library${name ? `: ${name}` : ''}` : `Add to library${name ? `: ${name}` : ''}`);
+    btn.setAttribute('aria-label', on ? `Remove ${name || 'this'} from library` : `Add ${name || 'this'} to library`);
     btn.replaceChildren(icon(on ? 'in-library' : 'add-circle'));
   };
   btn.addEventListener('click', (e) => { e.stopPropagation(); toggleWithToast(isOn, set, paint); });
@@ -153,13 +153,17 @@ export function albumMenu(a, tracks) {
     { label: 'Copy link', icon: 'copy', fn: () => copyText(library.openUrl(a.uri), 'Link copied') },
   ]);
 }
-async function queueAll(a, tracks) {
+// The queue endpoint takes one song per request, so cap the burst to protect the shared quota.
+const QUEUE_CAP = 20;
+export async function queueAll(a, tracks) {
   try {
     let list = tracks;
-    if (!list) list = library.albumTracks(a.id);
-    if (!list?.length) { const sp = await import('../spotify.js'); list = (await sp.album(a.id)).tracks?.items || []; }
-    for (const t of list.slice(0, 50)) await player.addToQueue(t.uri);
-    toast('Added to queue');
+    if (!list && a?.id) list = library.albumTracks(a.id);
+    if (!list?.length && a?.id) { const sp = await import('../spotify.js'); list = (await sp.album(a.id)).tracks?.items || []; }
+    if (!list?.length) return;
+    const some = list.slice(0, QUEUE_CAP);
+    for (const t of some) await player.addToQueue(t.uri);
+    toast(list.length > QUEUE_CAP ? `Added the first ${QUEUE_CAP} songs to the queue` : 'Added to queue');
   } catch (e) { errorToast(e); }
 }
 export async function copyText(text, done = 'Copied') {
@@ -187,7 +191,9 @@ export function errorState(e, retry) {
   const tryAgain = retry ? { label: 'Try again', fn: retry } : null;
   const codeLine = status ? h('p.code', `Error ${status}`) : null;
   if (code === 'QUOTA') {
-    return emptyState({ icon: 'clock', title: 'Spotify’s request limit is reached', body: 'This app has used its share of requests for now. Your saved library still works. Try again later; Shelf won’t retry on its own.', action: { label: 'Back to library', fn: () => router.navigate('#/') } });
+    const q = emptyState({ icon: 'clock', title: 'Spotify’s request limit is reached', body: 'This app has used its share of requests for now. Your saved library still works. Try again later; Shelf won’t retry on its own.', action: { label: 'Back to library', fn: () => router.navigate('#/') } });
+    q.classList.add('quota-state');
+    return q;
   }
   if (code === 'PREMIUM' || code === 'PLAYER_FORBIDDEN') {
     return emptyState({ icon: 'alert', role: 'alert', title: 'Playback needs Premium', body: 'Controlling playback requires Spotify Premium on the account you signed in with. Browsing still works.', extra: codeLine });

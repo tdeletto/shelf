@@ -46,11 +46,14 @@ export function playButtons({ play, shuffle }) {
 }
 
 /** Spoken duration for option labels: "3 minutes 55". */
-const spoken = (ms) => { const s = Math.round(ms / 1000); return `${Math.floor(s / 60)} minutes ${s % 60}`; };
+const spoken = (ms) => {
+  const s = Math.round(ms / 1000); const m = Math.floor(s / 60); const r = s % 60;
+  return `${m} ${m === 1 ? 'minute' : 'minutes'}${r ? ` ${r}` : ''}`;
+};
 
 /**
  * Track list. rows: [{ t (track), number, title, guest, sub }]. onPlay(index).
- * Keyboard: arrows, Home/End, Enter plays, L toggles library, context menu.
+ * Keyboard: arrows, Home/End, Enter plays, letters jump, Shift+L toggles library, context menu.
  */
 export function trackList({ ctx, scroller, label, onPlay, twoLine = false, selectId = null }) {
   const id = `tl${++seq}`;
@@ -63,15 +66,15 @@ export function trackList({ ctx, scroller, label, onPlay, twoLine = false, selec
     const info = trackInfo(r.t);
     const playing = isPlayingTrack(info.id);
     const node = h('div.trk', {
-      id: `${id}-${i}`, role: 'option', 'aria-selected': String(i === sel), 'aria-posinset': i + 1, dataset: { i },
+      id: `${id}-${i}`, role: 'option', 'aria-selected': String(i === sel), 'aria-posinset': i + 1, 'aria-setsize': rows.length, dataset: { i },
       class: `${playing ? 'playing ' : ''}${twoLine ? 'two ' : ''}${i === sel ? 'sel' : ''}`,
-      'aria-label': [r.number, info.name, r.guest, spoken(info.dur), playing ? 'now playing' : ''].filter(Boolean).join(', '),
     },
-    h('span.n', playing ? bars() : String(r.number ?? i + 1)),
+    // Accessible name comes from the content (no aria-label, so it always matches what is shown).
+    h('span.n', playing ? [bars(), h('span.vh', `${r.number ?? i + 1}`)] : String(r.number ?? i + 1)),
     twoLine
-      ? h('div.txt', h('div.tt', info.name), h('div.ts', r.sub || ''))
+      ? h('div.txt', h('div.tt', info.name), h('div.ts', r.sub ? [h('span.vh', ', '), r.sub] : ''))
       : h('span.tt', info.name, r.guest ? h('span.g', ` · ${r.guest}`) : null),
-    h('span.d', time(info.dur)));
+    h('span.d', h('span', { 'aria-hidden': 'true' }, time(info.dur)), h('span.vh', `, ${spoken(info.dur)}`), playing ? h('span.vh', ', now playing') : null));
     return node;
   }
   function paintAll() {
@@ -82,7 +85,6 @@ export function trackList({ ctx, scroller, label, onPlay, twoLine = false, selec
       frag.push(r.node);
     });
     el.replaceChildren(...frag);
-    el.setAttribute('aria-setsize', rows.length);
     if (sel >= 0) el.setAttribute('aria-activedescendant', `${id}-${sel}`);
   }
   function setSel(i, { scroll = true } = {}) {
@@ -119,14 +121,14 @@ export function trackList({ ctx, scroller, label, onPlay, twoLine = false, selec
     const page = Math.max(1, Math.floor(scroller.clientHeight / 52) - 1);
     const m = { ArrowDown: sel + 1, ArrowUp: Math.max(0, sel - 1), PageDown: sel + page, PageUp: Math.max(0, sel - page), Home: 0, End: rows.length - 1 };
     if (e.key in m && !e.altKey && !e.shiftKey) { e.preventDefault(); e.stopPropagation(); setSel(m[e.key]); return; }
-    if (e.altKey || e.shiftKey) return;
-    if ((e.key === 'Enter' || e.key === 'ArrowRight') && sel >= 0) { e.preventDefault(); e.stopPropagation(); onPlay(sel); return; }
-    if (e.key === 'ContextMenu' && sel >= 0) { e.preventDefault(); trackMenu(trackInfo(rows[sel].t)); return; }
-    if ((e.key === 'l' || e.key === 'L') && sel >= 0) {
+    if (e.shiftKey && !e.altKey && (e.key === 'L' || e.key === 'l') && sel >= 0) {
       e.preventDefault(); e.stopPropagation();
       const l = trackLib(trackInfo(rows[sel].t)); toggleWithToast(l.isOn, l.set);
       return;
     }
+    if (e.altKey || e.shiftKey) return;
+    if ((e.key === 'Enter' || e.key === 'ArrowRight') && sel >= 0) { e.preventDefault(); e.stopPropagation(); onPlay(sel); return; }
+    if (e.key === 'ContextMenu' && sel >= 0) { e.preventDefault(); trackMenu(trackInfo(rows[sel].t)); return; }
     if (e.key.length === 1 && /[\p{L}\p{N}]/u.test(e.key)) {
       const now = Date.now();
       typed = (now - typedAt > 700 ? '' : typed) + e.key.toLowerCase(); typedAt = now;
@@ -151,7 +153,7 @@ export function trackList({ ctx, scroller, label, onPlay, twoLine = false, selec
       rows.push(...list);
       list.forEach((r, k) => { r.node = rowNode(r, start + k); });
       el.append(...list.map((r) => r.node));
-      el.setAttribute('aria-setsize', rows.length);
+      rows.forEach((r) => r.node?.setAttribute('aria-setsize', rows.length));
     },
     refresh() { const s = sel; paintAll(); if (s >= 0) setSel(s, { scroll: false }); },
     setSel,

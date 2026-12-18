@@ -1,5 +1,5 @@
 // List of rows as a role="listbox" with aria-activedescendant, one selection bar, keyboard map
-// (arrows, PgUp/PgDn, Home/End, Enter/→, type-ahead, L, context menu), long-press / right-click
+// (arrows, PgUp/PgDn, Home/End, Enter/→, type-ahead, Shift+L, context menu), long-press / right-click
 // menus, optional A–Z sections with sticky headers, and windowing for long lists.
 import { h, bars } from './dom.js';
 import * as router from '../router.js';
@@ -22,6 +22,10 @@ const STICKY_H = 40;
  */
 export function listbox(opts) {
   const { ctx, scroller, label, row, letterOf, textOf = (x) => x.name || '', className = '' } = opts;
+  // List mode: rows carry their own controls (Add toggles), so a listbox would nest interactive
+  // content. Use role=list: each row's text is a focusable link/button and its toggle is a
+  // real, tabbable button next to it. Arrows still move between rows.
+  const listMode = !!opts.actions;
   const uid = `lb${++uidSeq}`;
   let items = opts.items || [];
   let sel = -1;
@@ -37,7 +41,9 @@ export function listbox(opts) {
   let restTimer = 0;
   let destroyed = false;
 
-  const el = h('div', { class: `lb ${className}`, role: 'listbox', tabindex: '0', 'aria-label': label });
+  const el = listMode
+    ? h('div', { class: `lb lb-list ${className}`, role: 'list', 'aria-label': label })
+    : h('div', { class: `lb ${className}`, role: 'listbox', tabindex: '0', 'aria-label': label });
   const stick = h('div.vl-stick', { 'aria-hidden': 'true' }, h('div.sect'));
   const cardsLayer = h('div.vl-cards');
   const rowsLayer = h('div.vl-rows');
@@ -57,6 +63,20 @@ export function listbox(opts) {
 
   function decorate(rowEl, i, sec) {
     rowEl.id = `${uid}-${i}`;
+    if (listMode) {
+      rowEl.setAttribute('role', 'listitem');
+      rowEl.dataset.i = i;
+      rowEl.classList.toggle('sel', i === sel);
+      rowEl.classList.toggle('first', !!sec && i === sec.start);
+      const d = desc(i);
+      const main = rowEl.querySelector('.txt');
+      if (main) {
+        main.dataset.primary = '';
+        main.setAttribute('role', d.href || d.pane ? 'link' : 'button');
+      }
+      roving(rowEl, i === Math.max(0, sel));
+      return rowEl;
+    }
     rowEl.setAttribute('role', 'option');
     rowEl.setAttribute('aria-selected', String(i === sel));
     rowEl.setAttribute('aria-posinset', String(i + 1));
@@ -65,6 +85,13 @@ export function listbox(opts) {
     rowEl.classList.toggle('sel', i === sel);
     rowEl.classList.toggle('first', !!sec && i === sec.start);
     return rowEl;
+  }
+  // List mode roving tabindex: only the current row's body and its toggle are Tab stops.
+  function roving(rowEl, on) {
+    const t = on ? 0 : -1;
+    const main = rowEl.querySelector('[data-primary]');
+    if (main) main.tabIndex = t;
+    rowEl.querySelectorAll('button').forEach((b) => { b.tabIndex = t; });
   }
   function makeRow(i, sec) { return decorate(desc(i).render(), i, sec); }
   const sectionOf = (i) => {
@@ -162,11 +189,10 @@ export function listbox(opts) {
       if (sec) stick.firstChild.textContent = sec.title;
     }
   }
-  const schedule = () => { if (!raf) raf = requestAnimationFrame(update); };
 
   function renderAll() {
     buildSections();
-    virtual = opts.virtual ?? items.length >= VIRTUAL_MIN;
+    virtual = listMode ? false : (opts.virtual ?? items.length >= VIRTUAL_MIN);
     rendered = new Map();
     if (!items.length) { el.replaceChildren(); el.style.height = ''; return; }
     el.classList.toggle('vl', virtual);
@@ -182,8 +208,13 @@ export function listbox(opts) {
   // ---------- selection ----------
   function paintSel(prev) {
     const a = rendered.get(prev);
-    if (a) { a.classList.remove('sel'); a.setAttribute('aria-selected', 'false'); }
     const b = rendered.get(sel);
+    if (listMode) {
+      a?.classList.remove('sel'); b?.classList.add('sel');
+      if (b) { rendered.forEach((r) => roving(r, r === b)); }
+      return;
+    }
+    if (a) { a.classList.remove('sel'); a.setAttribute('aria-selected', 'false'); }
     if (b) { b.classList.add('sel'); b.setAttribute('aria-selected', 'true'); }
     if (sel >= 0) el.setAttribute('aria-activedescendant', `${uid}-${sel}`);
     else el.removeAttribute('aria-activedescendant');
@@ -237,7 +268,7 @@ export function listbox(opts) {
   }
 
   // ---------- events ----------
-  const rowIndex = (t) => { const r = t.closest?.('[role="option"]'); return r && el.contains(r) ? Number(r.dataset.i) : -1; };
+  const rowIndex = (t) => { const r = t.closest?.(listMode ? '[role="listitem"]' : '[role="option"]'); return r && el.contains(r) ? Number(r.dataset.i) : -1; };
   let suppressClick = false;
   let press = null;
   el.addEventListener('click', (e) => {
@@ -277,10 +308,34 @@ export function listbox(opts) {
   el.addEventListener('pointermove', (e) => { if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10) cancelPress(true); });
   el.addEventListener('pointercancel', () => cancelPress(true));
   el.addEventListener('pointerup', () => cancelPress(false));
-  el.addEventListener('focus', () => { if (sel < 0 && viaTab && items.length) setSel(0); });
+  if (!listMode) el.addEventListener('focus', () => { if (sel < 0 && viaTab && items.length) setSel(0); });
+
+  const primaryOf = (i) => rendered.get(i)?.querySelector('[data-primary]');
+  if (listMode) {
+    el.addEventListener('focusin', (e) => { const i = rowIndex(e.target); if (i >= 0 && i !== sel) setSel(i, { scroll: false }); });
+    el.addEventListener('keydown', (e) => {
+      const i = rowIndex(e.target);
+      if (i < 0 || e.metaKey || e.ctrlKey || e.altKey) return;
+      const onPrimary = e.target.matches('[data-primary]');
+      const moveTo = (j) => { j = Math.max(0, Math.min(items.length - 1, j)); setSel(j); primaryOf(j)?.focus({ preventScroll: true }); previewSoon(); };
+      if (!e.shiftKey && (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Home' || e.key === 'End')) {
+        e.preventDefault(); e.stopPropagation();
+        moveTo(e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowUp' ? i - 1 : e.key === 'Home' ? 0 : items.length - 1);
+        return;
+      }
+      const toggle = rendered.get(i)?.querySelector('button');
+      if (onPrimary && e.key === 'ArrowRight' && toggle) { e.preventDefault(); e.stopPropagation(); toggle.focus(); return; }
+      if (!onPrimary && e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); primaryOf(i)?.focus(); return; }
+      if (onPrimary && !e.shiftKey && (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight')) {
+        e.preventDefault(); e.stopPropagation(); activate(i, 'key'); return;
+      }
+      if ((e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10'))) { const d = desc(i); if (d.menu) { e.preventDefault(); d.menu(); } return; }
+      if (e.shiftKey && (e.key === 'L' || e.key === 'l')) { const d = desc(i); if (d.lib) { e.preventDefault(); e.stopPropagation(); d.lib.toggle(); refresh(); primaryOf(i)?.focus({ preventScroll: true }); } }
+    });
+  }
 
   el.addEventListener('keydown', (e) => {
-    if (e.target !== el || !items.length) return;
+    if (listMode || e.target !== el || !items.length) return;
     if (e.metaKey || e.ctrlKey) return;
     const page = Math.max(1, Math.floor(scroller.clientHeight / rowH) - 1);
     const cur = sel < 0 ? -1 : sel;
@@ -296,6 +351,12 @@ export function listbox(opts) {
       opts.onAltMove(sel, e.key === 'ArrowUp' ? -1 : 1);
       return;
     }
+    // Shift+L toggles the selected item in the library; plain letters are only type-ahead.
+    if (e.shiftKey && !e.altKey && (e.key === 'L' || e.key === 'l') && sel >= 0) {
+      const d = desc(sel);
+      if (d.lib) { e.preventDefault(); e.stopPropagation(); d.lib.toggle(); refresh(); }
+      return;
+    }
     if (e.altKey || e.shiftKey && e.key !== 'F10') return;
     if ((e.key === 'Enter' || e.key === 'ArrowRight') && sel >= 0) {
       e.preventDefault(); e.stopPropagation();
@@ -308,11 +369,6 @@ export function listbox(opts) {
       const d = desc(sel); if (d.menu) { e.preventDefault(); d.menu(); }
       return;
     }
-    if ((e.key === 'l' || e.key === 'L') && sel >= 0) {
-      const d = desc(sel);
-      if (d.lib) { e.preventDefault(); e.stopPropagation(); d.lib.toggle(); refresh(); }
-      return;
-    }
     if (e.key.length === 1 && /[\p{L}\p{N}]/u.test(e.key) && !(e.key === ' ')) {
       const now = Date.now();
       typed = (now - typedAt > 700 ? '' : typed) + e.key.toLowerCase();
@@ -323,7 +379,8 @@ export function listbox(opts) {
     }
   });
 
-  const onScroll = () => schedule();
+  // Render rows in the scroll event itself (it runs before paint), so a fast fling never shows an empty card.
+  const onScroll = () => { if (virtual) { cancelAnimationFrame(raf); raf = 0; update(); } };
   scroller.addEventListener('scroll', onScroll, { passive: true });
   const ro = new ResizeObserver(() => { if (virtual && items.length) { layout(); rendered.forEach((r) => r.remove()); rendered = new Map(); update(); } });
   ro.observe(scroller);
@@ -345,7 +402,12 @@ export function listbox(opts) {
 
   function refresh() {
     if (virtual) { const keep = [...rendered.keys()]; for (const i of keep) { const r = rendered.get(i); const n = makeRow(i, sectionOf(i)); n.style.top = r.style.top; r.replaceWith(n); rendered.set(i, n); } }
-    else renderFlow();
+    else {
+      const fi = listMode ? rowIndex(document.activeElement) : -1;
+      const onToggle = fi >= 0 && !document.activeElement.matches('[data-primary]');
+      renderFlow();
+      if (fi >= 0) (onToggle ? rendered.get(fi)?.querySelector('button') : primaryOf(fi))?.focus({ preventScroll: true });
+    }
     paintSel(-1);
   }
 
@@ -363,7 +425,7 @@ export function listbox(opts) {
     },
     refresh,
     setSel,
-    focus: () => el.focus({ preventScroll: true }),
+    focus: () => (listMode ? (primaryOf(Math.max(0, sel)) || el) : el).focus({ preventScroll: true }),
     scrollToSection(title) {
       const sec = sections.find((s) => s.title === title);
       if (!sec) return;
@@ -384,11 +446,14 @@ export function listbox(opts) {
 
 /** Standard row element: [art] text(title, subtitle) [bars] [count] [extra] [chevron]. */
 export function rowEl({ art = null, title, sub = '', count = '', chevron = true, playing = false, extra = null, cls = '', label }) {
-  return h('div.row', { class: `${art ? 'has-art ' : ''}${playing ? 'playing ' : ''}${cls}`, title: title, 'aria-label': label || [title, sub, count, playing ? 'now playing' : ''].filter(Boolean).join(', ') },
+  // The accessible name comes from the visible text (plus hidden separators), never an aria-label,
+  // so speech-input users can say what they see.
+  const hasCount = count !== '' && count != null;
+  return h('div.row', { class: `${art ? 'has-art ' : ''}${playing ? 'playing ' : ''}${cls}`, title },
     art,
-    h('div.txt', h('div.t', title), sub ? h('div.s', sub) : null),
+    h('div.txt', h('div.t', title, label ? h('span.vh', `, ${label}`) : null), sub ? h('div.s', sub) : null, playing ? h('span.vh', ', now playing') : null),
     playing ? bars() : null,
-    count !== '' && count != null ? h('span.count', String(count)) : null,
+    hasCount ? h('span.count', String(count)) : null,
     extra,
     chevron ? chev() : null);
 }

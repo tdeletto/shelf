@@ -51,7 +51,7 @@ export default function search(ctx) {
   paintTabs();
   input.addEventListener('input', () => { clearBtn.hidden = !input.value; clearTimeout(timer); timer = setTimeout(run, 300); });
   input.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowDown') { const lb = results.querySelector('[role="listbox"]'); if (lb) { e.preventDefault(); lb.focus(); } }
+    if (e.key === 'ArrowDown') { const first = results.querySelector('[role="list"] [data-primary][tabindex="0"], [role="listbox"]'); if (first) { e.preventDefault(); first.focus(); } }
     if (e.key === 'Escape' && input.value) { e.stopPropagation(); input.value = ''; clearBtn.hidden = true; run(); }
   });
 
@@ -70,7 +70,7 @@ export default function search(ctx) {
 
   function clearLists() { lists.forEach((l) => l.destroy()); lists = []; }
   function makeList(type, items) {
-    const l = listbox({ ctx, scroller: s.scroll, label: SECTION[type], items, virtual: false, row: descFor(type, items) });
+    const l = listbox({ ctx, scroller: s.scroll, label: SECTION[type], items, virtual: false, actions: true, row: descFor(type, items) });
     lists.push(l);
     return l;
   }
