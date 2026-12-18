@@ -399,7 +399,10 @@ export async function setTrackLiked(track, liked) {
   const prev = S.tracks.get(id);
   if (liked) {
     if (track.album && typeof track.album === 'object') ingestLikedTrack(track, Date.now());
-    else upsertTrack({ ...(prev || track), liked: Date.now() });
+    else {
+      const b = prev || track;
+      upsertTrack({ id: b.id, uri: b.uri, name: b.name, dur: b.dur || 0, no: b.no || 0, disc: b.disc || 1, artists: b.artists || [], albumId: b.albumId || '', explicit: !!b.explicit, inSaved: b.inSaved || '', liked: Date.now() });
+    }
   } else unlikeLocal(id);
   changed();
   try {
