@@ -4,7 +4,7 @@
 import { h, icon } from '../ui/dom.js';
 import { names, plural, longTime } from '../ui/format.js';
 import { errorToast } from '../ui/toast.js';
-import { attribution, errorState, emptyState, copyText } from '../ui/rows.js';
+import { attribution, errorState, emptyState, copyText, queueAll } from '../ui/rows.js';
 import { actionSheet } from '../ui/sheet.js';
 import { linerScreen, linerHead, coverEl, playButtons, trackList, skeletonTracks, fadeTitleOn } from './liner.js';
 import { hintOf, onPlayingChange } from './common.js';
@@ -51,6 +51,7 @@ export default function playlist(ctx) {
     }
     paintMeta();
     const openMenu = () => actionSheet(meta.name, [
+      tracks.length ? { label: 'Add to queue', icon: 'queue', fn: () => queueAll(null, tracks) } : null,
       { label: 'Open in Spotify', icon: 'external', href: library.openUrl(uri), external: true },
       { label: 'Copy link', icon: 'copy', fn: () => copyText(library.openUrl(uri), 'Link copied') },
     ]);
@@ -96,8 +97,18 @@ export default function playlist(ctx) {
       paintMeta();
     } catch (e) {
       if (!alive) return;
-      status.replaceChildren(errorState(e, e.code === 'PLAYLIST_FORBIDDEN' ? null : () => { busy = false; loadMore(); }));
-      if (e.code === 'PLAYLIST_FORBIDDEN') next = null;
+      // Spotify-owned editorial playlists answer 404 for their items: same calm state as 403.
+      const unlisted = e.code === 'PLAYLIST_FORBIDDEN' || (e.status === 404 && next === 0);
+      status.replaceChildren(unlisted
+        ? emptyState({
+          icon: 'playlist', title: 'Spotify doesn’t list these songs',
+          body: 'This playlist is made by Spotify, which doesn’t share its track list with apps like Shelf. You can still play it.',
+          extra: h('div.btn-row',
+            h('button.btn.solid', { type: 'button', on: { click: () => play(0) } }, icon('play'), 'Play'),
+            h('a.btn.outline', { href: library.openUrl(uri), target: '_blank', rel: 'noopener' }, 'Open in Spotify', icon('external', 'trail'))),
+        })
+        : errorState(e, () => { busy = false; loadMore(); }));
+      if (unlisted) next = null;
       busy = false;
       return;
     }

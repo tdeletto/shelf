@@ -162,6 +162,14 @@ export const syncing = () => !!S.syncing;
 export const progress = () => S.progress;
 export const isStale = () => !S.meta?.lastSync || !S.meta.complete || Date.now() - S.meta.lastSync > STALE_MS;
 
+/** "Loading your library · 1,240 of 5,930 songs" (first sync) / "Updating library… 1,240 of 5,930 songs". */
+export function progressText() {
+  const p = S.progress;
+  const lead = hasData() ? 'Updating library…' : 'Loading your library';
+  if (!p || !p.total) return lead;
+  const n = (x) => Number(x).toLocaleString('en-US');
+  return `${lead}${hasData() ? ' ' : ' · '}${n(Math.min(p.done, p.total))} of ${n(p.total)} ${p.phase}`;
+}
 function setProgress(phase, done, total) {
   S.progress = { phase, done, total };
   bus.emit('library:progress', S.progress);
@@ -181,7 +189,7 @@ export function sync({ full = false } = {}) {
     const profile = await sp.me();
     if (S.meta?.userId && S.meta.userId !== profile.id) await clear(); // a different account signed in
     const isFull = full || !S.meta?.complete;
-    S.meta = { ...(S.meta || {}), userId: profile.id, displayName: profile.display_name || profile.id, lastAttempt: Date.now(), complete: false };
+    S.meta = { ...(S.meta || {}), userId: profile.id, displayName: profile.display_name || profile.id, avatar: profile.images?.[0]?.url || '', lastAttempt: Date.now(), complete: false };
     await saveMeta();
     await syncAlbums(isFull);
     await syncTracks(isFull);

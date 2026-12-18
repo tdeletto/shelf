@@ -5,7 +5,7 @@ import { h } from './dom.js';
 
 const LETTERS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '#'];
 
-export function azIndex(screenEl, scroll, list) {
+export function azIndex(screenEl, scroll, list, { enabled = () => true } = {}) {
   const has = () => new Set(list.sections.map((s) => s.title));
   const rail = h('div.az', { 'aria-hidden': 'true' });
   const bubble = h('div.az-bubble', { 'aria-hidden': 'true' });
@@ -69,7 +69,7 @@ export function azIndex(screenEl, scroll, list) {
   ro.observe(rail);
   paint();
   const sync = () => {
-    const on = list.items.length > 30 && list.sections.length > 1 && !!list.sections[0].title;
+    const on = enabled() && list.items.length > 30 && list.sections.length > 1 && !!list.sections[0].title;
     rail.hidden = !on; bubble.hidden = !on;
     scroll.classList.toggle('has-az', on);
     if (on) paint();

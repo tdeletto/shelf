@@ -13,10 +13,11 @@ import * as sdk from '../sdk.js';
 import * as theme from '../theme.js';
 import * as install from '../ui/install.js';
 import * as session from '../session.js';
+import { openSheet } from '../ui/sheet.js';
 import * as bus from '../bus.js';
 
-const row = (title, { val = '', cls = '', onClick, href, lead, external } = {}) => {
-  const kids = [lead ? icon(lead, 'lead') : null, h('div.txt', h('div.t', title)), val ? h('span.val', val) : null, external ? icon('external', 'chev') : null];
+const row = (title, { val = '', cls = '', onClick, href, lead, trail, external } = {}) => {
+  const kids = [lead ? icon(lead, 'lead') : null, h('div.txt', h('div.t', title)), val ? h('span.val', val) : null, external ? icon('external', 'chev') : null, trail ? icon(trail, 'chev') : null];
   if (href) return h('a.row', { href, class: cls, ...(external ? { target: '_blank', rel: 'noopener' } : {}) }, kids);
   if (onClick) return h('button.row', { type: 'button', class: cls, on: { click: onClick } }, kids);
   return h('div.row.static', { class: cls }, kids);
@@ -48,10 +49,24 @@ export default async function settings(ctx) {
 
   // Account (the Personal tier's /me has no email or product, so they aren't shown)
   const m = library.meta();
+  const name = m?.displayName || 'Spotify account';
+  const avatar = m?.avatar
+    ? h('img.avatar', { src: m.avatar, alt: '', decoding: 'async', referrerpolicy: 'no-referrer' })
+    : h('span.avatar', { 'aria-hidden': 'true' }, name.slice(0, 1).toUpperCase());
+  const doSignOut = async () => { await session.signOut(); toast('Signed out. Shelf’s data on this device was cleared.'); router.navigate('#/setup', { replace: true }); };
+  const confirmSignOut = () => {
+    const s2 = openSheet({ title: 'Sign out of Shelf?', className: 'confirm', content: [
+      h('p.note', 'Your cached library and settings on this device are cleared.'),
+      h('div.btn-row',
+        h('button.btn.solid.btn-confirm-signout', { type: 'button', on: { click: () => { s2.close(); doSignOut(); } } }, 'Sign out'),
+        h('button.btn.outline', { type: 'button', on: { click: () => s2.close() } }, 'Cancel')),
+    ] });
+  };
   const accountCard = h('div.card',
-    h('div.row.static', h('div.txt', h('div.t', m?.displayName || 'Spotify account'), h('div.s', 'Playback control needs Spotify Premium'))),
+    h('div.row.static.account', avatar, h('div.txt', h('div.t', name), h('div.s', 'Signed in to Spotify'))),
+    h('p.acct-note', 'Playback control needs Spotify Premium on this account. Browsing works without it.'),
     auth.missingScopes().length ? row('Reconnect to grant new permissions', { cls: 'accent', onClick: () => auth.signIn('#/settings') }) : null,
-    row('Sign out', { lead: 'sign-out', cls: 'btn-signout', onClick: async () => { await session.signOut(); toast('Signed out. Shelf’s data on this device was cleared.'); router.navigate('#/setup', { replace: true }); } }));
+    row('Sign out', { trail: 'sign-out', cls: 'btn-signout', onClick: confirmSignOut }));
 
   // Playback (desktop browser player)
   const sdkLine = h('div.s');

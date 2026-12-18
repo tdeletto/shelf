@@ -41,7 +41,7 @@ export default function home(ctx) {
   });
   const updated = h('p.updated', { role: 'status' });
   const paintUpdated = () => {
-    if (library.syncing()) { updated.replaceChildren('Updating library…'); return; }
+    if (library.syncing()) { updated.replaceChildren(library.progressText()); return; }
     updated.replaceChildren(`Library updated ${ago(library.meta()?.lastSync)} · `,
       h('button.link', { type: 'button', on: { click: () => library.sync().catch(errorToast) } }, 'Refresh'));
   };

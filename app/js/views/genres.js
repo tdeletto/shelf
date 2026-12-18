@@ -5,6 +5,7 @@ import { screen } from '../ui/screen.js';
 import { listbox, rowEl } from '../ui/listbox.js';
 import { emptyState, centered } from '../ui/rows.js';
 import * as genres from '../genres.js';
+import { toast } from '../ui/toast.js';
 
 export default function genresView(ctx) {
   let editing = false;
@@ -39,7 +40,11 @@ export default function genresView(ctx) {
     items.forEach((g, i) => {
       const handle = h('span.iconbtn.handle', { 'aria-hidden': 'true' }, icon('drag'));
       const row = h('div.row.edit-row', { role: 'listitem', tabindex: '0', 'aria-label': `${g}. Alt+Up or Alt+Down to move.`, dataset: { i } },
-        h('button.iconbtn.rm', { type: 'button', 'aria-label': `Remove ${g}`, on: { click: () => { genres.remove(g); paint(); } } }, icon('remove-circle')),
+        h('button.iconbtn.rm', { type: 'button', 'aria-label': `Remove ${g}`, on: { click: () => {
+          const at = genres.list().indexOf(g);
+          genres.remove(g); paint();
+          toast(`Removed ${g}`, { action: { label: 'Undo', fn: () => { genres.add(g); genres.moveTo(g, at); paint(); } } });
+        } } }, icon('remove-circle')),
         h('div.txt', h('div.t', g)),
         handle);
       row.addEventListener('keydown', (e) => {

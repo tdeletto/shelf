@@ -33,8 +33,8 @@ export function onPlayingChange(fn) {
 }
 
 /** Library-backed A–Z list screen with skeleton, empty state, A–Z index and pull-to-refresh. */
-export function libraryScreen(ctx, { title, items, desc, letter, empty, label, textOf, className = '' }) {
-  const { scroll } = screen(ctx, { title });
+export function libraryScreen(ctx, { title, items, desc, letter, empty, label, textOf, className = '', right = [], azEnabled }) {
+  const { scroll } = screen(ctx, { title, right });
   const wrap = h('div');
   scroll.append(wrap);
   pullToRefresh(scroll);
@@ -48,7 +48,7 @@ export function libraryScreen(ctx, { title, items, desc, letter, empty, label, t
       az?.destroy(); az?.sync?.();
       if (!library.hasData() || library.syncing()) {
         scroll.classList.remove('center');
-        wrap.replaceChildren(skeleton({ rows: 4, art: className.includes('art'), letter: !!letter, groups: 3 }));
+        wrap.replaceChildren(h('p.sync-line', { role: 'status' }, library.progressText()), skeleton({ rows: 4, art: className.includes('art'), letter: !!letter, groups: 3 }));
         if (wrap.parentNode !== scroll) scroll.replaceChildren(wrap);
         return;
       }
@@ -59,16 +59,18 @@ export function libraryScreen(ctx, { title, items, desc, letter, empty, label, t
     if (list) { list.setItems(data); az?.sync(); return; }
     list = listbox({ ctx, scroller: scroll, label: label || title, items: data, row: (it, i) => desc(it, i, list), letterOf: letter, textOf, className });
     wrap.replaceChildren(list.el);
-    if (letter) az = azIndex(ctx.el, scroll, list);
+    if (letter) az = azIndex(ctx.el, scroll, list, azEnabled ? { enabled: azEnabled } : {});
   }
   paint();
   const offs = [
     bus.on('library:changed', paint),
     bus.on('library:sync-end', paint),
+    bus.on('library:progress', () => { const l = wrap.querySelector('.sync-line'); if (l) l.textContent = library.progressText(); }),
     onPlayingChange(() => list?.refresh()),
   ];
   return {
     get list() { return list; },
+    rebuild() { list?.destroy(); az?.destroy(); az?.sync && (az = null); list = null; ctx.el.querySelectorAll('.az, .az-bubble').forEach((n) => n.remove()); scroll.classList.remove('has-az'); scroll.scrollTop = 0; paint(); },
     cleanup: () => { offs.forEach((o) => o()); list?.destroy(); az?.destroy(); },
   };
 }
