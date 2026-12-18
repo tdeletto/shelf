@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://sdk.scdn.co; connect-src 'self' https://api.spotify.com https://accounts.spotify.com; img-src 'self' data: blob: https://i.scdn.co https://*.scdn.co https://*.spotifycdn.com; frame-src https://sdk.scdn.co; style-src 'self'; font-src 'self'; media-src 'self' blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#111111">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Shelf: a calm front end for your own Spotify library.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Shelf">
+  <title>Shelf</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/app.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="app-header">
+    <button id="back-btn" class="back-btn" type="button" aria-label="Back">‹</button>
+    <p id="app-title" class="app-title" aria-hidden="true">Shelf</p>
+    <a class="header-search" href="#/search" aria-label="Search">Search</a>
+  </header>
+  <div id="banner" class="offline-banner" role="status" hidden>You’re offline. Your library is still here; playback and search need a connection.</div>
+  <main id="main" class="app-main" tabindex="-1">
+    <noscript>Shelf needs JavaScript.</noscript>
+  </main>
+  <footer id="miniplayer" class="miniplayer is-empty" aria-label="Player"></footer>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+</body>
+</html>
