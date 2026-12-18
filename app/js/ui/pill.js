@@ -24,13 +24,15 @@ export function outputPill({ compact = false } = {}) {
   const el = h('button.pill-hit', { type: 'button', on: { click: (e) => { e.stopPropagation(); import('../views/devices.js').then((m) => m.openDevicePicker()); } } }, pill);
   function paint() {
     const d = player.state()?.device;
-    const label = switching ? 'Switching…' : !d ? 'Choose output' : d.isThisBrowser ? 'This browser' : d.name;
+    const offline = document.documentElement.classList.contains('offline');
+    el.disabled = offline;
+    const label = offline ? 'Offline' : switching ? 'Switching…' : !d ? 'Choose output' : d.isThisBrowser ? 'This browser' : d.name;
     pill.classList.toggle('remote', !!d && !d.isThisBrowser);
     ic.replaceChildren(icon(deviceIcon(d)));
     name.textContent = label;
-    el.setAttribute('aria-label', d ? `Output: ${d.isThisBrowser ? 'This browser' : d.name}. Change` : 'Choose output');
+    el.setAttribute('aria-label', offline ? 'Output unavailable offline' : d ? `Output: ${d.isThisBrowser ? 'This browser' : d.name}. Change` : 'Choose output');
   }
   paint();
-  const offs = [bus.on('player:state', paint), bus.on('output:switching', paint)];
+  const offs = [bus.on('player:state', paint), bus.on('output:switching', paint), bus.on('net:changed', paint)];
   return { el, destroy: () => offs.forEach((o) => o()) };
 }

@@ -27,8 +27,14 @@ export function screen(ctx, opts = {}) {
     if (ctx.desktop && ctx.slot === 'menu' && opts.search !== false && ctx.path !== '/search') {
       extra.unshift(h('a.iconbtn', { href: '#/search', 'aria-label': 'Search' }, icon('search')));
     }
-    bar = h('header.topbar', h('div.tb-l', backBtn), titleEl, h('div.tb-r', extra));
+    const left = h('div.tb-l', backBtn);
+    bar = h('header.topbar', left, titleEl, h('div.tb-r', extra));
     ctx.el.append(bar);
+    // Back label: ellipsize inside its grid cell; below 48px of label room show the chevron alone.
+    if (backBtn && showLabel) {
+      const fit = () => backBtn.classList.toggle('icon-only', left.clientWidth - 30 < 48);
+      new ResizeObserver(fit).observe(left);
+    }
   }
   if (!inPane) ctx.el.append(h('div.banner', icon('offline'), h('span', 'Offline. Your saved library is still here.')));
   if (noBar) ctx.el.classList.add('no-bar');

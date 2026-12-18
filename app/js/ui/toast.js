@@ -13,7 +13,13 @@ function dismiss(el) {
 }
 
 // The host is a manual popover so a toast shows above an open modal sheet (top layer).
+function place() {
+  const sheets = [...document.querySelectorAll('dialog.sheet[open]:not(.closing)')];
+  const top = sheets.length ? sheets[sheets.length - 1].getBoundingClientRect().top : null;
+  host.style.bottom = top != null && top > 0 ? `${Math.round(innerHeight - top + 12)}px` : '';
+}
 function raise() {
+  place();
   if (!host.showPopover) return;
   if (!host.hasAttribute('popover')) host.setAttribute('popover', 'manual');
   try { if (host.matches(':popover-open')) host.hidePopover(); host.showPopover(); } catch { /* not supported */ }

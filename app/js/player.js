@@ -3,6 +3,7 @@
 import * as sp from './spotify.js';
 import * as sdk from './sdk.js';
 import * as bus from './bus.js';
+import { ApiError } from './api.js';
 import { DEVICE_NAME } from './config.js';
 import { pickImages } from './library.js';
 
@@ -97,6 +98,8 @@ function reconcile(ms = 700) {
  * On "no active device" the output picker opens and the command is retried on the chosen device.
  */
 async function run(apiCall, { optimistic, sdkCall } = {}) {
+  // Offline: playback controls are disabled (38%); keyboard shortcuts land here too.
+  if (document.documentElement.classList.contains('offline')) throw new ApiError('You’re offline. Playback needs a connection.', { code: 'OFFLINE' });
   const prev = st.state;
   if (optimistic && prev) set({ ...prev, progress: position(prev), at: Date.now(), ...optimistic(prev) });
   try {

@@ -22,13 +22,14 @@ export function openSheet({ title, content, onClose, className = '', popover = f
   body);
 
   let closed = false;
+  let returnFocus = true;
   function close() {
     if (closed) return;
     closed = true;
     document.removeEventListener('pointerdown', outside, true);
     document.removeEventListener('keydown', onKey, true);
     dlg.classList.add('closing');
-    const done = () => { if (dlg.open) dlg.close(); dlg.remove(); onClose?.(); if (opener?.isConnected) opener.focus?.({ preventScroll: true }); };
+    const done = () => { if (dlg.open) dlg.close(); dlg.remove(); onClose?.(); if (returnFocus && opener?.isConnected) opener.focus?.({ preventScroll: true }); };
     const dur = parseFloat(getComputedStyle(dlg).animationDuration) || 0;
     if (dur) setTimeout(done, dur * 1000); else done();
   }
@@ -41,7 +42,17 @@ export function openSheet({ title, content, onClose, className = '', popover = f
     e.preventDefault(); e.stopPropagation(); close();
   }
   document.addEventListener('keydown', onKey, true);
-  dlg.addEventListener('click', (e) => { if (e.target === dlg && !asPopover) close(); }); // scrim
+  // Scrim click closes, except in the first 300ms (lifting the finger after a long-press).
+  const openedAt = performance.now();
+  dlg.addEventListener('click', (e) => { if (e.target === dlg && !asPopover && performance.now() - openedAt > 300) close(); });
+  // Desktop popover is non-modal: it closes when focus leaves it.
+  if (asPopover) {
+    dlg.addEventListener('focusout', (e) => {
+      const to = e.relatedTarget;
+      if (to && !dlg.contains(to) && !to.closest?.('.pill-hit')) closeNoReturn();
+    });
+  }
+  function closeNoReturn() { returnFocus = false; close(); }
   function outside(e) {
     if (dlg.contains(e.target) || e.target.closest?.('.pill-hit')) return;
     close();

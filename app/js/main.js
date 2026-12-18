@@ -6,6 +6,7 @@ import * as bus from './bus.js';
 import * as router from './router.js';
 import * as library from './library.js';
 import * as player from './player.js';
+import { installGestures } from './ui/gestures.js';
 import * as sdk from './sdk.js';
 import { h } from './ui/dom.js';
 import { toast, errorToast } from './ui/toast.js';
@@ -24,9 +25,12 @@ const params = new URLSearchParams(location.search);
 if (params.get('mock') === '1') localStorage.setItem(LS.mock, '1');
 if (params.get('mock') === '0') localStorage.removeItem(LS.mock);
 if (isMock()) {
-  const mock = await import('./mock/mock.js');
-  mock.install({ fault: params.get('fault') });
-  document.documentElement.classList.add('is-mock');
+  // Mock files are left out of the deployed site and the offline cache (dev only).
+  const mock = await import('./mock/mock.js').catch(() => null);
+  if (mock) {
+    mock.install({ fault: params.get('fault') });
+    document.documentElement.classList.add('is-mock');
+  } else localStorage.removeItem(LS.mock);
 }
 if (params.has('mock') || params.has('fault')) {
   params.delete('mock'); params.delete('fault');
@@ -83,6 +87,7 @@ router.start({
     return path === '/setup' ? null : '#/setup';
   },
 });
+installGestures(document.getElementById('np-layer'));
 
 // ---- app-wide events ----
 bus.on('auth:required', () => {
@@ -103,8 +108,19 @@ bus.on('player:error', (e) => {
 });
 bus.on('player:state', () => { lastPlayerError = ''; });
 bus.on('api:rate-limited', ({ seconds }) => toast(`Spotify is busy. Trying again in ${Math.max(1, Math.round(seconds))} second${Math.round(seconds) === 1 ? '' : 's'}.`));
-bus.on('api:quota', ({ blocked }) => { if (blocked) toast('Spotify’s request limit is reached. Your saved library still works; Shelf won’t retry on its own.', { timeout: 8000 }); });
-const setOffline = (off) => document.documentElement.classList.toggle('offline', off);
+// Toast only when the screen isn't already showing the calm quota state (no saying it twice).
+bus.on('api:quota', ({ blocked }) => {
+  if (!blocked) return;
+  setTimeout(() => {
+    if (document.querySelector('.screen:not(.out-fade):not(.out-back):not(.out-fwd) .quota-state')) return;
+    toast('Spotify’s request limit is reached. Your saved library still works; Shelf won’t retry on its own.', { timeout: 8000 });
+  }, 300);
+});
+const setOffline = (off) => {
+  const was = document.documentElement.classList.contains('offline');
+  document.documentElement.classList.toggle('offline', off);
+  if (was !== off) bus.emit('net:changed', off);
+};
 bus.on('net:offline', () => setOffline(true));
 bus.on('net:online', () => setOffline(false));
 addEventListener('offline', () => setOffline(true));
@@ -136,8 +152,9 @@ const SHORTCUTS = [
   ['↑ ↓', 'Move the selection'], ['Page Up / Down, Home / End', 'Jump a screen, or to the first or last item'],
   ['Enter or →', 'Open, or play a song'], ['Backspace, Esc or ←', 'Back'], ['Space', 'Play or pause'],
   ['Ctrl/⌘ + → / ←', 'Next or previous track'], ['Ctrl/⌘ + ↑ / ↓', 'Volume up or down'],
-  ['Shift + → / ←', 'Seek 10 seconds'], ['/', 'Search'], ['Letters', 'Jump to an item'], ['O', 'Output picker'],
-  ['N', 'Now Playing'], ['Q', 'Up next'], ['S / R', 'Shuffle / repeat'], ['L', 'Add or remove from library'], ['?', 'This list'],
+  ['Shift + → / ←', 'Seek 10 seconds'], ['/', 'Search'], ['Letters', 'Jump to an item in a list'], ['Shift + O', 'Output picker'],
+  ['Shift + N', 'Now Playing'], ['Shift + Q', 'Up next'], ['Shift + S / R', 'Shuffle / repeat'], ['Shift + L', 'Add or remove from library'],
+  ['Shift + A', 'Sort albums (on Albums)'], ['?', 'This list'],
 ];
 function showShortcuts() {
   openSheet({ title: 'Keyboard shortcuts', content: h('div.keys', SHORTCUTS.flatMap(([k, d]) => [h('kbd', k), h('span', d)])) });
@@ -151,7 +168,9 @@ function toggleCurrentInLibrary() {
 document.addEventListener('keydown', (e) => {
   if (e.defaultPrevented) return;
   const t = e.target;
-  if (document.querySelector('dialog[open]:not(.closing)')) return; // dialogs handle their own keys (Esc closes)
+  // Modal sheets handle their own keys (Esc closes). The desktop popover is non-modal: global
+  // shortcuts keep working unless focus is inside it.
+  if (document.querySelector('dialog.sheet[open]:not(.closing)') || t.closest?.('dialog')) return;
   const mod = e.metaKey || e.ctrlKey;
   if (mod && !e.altKey && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
     if (typing(t)) return;
@@ -182,12 +201,14 @@ document.addEventListener('keydown', (e) => {
     case ' ':
       if (t.closest?.('button, a, summary, [role="slider"]') || !signedIn) return;
       e.preventDefault(); player.toggle().catch(errorToast); return;
-    case 'o': case 'O': if (signedIn) { e.preventDefault(); openDevicePicker(); } return;
-    case 'n': case 'N': if (signedIn) { e.preventDefault(); openNow(); } return;
-    case 'q': case 'Q': if (signedIn) { e.preventDefault(); router.isDesktop() ? router.select('#/queue') : router.navigate('#/queue'); } return;
-    case 's': case 'S': if (signedIn && !t.closest?.('[role="listbox"]')) { e.preventDefault(); player.setShuffle(!player.state()?.shuffle).catch(errorToast); } return;
-    case 'r': case 'R': if (signedIn && !t.closest?.('[role="listbox"]')) { e.preventDefault(); player.cycleRepeat().catch(errorToast); } return;
-    case 'l': case 'L': if (signedIn) { e.preventDefault(); toggleCurrentInLibrary(); } return;
+    // Single-key actions are Shift + letter (plain letters are type-to-jump in lists).
+    case 'O': if (signedIn && e.shiftKey) { e.preventDefault(); openDevicePicker(); } return;
+    case 'N': if (signedIn && e.shiftKey) { e.preventDefault(); openNow(); } return;
+    case 'Q': if (signedIn && e.shiftKey) { e.preventDefault(); router.isDesktop() ? router.select('#/queue') : router.navigate('#/queue'); } return;
+    case 'S': if (signedIn && e.shiftKey) { e.preventDefault(); player.setShuffle(!player.state()?.shuffle).catch(errorToast); } return;
+    case 'R': if (signedIn && e.shiftKey) { e.preventDefault(); player.cycleRepeat().catch(errorToast); } return;
+    case 'L': if (signedIn && e.shiftKey) { e.preventDefault(); toggleCurrentInLibrary(); } return;
+    case 'A': if (signedIn && e.shiftKey) { const b = document.querySelector('#menu .screen:last-child .sort-btn'); if (b) { e.preventDefault(); b.click(); } } return;
     case '?': e.preventDefault(); showShortcuts(); return;
     case 'Escape': case 'Backspace': case 'ArrowLeft':
       if (!signedIn) return;
@@ -200,9 +221,9 @@ document.addEventListener('keydown', (e) => {
       if (layerOpen || location.hash.replace(/\?.*/, '') !== '#/') { e.preventDefault(); router.back(); }
       return;
     case 'ArrowDown': case 'ArrowUp': {
-      if (t.closest?.('[role="listbox"]')) return;
+      if (t.closest?.('[role="listbox"], .lb-list')) return;
       const scope = (router.isDesktop() && inPane) ? document.getElementById('pane') : layerOpen ? document.getElementById('np-layer') : document.getElementById('menu');
-      const lb = [...scope.querySelectorAll('.screen:not(.out-fwd):not(.out-back):not(.out-fade) [role="listbox"]')][0];
+      const lb = [...scope.querySelectorAll('.screen:not(.out-fwd):not(.out-back):not(.out-fade) :is([role="listbox"], .lb-list [data-primary][tabindex="0"])')][0];
       if (lb) { e.preventDefault(); lb.focus(); }
       return;
     }
