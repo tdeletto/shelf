@@ -117,6 +117,14 @@ node app/tests/selfcheck.cjs     # Playwright, mock mode; fails on any console e
 
 `js/config.js` settings and scopes · `auth.js` PKCE · `transport.js` network seam · `api.js` fetch wrapper
 (token, errors, de-dup, cache) · `spotify.js` endpoints · `library.js` index/sync/queries · `genres.js` ·
-`player.js` · `sdk.js` Web Playback SDK · `devices.js` · `router.js` · `session.js` sign-out ·
-`ui/` (virtual-list, sheet, toast, rows, mini player, sync status, install) · `views/` (one per screen) ·
+`player.js` · `sdk.js` Web Playback SDK · `devices.js` · `router.js` (menu column, pane, Now Playing
+layer) · `theme.js` · `session.js` sign-out · `ui/` (listbox, A–Z index, screen chrome, now-playing bars,
+transport controls, output pill, sheet/popover, toast, rows, install) · `views/` (one per screen) ·
 `mock/` (fake data, server, SDK, consent, controls).
+
+## Design
+
+The look comes from `design/` (`DESIGN.md` is the spec). `tokens.css`, `icons.svg` and `fonts/` are
+copied unchanged from there. `img/spotify-logo.svg` is Spotify's official full logo (green, RGB),
+from the logo pack in Spotify's Design Guidelines; it is self-hosted so the app makes no extra
+requests. It appears at 24px height next to "Open in Spotify".
