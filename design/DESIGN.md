@@ -1,4 +1,4 @@
-# Shelf design spec v1.1: "Menu with Liner pages"
+# Shelf design spec v1.2: "Menu with Liner pages"
 
 Files in `/home/user/shelf/design/`:
 
@@ -15,6 +15,14 @@ Files in `/home/user/shelf/design/`:
 Artwork in the reference is placeholder. The dashed "Spotify logo" box marks where the official logo asset goes.
 
 ---
+
+## Changes in v1.2 (QA round 2)
+
+- **Keyboard shortcuts switch (R2-1):** new in Settings, rule in §4.2.
+- **Focus targets (R2-2, R2-3):** for Now Playing and genre removal.
+- **Popover (R2-4):** closes on focus leaving it.
+- **Decade headers (R2-5):** not uppercased.
+- **Add toggle (R2-6):** constant accessible name plus `aria-pressed`.
 
 ## Changes in v1.1 (after QA)
 
@@ -103,7 +111,7 @@ Everywhere: now-playing bar with output pill → Output picker
     - **Year, newest first**;
     - **Recently added**.
   - Store the choice locally.
-  - Section headers follow the sort: letters for Title and Artist; decades ("1970s") for Year; "This month", "Earlier this year", then years for Recently added.
+  - Section headers follow the sort: letters for Title and Artist; decades for Year, written "1970s" or "2020s" with a lowercase s and **not uppercased** (the decade header turns off `text-transform`; R2-5); "This month", "Earlier this year", then years for Recently added.
   - The A–Z index only shows for Title and Artist. Type-to-jump always matches the album title.
 - **Songs:** text rows. Title is the song, subtitle is "Artist · Album". There is no chevron: tapping a row plays it, with the rest of the list as the queue. The ⋯ menu (long-press, or right-click on desktop) offers: Go to album, Go to artist, Add to queue, Remove from library, Open in Spotify.
 
@@ -152,7 +160,7 @@ The Personal tier has no artist genres, so genres cannot group the library. Inst
 **Genres list.** A card of text rows with no counts and a chevron. The top bar has "Edit" on the right as a text button in accent-text.
 
 - **Seed list (20):** Ambient, Blues, Classical, Country, Dance, Electronic, Folk, Funk, Hip hop, Indie, Jazz, Latin, Metal, Pop, Punk, R&B, Reggae, Rock, Singer-songwriter, Soul.
-- **Edit mode:** each row gets a remove-circle (ink-2) on the left and a drag handle on the right. The last row is "+ Add genre", which opens a text field with placeholder "Genre name, e.g. shoegaze". "Done" replaces "Edit". Keyboard reorder: with the row focused, Alt+↑ / Alt+↓. Removing a genre happens at once and shows the toast "Removed Folk" with **Undo** (D-13), restoring it to its old position.
+- **Edit mode:** each row gets a remove-circle (ink-2) on the left and a drag handle on the right. The last row is "+ Add genre", which opens a text field with placeholder "Genre name, e.g. shoegaze". "Done" replaces "Edit". Keyboard reorder: with the row focused, Alt+↑ / Alt+↓. Removing a genre happens at once and shows the toast "Removed Folk" with **Undo** (D-13), restoring it to its old position. **Focus (R2-3):** after a removal, focus moves to the next row. If there is no next row, it goes to the previous row, and if the list is now empty, to "+ Add genre". Focus never falls back to the page.
 - Store the list locally.
 - **Empty list:** "No genres" / "Add a genre to browse it across Spotify." with the button "Add genre".
 
@@ -181,6 +189,8 @@ The Personal tier has no artist genres, so genres cannot group the library. Inst
 ### 2.8 Now Playing
 
 **Phone: full screen.** It slides up from the bar and is closed by the chevron-down button or a swipe down.
+
+**Focus (R2-2):** opening Now Playing by the Shift+N shortcut or from the keyboard moves focus to the play/pause button. Its region has a visually hidden heading "Now Playing" that screen readers announce first. On close, focus returns to the element that opened it. On desktop, the same happens in the pane.
 
 1. **Top bar:**
    - left: chevron-down button;
@@ -225,6 +235,7 @@ The picker is a **bottom sheet** on phone and tablet, and a **popover** on deskt
 A menu-style screen of cards:
 
 - **Appearance:** a 3-option segmented control, Match system · Light · Dark.
+- **Keyboard (R2-1):** a "Keyboard shortcuts" switch (`role="switch"`), **default On**. Helper text in 14 ink-2: "Single-key shortcuts like Shift+S and /. Turn off if you use speech input or they get in your way." Store it locally. See §4.2.
 - **Library:** the row "Last updated" with the value "2 hours ago", then "Refresh library" as an accent text row, then "Clear cached library" (text row, ink).
 - **Account (D-5):** Personal-tier `/me` gives no email or plan, and Shelf doesn't request `user-read-email` or `user-read-private`. The card holds:
   1. A row with a 40px circular avatar: the first profile image if present, unaltered with `object-fit: cover` (profile photos are not cover art). Otherwise the first letter of the name in ink-2 on `--tile`. Then `display_name` (17/500), falling back to "Spotify account", and the subtitle "Signed in to Spotify".
@@ -318,6 +329,8 @@ There is exactly one selection bar per list. On touch the bar appears on press a
 ### 4.2 Keyboard map (desktop and any hardware keyboard)
 
 **Rule (D-2):** inside a list, plain letters and digits only do type-to-jump, and never change anything. Every single-key action uses **Shift + letter**, so it works the same whether or not a list has focus. Shortcuts do nothing while a text field has focus, except Esc.
+
+**Turning shortcuts off (R2-1, WCAG 2.1.4):** when Settings › Keyboard shortcuts is Off, every character-key shortcut is inactive: all Shift + letter keys, `/` and `?`. These keep working: arrows, Page/Home/End, Enter, Esc, Backspace, Tab, Ctrl/Cmd + arrows, Shift + arrows, Space on a focused control, and type-to-jump inside a focused list. With shortcuts off, Space only activates the focused control; it no longer toggles playback globally.
 
 | Key | Action |
 |---|---|
@@ -434,7 +447,7 @@ Every text colour is checked against **both** the ground and the surfaces it can
   - With `(pointer: coarse)`, or any touch layout (phone, tablet), every target is ≥44 × 44. Visuals can be smaller (pill 32, chevron 20) while the hit box is 44.
   - With `(pointer: fine)` on desktop, the bar's transport buttons may be 40 × 40. AA requires only 24, and the rest of the controls stay at 44.
   - Every slider, including the desktop inline scrubber, has a hit area **at least 32px tall** on desktop and 44px on touch. The 4px track is drawn centred inside it.
-- **Rows with an inline control (B-1):** Search results, the Genre page and More on Spotify have Add toggles. Don't nest the button inside a `role="option"`. Use `role="list"` with `listitem`s, each holding two real controls: the row body as a link/button ("Harbour Lights, album by Ida Brennan") and the toggle button ("Add Harbour Lights to library" / "Remove … from library", `aria-pressed`).
+- **Rows with an inline control (B-1):** Search results, the Genre page and More on Spotify have Add toggles. Don't nest the button inside a `role="option"`. Use `role="list"` with `listitem`s, each holding two real controls: the row body as a link/button ("Harbour Lights, album by Ida Brennan") and the toggle button. **Toggle naming (R2-6):** the button has a constant accessible name, "Add Harbour Lights to library", and its state is carried only by `aria-pressed` (false = not in the library, true = in the library). The visible icon changes (add-circle → in-library), but the name never does.
   - Use a roving tabindex: ↑/↓ moves between row bodies, → or Tab moves to that row's toggle, and ← returns.
   - The visual selection bar is the same.
 - **Menu row labels:** the accessible name must start with the visible text, for example "Artists 160" rather than "Artists, 160", so speech input matches.
@@ -455,7 +468,7 @@ Every text colour is checked against **both** the ground and the surfaces it can
   | Shuffle (toggle, `aria-pressed`) | "Shuffle" |
   | Repeat | "Repeat: off" / "Repeat: all" / "Repeat: one" |
   | Queue | "Up next" |
-  | Library toggle (`aria-pressed`) | "Add to library" / "In your library" |
+  | Library toggle (`aria-pressed`, constant name, R2-6) | "Add <name> to library" (state via `aria-pressed`) |
   | Output pill | "Output: Kitchen. Change" |
   | Refresh devices | "Refresh devices" |
   | Close sheet | "Close" |
@@ -464,7 +477,7 @@ Every text colour is checked against **both** the ground and the surfaces it can
 - **Sheets (phone and tablet)** are modal: `role="dialog"`, `aria-modal="true"`, labelled by their heading. Focus moves to the heading on open, is trapped inside, and returns to the opener on close. Esc closes.
 - **The desktop popover (D-11)** is non-modal: `role="dialog"` without `aria-modal`, no scrim, no focus trap.
   - Focus moves to its heading on open.
-  - It closes on Esc, on an outside click, **or when focus leaves it** (`focusout` to an element outside), returning focus to the pill when closed with Esc.
+  - It closes on Esc, on an outside click, **or when focus leaves it** (`focusout` to an element outside). This includes Tab past the last device and Shift+Tab before the heading (R2-4). On Esc it returns focus to the pill; when focus leaves, focus stays where the user moved it.
   - Global shortcuts (Space, Ctrl+arrows) keep working while it is open, unless focus is inside it.
 - **Focus:** `:focus-visible` gives a 2px `--focus` outline with 2px offset. Never remove outlines without this replacement.
 - **Skip link:** "Skip to now playing", visible on focus, at `--z-skip`.
@@ -529,7 +542,7 @@ See §4.4. It sits at the right edge, vertically centred between the top bar and
 | Text | Accent-text 16/500 (14/500 for "Show more"), padding 0 12, 44 high |
 | Small (`.sm`) | 36 visual within a 44 hit area, 14/500, used for Copy |
 | Icon button | 44 circle, 24 icon, ink (ink-2 for secondary). No visible background, except hover and press tints |
-| Library toggle | Icon button. Off: add-circle in ink-2. On: in-library in accent-text, `aria-pressed="true"` |
+| Library toggle | Icon button. Off: add-circle in ink-2. On: in-library in accent-text, `aria-pressed="true"`. The accessible name stays "Add <name> to library" in both states |
 | Play (Now Playing) | 72 circle, ink fill, 32px play or pause icon in on-ink. 40 in the desktop bar |
 
 ### 9.6 Phone now-playing bar (`.npbar`)

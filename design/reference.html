@@ -356,6 +356,13 @@ body { background: #DCD8D0; font-family: var(--font-sans); color: #17150F; -webk
 .sortopt + .sortopt::before { left: 8px !important; }
 .az .dot { color: var(--ink-3); }
 .frame.narrow .az span { height: 12px; line-height: 12px; }
+.sw-row { align-items: center; gap: 16px; }
+.sw-row .s.wrap { padding: 2px 0 10px; }
+.sw-row .t { padding-top: 10px; }
+.switch { width: 44px; height: 26px; border-radius: 13px; background: var(--line-strong); position: relative; flex: none; margin-right: 4px; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--surface); box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+.switch.on { background: var(--accent); }
+.switch.on::after { left: 21px; background: #fff; }
 
 </style>
 </head>
@@ -1197,6 +1204,10 @@ body { background: #DCD8D0; font-family: var(--font-sans); color: #17150F; -webk
 <main class="scroll">
   <h2 class="sect">Appearance</h2>
   <div class="card pad-s"><div class="seg" role="radiogroup" aria-label="Appearance"><button role="radio" aria-checked="true" class="on">Match system</button><button role="radio" aria-checked="false" class="">Light</button><button role="radio" aria-checked="false" class="">Dark</button></div></div>
+  <h2 class="sect">Keyboard</h2>
+  <div class="card">
+    <div class="row sw-row"><div class="txt"><div class="t">Keyboard shortcuts</div><div class="s wrap">Single-key shortcuts like Shift+S and /. Turn off if you use speech input or they get in your way.</div></div><span class="switch on" role="switch" aria-checked="true" aria-label="Keyboard shortcuts"></span></div>
+  </div>
   <h2 class="sect">Account</h2>
   <div class="card" role="listbox"><div class="row acct"><span class="avatar" aria-hidden="true">M</span><div class="txt"><div class="t">Maya Brennan</div><div class="s">Signed in to Spotify</div></div></div><div class="row"><div class="txt"><div class="s wrap">Playback control needs Spotify Premium on this account. Browsing works without it.</div></div></div><div class="row"><div class="txt"><div class="t">Sign out</div></div><svg class="i chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 20H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3.5"/><path d="M15.5 16.5L20 12l-4.5-4.5M20 12H9"/></svg></div></div>
   <h2 class="sect">Library</h2>

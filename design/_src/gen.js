@@ -387,6 +387,10 @@ ${topbar(back('Music'), 'Settings', '')}
 <main class="scroll">
   <h2 class="sect">Appearance</h2>
   <div class="card pad-s">${seg(['Match system', 'Light', 'Dark'], 'Match system')}</div>
+  <h2 class="sect">Keyboard</h2>
+  <div class="card">
+    <div class="row sw-row"><div class="txt"><div class="t">Keyboard shortcuts</div><div class="s wrap">Single-key shortcuts like Shift+S and /. Turn off if you use speech input or they get in your way.</div></div><span class="switch on" role="switch" aria-checked="true" aria-label="Keyboard shortcuts"></span></div>
+  </div>
   <h2 class="sect">Account</h2>
   ${card([
     `<div class="row acct"><span class="avatar" aria-hidden="true">M</span><div class="txt"><div class="t">Maya Brennan</div><div class="s">Signed in to Spotify</div></div></div>`,
