@@ -46,10 +46,21 @@ export function openSheet({ title, content, onClose, className = '', popover = f
   const openedAt = performance.now();
   dlg.addEventListener('click', (e) => { if (e.target === dlg && !asPopover && performance.now() - openedAt > 300) close(); });
   // Desktop popover is non-modal: it closes when focus leaves it.
+  let tabbing = false;
   if (asPopover) {
+    dlg.addEventListener('keydown', (e) => { tabbing = e.key === 'Tab'; setTimeout(() => { tabbing = false; }); });
     dlg.addEventListener('focusout', (e) => {
       const to = e.relatedTarget;
-      if (to && !dlg.contains(to) && !to.closest?.('.pill-hit')) closeNoReturn();
+      if (to) { if (!dlg.contains(to) && !to.closest?.('.pill-hit')) closeNoReturn(); return; }
+      // Focus went nowhere: close only if Tab took it out (past the last control), not when the
+      // content re-rendered under it.
+      if (!tabbing) return;
+      setTimeout(() => {
+        if (closed || dlg.contains(document.activeElement)) return;
+        const pill = opener?.closest?.('.pill-hit') || opener;
+        close();
+        if (document.activeElement === document.body && pill?.isConnected) pill.focus({ preventScroll: true });
+      });
     });
   }
   function closeNoReturn() { returnFocus = false; close(); }

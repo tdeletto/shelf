@@ -24,14 +24,14 @@ export default function queue(ctx) {
   let alive = true;
 
   async function load() {
-    body.replaceChildren(inPane ? h('h1.l-title', { tabindex: '-1' }, 'Up next') : h('h1.vh', 'Up next'), skeleton({ rows: 5, art: false, letter: true, groups: 2 }));
+    body.replaceChildren(inPane ? h('h1.l-title', { tabindex: '-1' }, 'Up next') : h('h1.vh', { tabindex: '-1' }, 'Up next'), skeleton({ rows: 5, art: false, letter: true, groups: 2 }));
     try {
       const q = await player.queue();
       if (!alive) return;
       lists.forEach((l) => l.destroy()); lists = [];
       const cur = q?.currently_playing;
       const up = (q?.queue || []).filter((t) => t?.type === 'track' || t?.uri?.startsWith('spotify:track:')).slice(0, 50);
-      const parts = [inPane ? h('h1.l-title', { tabindex: '-1' }, 'Up next') : h('h1.vh', 'Up next')];
+      const parts = [inPane ? h('h1.l-title', { tabindex: '-1' }, 'Up next') : h('h1.vh', { tabindex: '-1' }, 'Up next')];
       if (cur) {
         const l = listbox({ ctx, scroller: scroll, label: 'Now playing', items: [cur], row: (t) => songDesc(t, { play: () => router.navigate('#/now'), sub: names(t.artists) }) });
         lists.push(l);

@@ -36,7 +36,7 @@ export function redirectUri() {
 
 export function isMock() { return localStorage.getItem(LS.mock) === '1'; }
 
-const PREF_DEFAULTS = { includeAlbumTracks: false, albumSort: 'title', useBrowserPlayer: true };
+const PREF_DEFAULTS = { shortcuts: true, includeAlbumTracks: false, albumSort: 'title', useBrowserPlayer: true };
 export function prefs() {
   try { return { ...PREF_DEFAULTS, ...JSON.parse(localStorage.getItem(LS.prefs) || '{}') }; }
   catch { return { ...PREF_DEFAULTS }; }

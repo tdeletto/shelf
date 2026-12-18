@@ -207,6 +207,20 @@ async function render(dir = null) {
   }
   await Promise.all(tasks);
   if (seq !== renderSeq) return;
+  // Opening the phone/tablet Now Playing layer by any route (tap, Shift+N, deep link) focuses it,
+  // because the app behind it is inert.
+  if (!desk && area === 'np' && !slots.layer?.el.contains(document.activeElement)) {
+    // Wait until the layer is visible (its class is added on the next frame) before focusing.
+    const layerEl = outlets.layer;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (!layerEl.classList.contains('open') || layerEl.contains(document.activeElement)) return;
+      const live = [...layerEl.querySelectorAll('.screen')].filter((x) => !x.inert).pop() || layerEl;
+      // Title when something plays; otherwise the first visible control (e.g. Close).
+      const cands = ['.np-title', 'h1[tabindex]', '[role="listbox"]', 'button, a[href]'].flatMap((q) => [...live.querySelectorAll(q)]);
+      cands.find((x) => x.offsetParent !== null || x.getClientRects().length)?.focus?.({ preventScroll: true });
+    }));
+    return;
+  }
   if (dir === 'fwd' || dir === 'back') {
     const target = !desk && area === 'np' ? slots.layer : desk && area !== 'menu' ? slots.pane : slots.menu;
     const f = target?.el.querySelector('[data-autofocus]') || target?.el.querySelector('[role="listbox"]') || target?.el.querySelector('h1');

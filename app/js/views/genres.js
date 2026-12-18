@@ -43,7 +43,13 @@ export default function genresView(ctx) {
         h('button.iconbtn.rm', { type: 'button', 'aria-label': `Remove ${g}`, on: { click: () => {
           const at = genres.list().indexOf(g);
           genres.remove(g); paint();
-          toast(`Removed ${g}`, { action: { label: 'Undo', fn: () => { genres.add(g); genres.moveTo(g, at); paint(); } } });
+          // Keep keyboard focus in place: next row's Remove, else the previous one, else Add genre.
+          const rms = scroll.querySelectorAll('.edit-row .rm');
+          (rms[at] || rms[at - 1] || scroll.querySelector('.add-row button, .empty .btn'))?.focus();
+          toast(`Removed ${g}`, { action: { label: 'Undo', fn: () => {
+            genres.add(g); genres.moveTo(g, at); paint();
+            scroll.querySelectorAll('.edit-row .rm')[at]?.focus();
+          } } });
         } } }, icon('remove-circle')),
         h('div.txt', h('div.t', g)),
         handle);

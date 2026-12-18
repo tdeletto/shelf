@@ -6,6 +6,8 @@ import * as router from '../router.js';
 import { sortKey } from '../library.js';
 
 let uidSeq = 0;
+// Decade headers ("2020s") keep their lower-case "s": no caps transform.
+const decade = (t) => (/^\d{4}s$/.test(t || '') ? 'nocaps' : '');
 let viaTab = false;
 addEventListener('keydown', (e) => { viaTab = e.key === 'Tab'; }, true);
 addEventListener('pointerdown', () => { viaTab = false; }, true);
@@ -109,7 +111,7 @@ export function listbox(opts) {
       for (let i = sec.start; i < sec.end; i++) { const r = makeRow(i, sec); rendered.set(i, r); card.append(r); }
       if (sec.title) {
         const hid = `${uid}-s${sec.start}`;
-        el.append(h('div.lgroup', { role: 'group', 'aria-labelledby': hid }, h('h2.sect', { id: hid }, sec.title), card));
+        el.append(h('div.lgroup', { role: 'group', 'aria-labelledby': hid }, h('h2.sect', { id: hid, class: decade(sec.title) }, sec.title), card));
       } else el.append(card);
     }
   }
@@ -135,7 +137,7 @@ export function listbox(opts) {
     sections.forEach((sec, si) => {
       if (sec.title) {
         const hh = si === 0 ? SECT_FIRST : SECT;
-        const hdr = h('h2.sect', { class: si === 0 ? 'first' : '', 'aria-hidden': 'true' }, sec.title);
+        const hdr = h('h2.sect', { class: `${si === 0 ? 'first ' : ''}${decade(sec.title)}`, 'aria-hidden': 'true' }, sec.title);
         hdr.style.top = `${y}px`;
         cardsLayer.append(hdr);
         sec.headerTop = y;
@@ -186,7 +188,7 @@ export function listbox(opts) {
     if (letterOf && sections.length && sections[0].title) {
       const sec = [...sections].reverse().find((s) => s.headerTop <= viewTop) || null;
       stick.hidden = !sec || viewTop <= (sections[0].headerTop ?? 0) + 2;
-      if (sec) stick.firstChild.textContent = sec.title;
+      if (sec) { stick.firstChild.textContent = sec.title; stick.firstChild.className = `sect ${decade(sec.title)}`; }
     }
   }
 

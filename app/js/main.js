@@ -1,5 +1,5 @@
 // Boot: theme, mock switch, sign-in callback, routes, bar, global keys, live region, service worker.
-import { LS, isMock } from './config.js';
+import { LS, isMock, prefs } from './config.js';
 import * as theme from './theme.js';
 import * as auth from './auth.js';
 import * as bus from './bus.js';
@@ -190,6 +190,9 @@ document.addEventListener('keydown', (e) => {
     if (player.state()?.item) player.seek(player.position() + (e.key === 'ArrowRight' ? 10000 : -10000)).catch(errorToast);
     return;
   }
+  // Character-key shortcuts (Shift+letters, /, ?) can be switched off in Settings (WCAG 2.1.4).
+  // Arrows, Enter, Esc, Backspace and Space stay; type-to-jump lives in the lists themselves.
+  if (e.key.length === 1 && e.key !== ' ' && prefs().shortcuts === false) return;
   const signedIn = ready();
   const inPane = !!t.closest?.('#pane');
   const layerOpen = document.getElementById('np-layer').classList.contains('open');

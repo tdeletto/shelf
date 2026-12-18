@@ -65,7 +65,8 @@ export function libToggle({ isOn, set, variant = 'lib', name = '' }) {
     const on = isOn();
     btn.classList.toggle('on', on);
     btn.setAttribute('aria-pressed', String(on));
-    btn.setAttribute('aria-label', on ? `Remove ${name || 'this'} from library` : `Add ${name || 'this'} to library`);
+    // Constant name; the state is carried by aria-pressed only (announced once).
+    btn.setAttribute('aria-label', `Add ${name || 'this'} to library`);
     btn.replaceChildren(icon(on ? 'in-library' : 'add-circle'));
   };
   btn.addEventListener('click', (e) => { e.stopPropagation(); toggleWithToast(isOn, set, paint); });
