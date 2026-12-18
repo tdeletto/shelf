@@ -12,7 +12,9 @@ const files = [];
   for (const name of readdirSync(dir).sort()) {
     if (SKIP.has(name) || name.startsWith('.')) continue;
     const p = join(dir, name);
-    if (statSync(p).isDirectory()) walk(p); else files.push(relative(app, p).split('\\').join('/'));
+    const rel = relative(app, p).split('\\').join('/');
+    if (rel === 'js/mock' || /^fonts\/LICENSE/.test(rel)) continue; // dev-only mock; licence texts
+    if (statSync(p).isDirectory()) walk(p); else files.push(rel);
   }
 })(app);
 const hash = createHash('sha256');

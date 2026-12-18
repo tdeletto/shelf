@@ -43,7 +43,15 @@ export class AuthError extends Error {
 
 function randomString(len) {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-  return Array.from(crypto.getRandomValues(new Uint8Array(len)), (b) => chars[b % chars.length]).join('');
+  // Rejection sampling: bytes ≥ 248 (4 × 62) are discarded, so every character is equally likely.
+  let out = '';
+  while (out.length < len) {
+    for (const b of crypto.getRandomValues(new Uint8Array(len * 2))) {
+      if (b < 248) out += chars[b % 62];
+      if (out.length === len) break;
+    }
+  }
+  return out;
 }
 export async function sha256Base64Url(value) {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));

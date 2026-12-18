@@ -178,8 +178,9 @@ const toastText = (page) => page.locator('#toasts').innerText();
     await page.waitForFunction(() => /Kitchen/.test(document.querySelector('.npbar .pill-hit')?.getAttribute('aria-label') || ''), null, { timeout: 6000 })
       .catch(async (e) => { throw new Error(`${e.message.split('\n')[0]} pill=${await pillLabel()} toast=${await toastText(page)}`); });
     assert(await page.locator('dialog.picker[open]').count() === 1, 'sheet stays open during transfer');
-    assert((await toastText(page)).includes('Playing on Kitchen'), 'toast');
+    assert((await page.innerText('#live')).includes('Playing on Kitchen'), 'announced');
     await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('dialog[open]'));
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => !document.getElementById('np-layer').classList.contains('open'));
   });
@@ -189,11 +190,11 @@ const toastText = (page) => page.locator('#toasts').innerText();
     await page.waitForSelector('#menu [role="option"]');
     await go(page, '#/genres');
     await option('Rock').click();
-    await page.waitForSelector('#menu section [role="option"]');
+    await page.waitForSelector('#menu section [role="listitem"]');
     const sec = page.locator('#menu section').first();
-    const n1 = await sec.locator('[role="option"]').count();
+    const n1 = await sec.locator('[role="listitem"]').count();
     await sec.locator('button:has-text("Show more artists")').click();
-    await page.waitForFunction((n) => document.querySelector('#menu section').querySelectorAll('[role="option"]').length > n, n1);
+    await page.waitForFunction((n) => document.querySelector('#menu section').querySelectorAll('[role="listitem"]').length > n, n1);
     assert(await count(page, /GET \/search\?q=genre%3A%22rock%22/) >= 2, 'genre search used');
     for (const name of ['Deep Focus', 'Someone Else']) {
       await go(page, '#/playlists');
@@ -225,10 +226,10 @@ const toastText = (page) => page.locator('#toasts').innerText();
     await page.waitForTimeout(150);
     assert(await page.evaluate(() => document.activeElement?.id === 'search-input'), 'search focused');
     await page.keyboard.type('light');
-    await page.waitForSelector('#menu section [role="option"]');
+    await page.waitForSelector('#menu section [role="listitem"]');
     await page.click('[role="tab"]:has-text("Albums")');
-    await page.waitForSelector('#menu [role="option"] button[aria-pressed="false"]');
-    await page.locator('#menu [role="option"] button[aria-pressed="false"]').first().click();
+    await page.waitForSelector('#menu [role="listitem"] button[aria-pressed="false"]');
+    await page.locator('#menu [role="listitem"] button[aria-pressed="false"]').first().click();
     await page.waitForTimeout(500);
     assert((await toastText(page)).includes('Added to your library'), 'add toast');
     await go(page, '#/');
@@ -259,13 +260,13 @@ const toastText = (page) => page.locator('#toasts').innerText();
     await go(page, '#/settings');
     await page.click('text=Try again now');
     await go(page, '#/search?q=river');
-    await page.waitForSelector('#menu section [role="option"]');
+    await page.waitForSelector('#menu section [role="listitem"]');
   });
 
   await test('429 rate limit waits Retry-After and retries', async () => {
     await fault(page, '429-retry');
     await go(page, '#/search?q=echo');
-    await page.waitForSelector('#menu section [role="option"]', { timeout: 8000 });
+    await page.waitForSelector('#menu section [role="listitem"]', { timeout: 8000 });
     await fault(page, 'none');
   });
 
@@ -292,7 +293,7 @@ const toastText = (page) => page.locator('#toasts').innerText();
     await page.evaluate(() => window.__shelfMock.expireToken());
     const before = await count(page, /POST \/api\/token/);
     await go(page, '#/search?q=stone');
-    await page.waitForSelector('#menu section [role="option"]');
+    await page.waitForSelector('#menu section [role="listitem"]');
     assert((await count(page, /POST \/api\/token/)) > before, 'refresh happened');
   });
 
@@ -332,6 +333,7 @@ const toastText = (page) => page.locator('#toasts').innerText();
   await test('sign out clears tokens and the on-device library', async () => {
     await go(page, '#/settings');
     await page.click('.btn-signout');
+    await page.click('.btn-confirm-signout');
     await page.waitForURL(/#\/setup/);
     const left = await page.evaluate(async () => {
       const db = await new Promise((r) => { const q = indexedDB.open('shelf'); q.onsuccess = () => r(q.result); });
