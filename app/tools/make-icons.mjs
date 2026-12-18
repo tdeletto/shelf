@@ -16,7 +16,7 @@ const browser = await chromium.launch();
 const page = await browser.newPage();
 const out = [
   ['icon-192.png', 192, 0], ['icon-512.png', 512, 0], ['apple-touch-icon.png', 180, 0],
-  ['icon-maskable-512.png', 512, 0], // the SVG is full-bleed with marks inside the safe zone
+  ['icon-512-maskable.png', 512, 0], // the SVG is full-bleed with marks inside the safe zone
 ];
 for (const [name, size] of out) {
   await page.setViewportSize({ width: size, height: size });
