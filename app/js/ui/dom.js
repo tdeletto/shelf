@@ -28,3 +28,32 @@ export const clear = (el) => { el.replaceChildren(); return el; };
 /** Safe append / replace: skips null/false, flattens arrays. */
 export const add = (el, ...children) => { append(el, children); return el; };
 export const fill = (el, ...children) => { el.replaceChildren(); append(el, children); return el; };
+
+const SVG = 'http://www.w3.org/2000/svg';
+/** Sprite icon: <svg class="i"><use href="icons.svg#id"/></svg> (decorative). */
+export function icon(id, cls = '') {
+  const s = document.createElementNS(SVG, 'svg');
+  s.setAttribute('class', `i${cls ? ` ${cls}` : ''}`);
+  s.setAttribute('aria-hidden', 'true');
+  s.setAttribute('focusable', 'false');
+  const u = document.createElementNS(SVG, 'use');
+  u.setAttribute('href', `icons.svg#${id}`);
+  s.append(u);
+  return s;
+}
+/** The "playing" bars as three rects so they can animate (static when paused). */
+export function bars() {
+  const s = document.createElementNS(SVG, 'svg');
+  s.setAttribute('class', 'i bars');
+  s.setAttribute('viewBox', '0 0 24 24');
+  s.setAttribute('aria-hidden', 'true');
+  s.setAttribute('fill', 'currentColor');
+  for (const [x, y, hh] of [[4.5, 10, 9], [10.25, 5, 14], [16, 8, 11]]) {
+    const r = document.createElementNS(SVG, 'rect');
+    for (const [k, v] of Object.entries({ x, y, width: 3.5, height: hh, rx: 1 })) r.setAttribute(k, v);
+    s.append(r);
+  }
+  return s;
+}
+/** Swap one icon for another in place (e.g. play ↔ pause). */
+export function setIcon(svg, id) { svg?.querySelector('use')?.setAttribute('href', `icons.svg#${id}`); }

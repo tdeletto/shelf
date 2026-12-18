@@ -1,29 +1,86 @@
-// Modal sheet built on <dialog> (focus trap + Esc for free).
-import { h } from './dom.js';
+// Bottom sheet (phone/tablet, modal <dialog>) or popover (desktop, non-modal, above the bar).
+// Focus goes to the heading on open and back to the opener on close. Esc closes. Swipe down
+// (>25% of the height or a fast flick) dismisses a sheet.
+import { h, icon } from './dom.js';
 
-export function openSheet({ title, content, onClose, className = '' }) {
+let seq = 0;
+export const isDesktop = () => matchMedia('(min-width: 1024px)').matches;
+
+export function openSheet({ title, content, onClose, className = '', popover = false, headExtra = null }) {
+  const id = `sheet-h-${++seq}`;
+  const opener = document.activeElement;
+  const asPopover = popover && isDesktop();
+  const heading = h('h2', { id, tabindex: '-1' }, title);
   const body = h('div.sheet-body', content);
-  const dlg = h('dialog.sheet', { class: className, 'aria-label': title },
-    h('header.sheet-header',
-      h('h2.sheet-title', title),
-      h('button.sheet-close', { type: 'button', 'aria-label': 'Close', on: { click: () => dlg.close() } }, '×')),
-    body);
-  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); }); // backdrop
-  dlg.addEventListener('close', () => { dlg.remove(); onClose?.(); });
+  const dlg = h('dialog', {
+    class: `${asPopover ? 'popover' : 'sheet'} ${className}`,
+    'aria-labelledby': id,
+    ...(asPopover ? {} : { 'aria-modal': 'true' }),
+  },
+  h('div.grabber', { 'aria-hidden': 'true' }),
+  h('div.sheet-head', heading, headExtra),
+  body);
+
+  let closed = false;
+  function close() {
+    if (closed) return;
+    closed = true;
+    document.removeEventListener('pointerdown', outside, true);
+    document.removeEventListener('keydown', onKey, true);
+    dlg.classList.add('closing');
+    const done = () => { if (dlg.open) dlg.close(); dlg.remove(); onClose?.(); if (opener?.isConnected) opener.focus?.({ preventScroll: true }); };
+    const dur = parseFloat(getComputedStyle(dlg).animationDuration) || 0;
+    if (dur) setTimeout(done, dur * 1000); else done();
+  }
+  dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+  // Esc closes the topmost sheet even when focus has left it (e.g. its content re-rendered).
+  function onKey(e) {
+    if (closed || e.key !== 'Escape' || e.defaultPrevented) return;
+    const all = document.querySelectorAll('dialog.sheet[open]:not(.closing), dialog.popover[open]:not(.closing)');
+    if (all[all.length - 1] !== dlg) return;
+    e.preventDefault(); e.stopPropagation(); close();
+  }
+  document.addEventListener('keydown', onKey, true);
+  dlg.addEventListener('click', (e) => { if (e.target === dlg && !asPopover) close(); }); // scrim
+  function outside(e) {
+    if (dlg.contains(e.target) || e.target.closest?.('.pill-hit')) return;
+    close();
+  }
+
+  // Swipe down to dismiss (sheet only).
+  if (!asPopover) {
+    let y0 = null; let t0 = 0;
+    dlg.addEventListener('touchstart', (e) => { if (dlg.scrollTop <= 0) { y0 = e.touches[0].clientY; t0 = performance.now(); } }, { passive: true });
+    dlg.addEventListener('touchmove', (e) => {
+      if (y0 == null) return;
+      const dy = e.touches[0].clientY - y0;
+      if (dy > 0) dlg.style.transform = `translateY(${dy}px)`;
+    }, { passive: true });
+    dlg.addEventListener('touchend', (e) => {
+      if (y0 == null) return;
+      const dy = e.changedTouches[0].clientY - y0;
+      const v = dy / Math.max(1, performance.now() - t0);
+      y0 = null;
+      dlg.style.transform = '';
+      if (dy > dlg.offsetHeight * 0.25 || (dy > 20 && v > 0.5)) close();
+    });
+  }
+
   document.body.append(dlg);
-  dlg.showModal();
-  return { el: dlg, body, close: () => dlg.open && dlg.close() };
+  if (asPopover) { dlg.show(); setTimeout(() => document.addEventListener('pointerdown', outside, true)); }
+  else dlg.showModal();
+  heading.focus({ preventScroll: true });
+  return { el: dlg, body, heading, close, get open() { return !closed; } };
 }
 
-/** A list of actions as a sheet: [{ label, fn, href, external }] */
+/** ⋯ menu as a sheet: [{ label, icon, fn, href, external }] */
 export function actionSheet(title, actions) {
   const s = openSheet({
     title,
-    className: 'sheet-actions',
-    content: h('ul.action-list', actions.filter(Boolean).map((a) => h('li',
-      a.href
-        ? h('a.action', { href: a.href, ...(a.external ? { target: '_blank', rel: 'noopener' } : {}), on: { click: () => s.close() } }, a.label)
-        : h('button.action', { type: 'button', on: { click: () => { s.close(); a.fn(); } } }, a.label)))),
+    className: 'menu-sheet',
+    content: h('div.acts', actions.filter(Boolean).map((a) => (a.href
+      ? h('a.act', { href: a.href, ...(a.external ? { target: '_blank', rel: 'noopener' } : {}), on: { click: () => s.close() } }, icon(a.icon || 'chevron-right'), h('span', a.label))
+      : h('button.act', { type: 'button', on: { click: () => { s.close(); a.fn(); } } }, icon(a.icon || 'chevron-right'), h('span', a.label))))),
   });
   return s;
 }

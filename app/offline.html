@@ -2,15 +2,23 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'">
+  <meta name="theme-color" content="#F1EEE8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#12110F" media="(prefers-color-scheme: dark)">
   <title>Shelf · Offline</title>
+  <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="css/app.css">
 </head>
-<body class="offline-page">
-  <main class="app-main">
-    <h1 class="view-title">You’re offline</h1>
-    <p>Shelf couldn’t load. Connect to the internet and <a href="./">try again</a>.</p>
+<body class="signed-out-body">
+  <main class="offline-page">
+    <p class="wordmark xl">Shelf</p>
+    <div class="empty" role="alert">
+      <svg class="i" aria-hidden="true"><use href="icons.svg#offline"></use></svg>
+      <h1>You’re offline</h1>
+      <p>Shelf couldn’t load. Connect to the internet, then try again.</p>
+      <a class="btn outline" href="./">Try again</a>
+    </div>
   </main>
 </body>
 </html>

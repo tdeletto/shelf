@@ -1,16 +1,23 @@
-// Boot: mock switch, sign-in callback, routes, global keys, service worker.
+// Boot: theme, mock switch, sign-in callback, routes, bar, global keys, live region, service worker.
 import { LS, isMock } from './config.js';
+import * as theme from './theme.js';
 import * as auth from './auth.js';
 import * as bus from './bus.js';
 import * as router from './router.js';
 import * as library from './library.js';
 import * as player from './player.js';
 import * as sdk from './sdk.js';
+import { h } from './ui/dom.js';
 import { toast, errorToast } from './ui/toast.js';
-import { mountMiniPlayer } from './ui/miniplayer.js';
+import { openSheet } from './ui/sheet.js';
+import { mountBar } from './ui/bar.js';
+import { toggleWithToast, trackLib } from './ui/rows.js';
 import { openDevicePicker } from './views/devices.js';
-import { NOTICE_KEY } from './views/setup.js';
+import { trackForLibrary } from './views/nowplaying.js';
+import { NOTICE_KEY, setNotice } from './views/setup.js';
 import './ui/install.js';
+
+theme.apply();
 
 // ---- mock mode (?mock=1 turns it on and remembers it, ?mock=0 turns it off) ----
 const params = new URLSearchParams(location.search);
@@ -28,24 +35,28 @@ if (params.has('mock') || params.has('fault')) {
 
 // ---- finish sign-in if Spotify redirected back here ----
 const redirect = await auth.handleRedirect();
-if (redirect.error) sessionStorage.setItem(NOTICE_KEY, redirect.error);
+if (redirect.error) setNotice(redirect.code || 'failed', redirect.error);
 
 // ---- routes (views load on demand) ----
 const v = (name) => () => import(`./views/${name}.js`);
+const music = () => ({ label: 'Music', hash: '#/' });
 router.route('/', v('home'));
-router.route('/artists', v('artists'));
-router.route('/artist/:id', v('artist'));
-router.route('/albums', v('albums'));
-router.route('/album/:id', v('album'));
-router.route('/songs', v('songs'));
-router.route('/genres', v('genres'));
-router.route('/genre/:name', v('genre'));
-router.route('/playlists', v('playlists'));
-router.route('/playlist/:id', v('playlist'));
-router.route('/search', v('search'));
-router.route('/now', v('nowplaying'));
-router.route('/settings', v('settings'));
-router.route('/setup', v('setup'));
+router.route('/artists', v('artists'), { back: music });
+router.route('/albums', v('albums'), { back: music });
+router.route('/songs', v('songs'), { back: music });
+router.route('/playlists', v('playlists'), { back: music });
+router.route('/genres', v('genres'), { back: music });
+router.route('/genre/:name', v('genre'), { back: () => ({ label: 'Genres', hash: '#/genres' }) });
+router.route('/search', v('search'), { back: music });
+router.route('/settings', v('settings'), { back: music });
+router.route('/artist/:id', v('artist'), { area: 'pane', back: () => ({ label: 'Artists', hash: '#/artists' }) });
+router.route('/artist/:id/songs', v('artist-songs'), { area: 'pane', back: (p) => ({ label: library.getArtist(p.id)?.name || 'Artist', hash: `#/artist/${p.id}` }) });
+router.route('/artist/:id/more', v('artist-more'), { area: 'pane', back: (p) => ({ label: library.getArtist(p.id)?.name || 'Artist', hash: `#/artist/${p.id}` }) });
+router.route('/album/:id', v('album'), { area: 'pane', back: () => ({ label: 'Albums', hash: '#/albums' }) });
+router.route('/playlist/:id', v('playlist'), { area: 'pane', back: () => ({ label: 'Playlists', hash: '#/playlists' }) });
+router.route('/now', v('nowplaying'), { area: 'np', back: music });
+router.route('/queue', v('queue'), { area: 'np', back: () => ({ label: 'Now Playing', hash: '#/now' }) });
+router.route('/setup', v('setup'), { bare: true });
 
 const ready = () => !!auth.getClientId() && auth.isSignedIn();
 let started = false;
@@ -60,12 +71,16 @@ async function startSession() {
 }
 await startSession();
 
-mountMiniPlayer(document.getElementById('miniplayer'));
-document.getElementById('back-btn').addEventListener('click', () => router.back());
-router.start(document.getElementById('main'), {
+mountBar(document.getElementById('bar'));
+router.start({
+  app: document.getElementById('app'),
+  menu: document.getElementById('menu'),
+  pane: document.getElementById('pane'),
+  layer: document.getElementById('np-layer'),
+}, {
   guard: (path) => {
     if (ready()) { startSession(); return null; }
-    return path === '/setup' ? null : '/setup';
+    return path === '/setup' ? null : '#/setup';
   },
 });
 
@@ -74,12 +89,12 @@ bus.on('auth:required', () => {
   started = false;
   player.stop();
   sdk.stop();
-  sessionStorage.setItem(NOTICE_KEY, 'Your Spotify session has ended. Please sign in again.');
-  router.go('#/setup');
+  setNotice('session-ended');
+  router.navigate('#/setup', { replace: true });
 });
 bus.on('auth:signed-out', () => { started = false; });
 bus.on('player:need-device', (d) => openDevicePicker(d));
-bus.on('toast', ({ message, kind }) => toast(message, { kind }));
+bus.on('toast', ({ message }) => toast(message));
 let lastPlayerError = '';
 bus.on('player:error', (e) => {
   if (e.message === lastPlayerError) return; // don't repeat the same polling error
@@ -87,9 +102,9 @@ bus.on('player:error', (e) => {
   if (e.code !== 'OFFLINE') errorToast(e);
 });
 bus.on('player:state', () => { lastPlayerError = ''; });
-bus.on('api:quota', ({ blocked }) => { if (blocked) toast('Some features are temporarily unavailable: the app reached its Spotify request quota. See Settings.', { kind: 'error', timeout: 10000 }); });
-const banner = document.getElementById('banner');
-const setOffline = (off) => { document.body.classList.toggle('is-offline', off); banner.hidden = !off; };
+bus.on('api:rate-limited', ({ seconds }) => toast(`Spotify is busy. Trying again in ${Math.max(1, Math.round(seconds))} second${Math.round(seconds) === 1 ? '' : 's'}.`));
+bus.on('api:quota', ({ blocked }) => { if (blocked) toast('Spotify’s request limit is reached. Your saved library still works; Shelf won’t retry on its own.', { timeout: 8000 }); });
+const setOffline = (off) => document.documentElement.classList.toggle('offline', off);
 bus.on('net:offline', () => setOffline(true));
 bus.on('net:online', () => setOffline(false));
 addEventListener('offline', () => setOffline(true));
@@ -97,52 +112,101 @@ addEventListener('online', () => { setOffline(false); if (ready()) player.refres
 if (!navigator.onLine) setOffline(true);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && ready()) library.syncIfStale()?.catch(errorToast); });
 
-// ---- keyboard ----
-const typing = (el) => el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
-function moveInNav(delta) {
-  const active = document.activeElement;
-  const nav = active?.closest('[data-nav]') || document.querySelector('#main [data-nav]');
-  if (!nav) {
-    const vl = document.querySelector('#main .vlist');
-    if (vl) { vl.querySelector('.vrow a, .vrow button')?.focus(); return true; }
-    return false;
-  }
-  const rows = [...nav.querySelectorAll('.row-main')];
-  if (!rows.length) return false;
-  const i = rows.indexOf(active);
-  rows[i < 0 ? 0 : Math.max(0, Math.min(rows.length - 1, i + delta))].focus();
-  return true;
+// ---- live region: "Now playing: X by Y", debounced 1s ----
+const live = document.getElementById('live');
+let liveTimer = 0;
+let liveId = '';
+bus.on('player:state', (s) => {
+  const it = s?.item;
+  if (!it || it.id === liveId) return;
+  liveId = it.id;
+  clearTimeout(liveTimer);
+  liveTimer = setTimeout(() => { live.textContent = `Now playing: ${it.name} by ${it.artists.map((a) => a.name).join(', ')}`; }, 1000);
+});
+document.getElementById('skip-link').addEventListener('click', (e) => {
+  e.preventDefault();
+  const t = router.isDesktop() ? document.getElementById('np-skip-d') : document.getElementById('np-skip');
+  t?.focus();
+});
+
+// ---- keyboard map (§4.2) ----
+const typing = (el) => el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) && !(el.type === 'range' || el.type === 'checkbox');
+const openNow = () => (router.isDesktop() ? router.select('#/now') : router.navigate('#/now'));
+const SHORTCUTS = [
+  ['↑ ↓', 'Move the selection'], ['Page Up / Down, Home / End', 'Jump a screen, or to the first or last item'],
+  ['Enter or →', 'Open, or play a song'], ['Backspace, Esc or ←', 'Back'], ['Space', 'Play or pause'],
+  ['Ctrl/⌘ + → / ←', 'Next or previous track'], ['Ctrl/⌘ + ↑ / ↓', 'Volume up or down'],
+  ['Shift + → / ←', 'Seek 10 seconds'], ['/', 'Search'], ['Letters', 'Jump to an item'], ['O', 'Output picker'],
+  ['N', 'Now Playing'], ['Q', 'Up next'], ['S / R', 'Shuffle / repeat'], ['L', 'Add or remove from library'], ['?', 'This list'],
+];
+function showShortcuts() {
+  openSheet({ title: 'Keyboard shortcuts', content: h('div.keys', SHORTCUTS.flatMap(([k, d]) => [h('kbd', k), h('span', d)])) });
+}
+function toggleCurrentInLibrary() {
+  const it = player.state()?.item;
+  if (!it?.id) return;
+  const l = trackLib(trackForLibrary(it));
+  toggleWithToast(l.isOn, l.set);
 }
 document.addEventListener('keydown', (e) => {
   if (e.defaultPrevented) return;
   const t = e.target;
-  if (document.querySelector('dialog[open]') && e.key !== 'Escape') return;
-  if ((e.metaKey || e.ctrlKey) && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+  if (document.querySelector('dialog[open]:not(.closing)')) return; // dialogs handle their own keys (Esc closes)
+  const mod = e.metaKey || e.ctrlKey;
+  if (mod && !e.altKey && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
     if (typing(t)) return;
     e.preventDefault();
-    (e.key === 'ArrowLeft' ? player.previous() : player.next()).catch(errorToast);
+    if (e.key === 'ArrowLeft') player.previous().catch(errorToast);
+    else if (e.key === 'ArrowRight') player.next().catch(errorToast);
+    else {
+      const vol = player.state()?.device?.volume;
+      if (vol != null) player.setVolume(Math.max(0, Math.min(100, vol + (e.key === 'ArrowUp' ? 5 : -5)))).catch(errorToast);
+    }
     return;
   }
-  if (typing(t) || e.metaKey || e.ctrlKey || e.altKey) {
-    if (e.key === 'Escape' && typing(t)) t.blur();
+  if (typing(t)) { if (e.key === 'Escape') t.blur(); return; }
+  if (mod || e.altKey) return;
+  if (e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+    e.preventDefault();
+    if (player.state()?.item) player.seek(player.position() + (e.key === 'ArrowRight' ? 10000 : -10000)).catch(errorToast);
     return;
   }
-  if (e.key === '/') {
-    e.preventDefault();
-    if (router.parse().path !== '/search') router.go('#/search');
-    else document.getElementById('search-input')?.focus();
-  } else if (e.key === ' ' && !t.closest('button, a, summary')) {
-    e.preventDefault();
-    player.toggle().catch(errorToast);
-  } else if (e.key === 'Escape' || e.key === 'Backspace') {
-    if (router.parse().path !== '/') { e.preventDefault(); router.back(); }
-  } else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !t.closest('.vlist')) {
-    if (moveInNav(e.key === 'ArrowDown' ? 1 : -1)) e.preventDefault();
-  } else if (e.key === 'ArrowRight' && t.matches('a.row-main')) {
-    t.click();
-  } else if (e.key === 'ArrowLeft' && router.parse().path !== '/') {
-    e.preventDefault();
-    router.back();
+  const signedIn = ready();
+  const inPane = !!t.closest?.('#pane');
+  const layerOpen = document.getElementById('np-layer').classList.contains('open');
+  switch (e.key) {
+    case '/': if (!signedIn) return; e.preventDefault();
+      if (router.current().menu.startsWith('#/search')) document.getElementById('search-input')?.focus();
+      else router.navigate('#/search');
+      return;
+    case ' ':
+      if (t.closest?.('button, a, summary, [role="slider"]') || !signedIn) return;
+      e.preventDefault(); player.toggle().catch(errorToast); return;
+    case 'o': case 'O': if (signedIn) { e.preventDefault(); openDevicePicker(); } return;
+    case 'n': case 'N': if (signedIn) { e.preventDefault(); openNow(); } return;
+    case 'q': case 'Q': if (signedIn) { e.preventDefault(); router.isDesktop() ? router.select('#/queue') : router.navigate('#/queue'); } return;
+    case 's': case 'S': if (signedIn && !t.closest?.('[role="listbox"]')) { e.preventDefault(); player.setShuffle(!player.state()?.shuffle).catch(errorToast); } return;
+    case 'r': case 'R': if (signedIn && !t.closest?.('[role="listbox"]')) { e.preventDefault(); player.cycleRepeat().catch(errorToast); } return;
+    case 'l': case 'L': if (signedIn) { e.preventDefault(); toggleCurrentInLibrary(); } return;
+    case '?': e.preventDefault(); showShortcuts(); return;
+    case 'Escape': case 'Backspace': case 'ArrowLeft':
+      if (!signedIn) return;
+      if (e.key === 'ArrowLeft' && t.closest?.('input, [role="slider"]')) return;
+      if (router.isDesktop()) {
+        if (inPane) { e.preventDefault(); router.focusMenu(); return; }
+        if (router.current().menu && router.current().menu !== '#/') { e.preventDefault(); router.menuBack(); }
+        return;
+      }
+      if (layerOpen || location.hash.replace(/\?.*/, '') !== '#/') { e.preventDefault(); router.back(); }
+      return;
+    case 'ArrowDown': case 'ArrowUp': {
+      if (t.closest?.('[role="listbox"]')) return;
+      const scope = (router.isDesktop() && inPane) ? document.getElementById('pane') : layerOpen ? document.getElementById('np-layer') : document.getElementById('menu');
+      const lb = [...scope.querySelectorAll('.screen:not(.out-fwd):not(.out-back):not(.out-fade) [role="listbox"]')][0];
+      if (lb) { e.preventDefault(); lb.focus(); }
+      return;
+    }
+    default:
   }
 });
 
@@ -163,3 +227,4 @@ if ('serviceWorker' in navigator) {
   let reloading = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController && !reloading) { reloading = true; location.reload(); } });
 }
+export { NOTICE_KEY };

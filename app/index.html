@@ -5,30 +5,33 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://sdk.scdn.co; connect-src 'self' https://api.spotify.com https://accounts.spotify.com; img-src 'self' data: blob: https://i.scdn.co https://*.scdn.co https://*.spotifycdn.com; frame-src https://sdk.scdn.co; style-src 'self'; font-src 'self'; media-src 'self' blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="referrer" content="no-referrer">
-  <meta name="theme-color" content="#111111">
+  <meta name="theme-color" content="#F1EEE8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#12110F" media="(prefers-color-scheme: dark)">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="Shelf: a calm front end for your own Spotify library.">
+  <meta name="description" content="Your music library, and nothing else.">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Shelf">
   <title>Shelf</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="css/app.css">
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="app-header">
-    <button id="back-btn" class="back-btn" type="button" aria-label="Back">‹</button>
-    <p id="app-title" class="app-title" aria-hidden="true">Shelf</p>
-    <a class="header-search" href="#/search" aria-label="Search">Search</a>
-  </header>
-  <div id="banner" class="offline-banner" role="status" hidden>You’re offline. Your library is still here; playback and search need a connection.</div>
-  <main id="main" class="app-main" tabindex="-1">
-    <noscript>Shelf needs JavaScript.</noscript>
-  </main>
-  <footer id="miniplayer" class="miniplayer is-empty" aria-label="Player"></footer>
-  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <a class="skip" href="#np-skip" id="skip-link">Skip to now playing</a>
+  <div class="app" id="app">
+    <div class="col" id="menu"></div>
+    <main class="pane" id="pane" aria-label="Details"></main>
+    <footer class="bar" id="bar"></footer>
+  </div>
+  <div class="np-layer" id="np-layer" hidden role="dialog" aria-modal="true" aria-label="Now Playing"></div>
+  <div class="vh" id="live" aria-live="polite"></div>
+  <div class="toast-host" id="toasts"></div>
+  <noscript>Shelf needs JavaScript.</noscript>
 </body>
 </html>
