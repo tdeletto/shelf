@@ -143,7 +143,7 @@
   --on-accent:   #FFFFFF;
   --on-accent-2: rgba(255, 255, 255, 0.86);
   --accent-text: #1F5FD1;   /* accent as text/icon on ground or surface     */
-  --accent-tint: rgba(31, 95, 209, 0.10);
+  --accent-tint: #E6EBF5;   /* opaque: pill text 4.86:1 on any background */
   --playing:     #A3402B;   /* rust: what you hear                          */
   --focus:       #1F5FD1;
 
@@ -180,7 +180,7 @@
   --on-accent:   #FFFFFF;
   --on-accent-2: rgba(255, 255, 255, 0.86);
   --accent-text: #7FA6F5;
-  --accent-tint: rgba(127, 166, 245, 0.14);
+  --accent-tint: #222D42;
   --playing:     #E2876B;
   --focus:       #7FA6F5;
 
@@ -206,7 +206,7 @@
     --hover: rgba(238, 234, 226, 0.05); --press: rgba(238, 234, 226, 0.09);
     --skeleton: rgba(238, 234, 226, 0.08); --scrim: rgba(0, 0, 0, 0.56);
     --accent: #2A63CF; --on-accent: #FFFFFF; --on-accent-2: rgba(255, 255, 255, 0.86);
-    --accent-text: #7FA6F5; --accent-tint: rgba(127, 166, 245, 0.14);
+    --accent-text: #7FA6F5; --accent-tint: #222D42;
     --playing: #E2876B; --focus: #7FA6F5;
     --toast-bg: #EEEAE2; --toast-fg: #12110F; --toast-action: #1F5FD1;
     --shadow-card: 0 0 0 1px rgba(238, 234, 226, 0.05);
