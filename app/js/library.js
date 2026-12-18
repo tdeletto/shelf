@@ -22,7 +22,7 @@ let dirtyT = new Set(), dirtyA = new Set();
 
 // ---------- helpers ----------
 const collator = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true, ignorePunctuation: true });
-export const sortKey = (name = '') => name.replace(/^the\s+/i, '').trim() || name;
+export const sortKey = (name = '') => name.replace(/^(the|a|an)\s+/i, '').trim() || name;
 export function letterOf(name) {
   const c = sortKey(name).normalize('NFD').replace(/[\u0300-\u036f]/g, '').charAt(0).toUpperCase();
   return c >= 'A' && c <= 'Z' ? c : '#';
@@ -346,7 +346,7 @@ export function getArtist(id) {
   return { id, uri: `spotify:artist:${id}`, name: f?.name || e?.name, imgS: f?.imgS, img: f?.img, imgL: f?.imgL, followed: !!f };
 }
 
-/** Library artists A–Z (leading "The " ignored) with album/song counts. */
+/** Library artists A–Z (leading "The ", "A ", "An " ignored) with album/song counts. */
 export function artists() {
   return memoize('artists', () => [...artistIndex().values()]
     .map((e) => ({ ...getArtist(e.id), albumCount: e.albums.size, songCount: e.songs.size }))

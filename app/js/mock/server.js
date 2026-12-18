@@ -92,16 +92,26 @@ function paging(url, all, offset, limit, map) {
   const u = (o) => { const x = new URL(url); x.searchParams.set('offset', o); x.searchParams.set('limit', limit); return x.toString(); };
   return { href: url, items, limit, next: offset + limit < all.length ? u(offset + limit) : null, offset, previous: offset > 0 ? u(Math.max(0, offset - limit)) : null, total: all.length };
 }
-const fullAlbum = (id, url) => ({ ...simpleAlbum(id), tracks: paging(`${API}/albums/${id}/tracks`, D.AL.get(id).trackIds, 0, 50, simpleTrack), copyrights: [] });
+const LABELS = ['Northlight Records', 'Harbour Sound', 'Low Tide Music', 'Fieldnote', 'Paper Boat Records', ''];
+const labelOf = (id) => LABELS[[...id].reduce((n, c) => n + c.charCodeAt(0), 0) % LABELS.length];
+function fullAlbum(id) {
+  const al = D.AL.get(id);
+  const label = labelOf(id);
+  const owner = label || `${D.A.get(al.artistIds[0]).name}`;
+  return {
+    ...simpleAlbum(id), label, popularity: 0,
+    tracks: paging(`${API}/albums/${id}/tracks`, al.trackIds, 0, 50, simpleTrack),
+    copyrights: [{ text: `${al.year} ${owner} Ltd.`, type: 'C' }, { text: `℗ ${al.year} ${owner} Ltd.`, type: 'P' }],
+  };
+}
 function playlistObj(p, full) {
   const base = {
-    collaborative: p.collaborative, description: '', external_urls: ext('playlist', p.id), href: `${API}/playlists/${p.id}`, id: p.id,
+    collaborative: p.collaborative, description: p.description || '', external_urls: ext('playlist', p.id), href: `${API}/playlists/${p.id}`, id: p.id,
     images: p.images, name: p.name, owner: { id: p.owner, display_name: p.ownerName || 'Mock Listener', type: 'user', uri: `spotify:user:${p.owner}`, external_urls: ext('user', p.owner), href: '' },
     public: false, snapshot_id: `snap-${p.trackIds.length}`, type: 'playlist', uri: `spotify:playlist:${p.id}`,
   };
-  const mine = p.owner === 'mockuser' || p.collaborative;
   if (!full) return { ...base, items: { href: `${API}/playlists/${p.id}/items`, total: p.trackIds.length } };
-  return mine ? { ...base, items: paging(`${API}/playlists/${p.id}/items`, p.trackIds, 0, 100, plItem) } : base;
+  return p.locked ? base : { ...base, items: paging(`${API}/playlists/${p.id}/items`, p.trackIds, 0, 100, plItem) };
 }
 const plItem = (id) => ({ added_at: '2026-01-01T00:00:00Z', added_by: { id: 'mockuser', type: 'user' }, is_local: false, item: fullTrack(id), track: fullTrack(id) });
 
@@ -342,7 +352,7 @@ async function route(method, url, body) {
     if (!p) throw err(404, 'Resource not found');
     if (seg.length === 2) return ok(playlistObj(p, true));
     if (seg[2] === 'items') {
-      if (p.owner !== 'mockuser' && !p.collaborative) throw err(403, 'Forbidden');
+      if (p.locked) throw err(403, 'Forbidden');
       const limit = intParam(q, 'limit', 100, 100, 1); const offset = intParam(q, 'offset', 0, 100000);
       return ok(paging(url.toString(), p.trackIds, offset, limit, plItem));
     }
@@ -439,6 +449,10 @@ function search(url, q) {
         && (!filters.genre || t.artistIds.some((i) => D.A.get(i).genres.includes(filters.genre)));
     });
     page('track', list.map((t) => t.id), fullTrack);
+  }
+  if (types.includes('playlist')) {
+    const list = D.playlists.filter((p) => has(p.name, text) && !filters.genre && !filters.artist && !filters.album && !filters.track);
+    page('playlist', list.map((p) => p.id), (pid) => playlistObj(D.playlists.find((p) => p.id === pid), false));
   }
   for (const t of types) if (!out[`${t}s`]) out[`${t}s`] = paging(url.toString(), [], offset, limit, (x) => x);
   return out;

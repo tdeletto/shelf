@@ -13,6 +13,7 @@ export async function signOut() {
   api.clearMemoryCache();
   localStorage.removeItem(LS.quota);
   localStorage.removeItem(LS.sdkBlocked);
+  localStorage.removeItem('shelf.recentSearches');
   await library.clear().catch(() => {});
   if (self.caches) for (const k of await caches.keys()) if (k.startsWith('shelf-art')) await caches.delete(k);
 }

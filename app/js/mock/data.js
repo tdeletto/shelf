@@ -117,7 +117,10 @@ export function generate(seed = 20261218) {
     { id: id(), name: 'Empty for Now', owner: 'mockuser', collaborative: false, trackIds: [] },
     { id: id(), name: 'Friends Mix', owner: 'friend', ownerName: 'A Friend', collaborative: true, trackIds: plTracks(45) },
     { id: id(), name: 'Someone Else’s Picks', owner: 'otheruser', ownerName: 'Other User', collaborative: false, trackIds: plTracks(60) },
+    { id: id(), name: 'Private Radio', owner: 'thirdparty', ownerName: 'Third Party', collaborative: false, locked: true, trackIds: plTracks(30) },
   ];
+  playlists[0].description = 'Songs for the long drive. <a href="spotify:playlist:x">Windows down</a>, volume up.';
+  playlists[1].description = 'Quiet, steady music for reading, writing and thinking. Mostly instrumental, mostly slow, with the odd vocal track where it helps the mood rather than breaking it. Updated whenever something new fits.';
   for (const p of playlists) p.images = colorArt(p.id);
 
   return { artists, albums, tracks, A: byId(artists), AL: A, T, savedAlbums, liked, followed, playlists };

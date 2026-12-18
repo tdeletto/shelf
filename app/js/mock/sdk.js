@@ -11,8 +11,9 @@ class Player {
       this.opts.getOAuthToken((token) => {
         if (!token) { this.emit('authentication_error', { message: 'No token' }); resolve(false); return; }
         if (localStorage.getItem('shelf.mock.sdkNoPremium')) { setTimeout(() => this.emit('account_error', { message: 'Premium required' }), 30); resolve(true); return; }
-        this.reg = server.registerSdk(this.opts.name, (s) => this.emit('player_state_changed', s));
-        setTimeout(() => this.emit('ready', { device_id: this.reg.id }), 60);
+        const reg = server.registerSdk(this.opts.name, (s) => this.emit('player_state_changed', s));
+        this.reg = reg;
+        setTimeout(() => { if (this.reg === reg) this.emit('ready', { device_id: reg.id }); }, 60);
         resolve(true);
       });
     });

@@ -28,7 +28,7 @@ export const artist = (id) => request(`/artists/${id}`, { ttl: 3 * DAY, persist:
 export const artistAlbums = (id, offset = 0, groups = 'album,single,compilation') =>
   request(`/artists/${id}/albums`, { query: { include_groups: groups, limit: 10, offset }, ttl: DAY, persist: true });
 export const playlist = (id) => request(`/playlists/${id}`, { ttl: 10 * MIN });
-export const playlistItems = (id, offset = 0) => request(`/playlists/${id}/items`, { query: { limit: 100, offset }, ttl: 10 * MIN });
+export const playlistItems = (id, offset = 0, limit = 50) => request(`/playlists/${id}/items`, { query: { limit, offset }, ttl: 10 * MIN });
 
 /** Search: limit is at most 10 per type in this tier. */
 export const search = (q, types, offset = 0) =>

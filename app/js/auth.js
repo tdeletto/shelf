@@ -97,21 +97,22 @@ export async function handleRedirect() {
   history.replaceState(null, '', redirectUri() + returnTo); // keep the code out of the URL/history
 
   if (error) {
-    return { handled: true, error: error === 'access_denied' ? 'Sign-in was cancelled.' : `Spotify sign-in failed (${error}).` };
+    return { handled: true, code: error === 'access_denied' ? 'cancelled' : 'failed', error: error === 'access_denied' ? 'Sign-in was cancelled. Connect again when you’re ready.' : `Spotify sign-in didn’t finish (${error}). Try again.` };
   }
   if (!verifier || !expected || state !== expected) {
-    return { handled: true, error: 'Sign-in could not be verified. Please sign in again from this tab.' };
+    return { handled: true, code: 'failed', error: 'Sign-in couldn’t be verified. Connect again from this tab.' };
   }
   let res;
   try {
     res = await postToken({ client_id: getClientId(), grant_type: 'authorization_code', code, redirect_uri: redirectUri(), code_verifier: verifier });
   } catch {
-    return { handled: true, error: "Couldn't reach Spotify to finish sign-in. Check your connection and try again." };
+    return { handled: true, code: 'failed', error: 'Spotify didn’t respond while finishing sign-in. Check your connection, then try again.' };
   }
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    if (body.error === 'invalid_client') return { handled: true, error: 'Spotify rejected the Client ID. Check it on the setup screen and that this redirect URI is registered.' };
-    return { handled: true, error: `Sign-in failed (${body.error || res.status}). Please try again.` };
+    if (body.error === 'invalid_client') return { handled: true, code: 'client', error: 'Spotify doesn’t recognise this Client ID.' };
+    if (/redirect/i.test(body.error_description || '')) return { handled: true, code: 'redirect', error: 'Spotify didn’t accept the Redirect URI.' };
+    return { handled: true, code: 'failed', error: `Sign-in didn’t finish (${body.error || res.status}). Try again.` };
   }
   const json = await res.json();
   saveTokens(json, json.refresh_token, randomString(16));

@@ -44,7 +44,7 @@ export function anyQuotaBlock() {
 }
 /** User-initiated "Try again": lift the blocks. Never called automatically. */
 export function clearQuotaBlocks() { localStorage.removeItem(LS.quota); bus.emit('api:quota', { blocked: false }); }
-const QUOTA_MSG = 'This feature is temporarily unavailable because the app reached its Spotify request quota. Please try again later.';
+const QUOTA_MSG = 'Spotify’s request limit is reached. Your saved library still works. Try again later; Shelf won’t retry on its own.';
 
 // ---- cache ----
 function memGet(url) {
@@ -139,7 +139,7 @@ async function send(url, method, body, key, path) {
     } catch {
       if (method === 'GET' && errTries++ < 1) { await sleep(800); continue; }
       bus.emit('net:offline');
-      throw new ApiError(navigator.onLine ? "Couldn't reach Spotify. Check your connection and try again." : "You're offline. Your library is still here; playback and search need a connection.", { code: 'OFFLINE', endpoint: key });
+      throw new ApiError(navigator.onLine ? 'Spotify didn’t respond. Check your connection, then try again.' : 'Offline. Your saved library is still here.', { code: 'OFFLINE', endpoint: key });
     }
     bus.emit('net:online');
 
@@ -160,7 +160,7 @@ async function send(url, method, body, key, path) {
         if (t) continue;
       }
       auth.requireSignIn('expired');
-      throw new ApiError('Your Spotify session has expired. Please sign in again.', { status: 401, code: 'AUTH', endpoint: key });
+      throw new ApiError('Your Spotify session ended. Reconnect to carry on.', { status: 401, code: 'AUTH', endpoint: key });
     }
     if (res.status === 429) {
       if (err.reason === 'QUOTA_EXCEEDED') {
@@ -172,7 +172,7 @@ async function send(url, method, body, key, path) {
       }
       const wait = retryAfter ?? 1;
       if (rateTries++ < 3 && wait <= 30) { bus.emit('api:rate-limited', { seconds: wait }); await sleep(wait * 1000); continue; }
-      throw new ApiError(`Spotify is limiting requests right now. Please try again in ${Math.max(1, Math.round(wait))} seconds.`, { status: 429, code: 'RATE', endpoint: key, retryAfter: wait });
+      throw new ApiError('Spotify is still busy. Try again in a minute.', { status: 429, code: 'RATE', endpoint: key, retryAfter: wait });
     }
     if (res.status >= 500 && method === 'GET' && errTries++ < 2) { await sleep(500 * errTries * errTries); continue; }
     throw describe(res.status, err, path, key);
@@ -183,28 +183,28 @@ async function send(url, method, body, key, path) {
 function describe(status, err, path, key) {
   const isPlayer = path.startsWith('/me/player');
   const o = { status, reason: err.reason, endpoint: key };
-  if (status === 400) return new ApiError(`Spotify couldn't process that request${err.message ? ` (${err.message})` : ''}.`, { ...o, code: 'BAD_REQUEST' });
+  if (status === 400) return new ApiError(`Spotify couldn’t process that request${err.message ? ` (${err.message})` : ''}.`, { ...o, code: 'BAD_REQUEST' });
   if (status === 403) {
     if (/not be registered|not registered/i.test(err.message)) {
-      return new ApiError("Your Spotify account isn't on this app's allowlist. The app owner must add your Spotify account email under User Management in the Spotify Developer Dashboard.", { ...o, code: 'NOT_ALLOWLISTED' });
+      return new ApiError('Spotify turned this request away: your Spotify account isn’t on this app’s User Management list.', { ...o, code: 'NOT_ALLOWLISTED' });
     }
     const missing = auth.missingScopes();
-    if (missing.length) return new ApiError('Shelf needs permissions your sign-in did not grant. Sign out and sign in again.', { ...o, code: 'SCOPE' });
+    if (missing.length) return new ApiError('Shelf is missing a permission. Reconnecting fixes this.', { ...o, code: 'SCOPE' });
     if (isPlayer) {
-      if (err.reason === 'PREMIUM_REQUIRED') return new ApiError('Playback control needs Spotify Premium.', { ...o, code: 'PREMIUM' });
-      if (err.reason === 'VOLUME_CONTROL_DISALLOW') return new ApiError("This device doesn't allow volume control from Shelf.", { ...o, code: 'RESTRICTED' });
-      return new ApiError("Spotify refused that playback command. Playback control needs Spotify Premium, and some devices don't accept remote commands.", { ...o, code: 'PLAYER_FORBIDDEN' });
+      if (err.reason === 'PREMIUM_REQUIRED') return new ApiError('Playback needs Premium. Controlling playback requires Spotify Premium on the account you signed in with.', { ...o, code: 'PREMIUM' });
+      if (err.reason === 'VOLUME_CONTROL_DISALLOW') return new ApiError('This device doesn’t allow volume control from Shelf.', { ...o, code: 'RESTRICTED' });
+      return new ApiError('Playback needs Premium. Spotify turned this command away; some devices also don’t accept remote commands.', { ...o, code: 'PLAYER_FORBIDDEN' });
     }
-    if (/^\/playlists\/[^/]+\/items/.test(path)) return new ApiError("Spotify only shares the songs of playlists you own or collaborate on. You can still play it or open it in Spotify.", { ...o, code: 'PLAYLIST_FORBIDDEN' });
-    return new ApiError("Spotify refused this request. Likely causes: your account isn't on the app's allowlist (User Management), the app owner's account doesn't have Premium, or a permission is missing (sign out and in again).", { ...o, code: 'FORBIDDEN' });
+    if (/^\/playlists\/[^/]+\/items/.test(path)) return new ApiError('Spotify doesn’t list this playlist’s songs for Shelf. You can still play it, or open it in Spotify.', { ...o, code: 'PLAYLIST_FORBIDDEN' });
+    return new ApiError('Spotify turned this request away. Your account may not be on the app’s User Management list, the app owner may not have Premium, or a permission is missing (reconnect).', { ...o, code: 'FORBIDDEN' });
   }
   if (status === 404) {
     if (isPlayer && (err.reason === 'NO_ACTIVE_DEVICE' || /active device/i.test(err.message))) {
-      return new ApiError('No active Spotify device. Choose where to play.', { ...o, code: 'NO_DEVICE' });
+      return new ApiError('Choose where to play. Nothing is playing right now, so Shelf needs a device.', { ...o, code: 'NO_DEVICE' });
     }
-    if (isPlayer && /device/i.test(err.message)) return new ApiError("That device didn't respond. It may be asleep: wake it from a Spotify app, then refresh.", { ...o, code: 'DEVICE_GONE' });
-    return new ApiError("That item isn't available on Spotify. It may have been removed or isn't available in your country.", { ...o, code: 'NOT_FOUND' });
+    if (isPlayer && /device/i.test(err.message)) return new ApiError('That device didn’t respond. It may be asleep: wake it from a Spotify app, then refresh.', { ...o, code: 'DEVICE_GONE' });
+    return new ApiError('Spotify couldn’t find this. It may have been removed or isn’t available in your country.', { ...o, code: 'NOT_FOUND' });
   }
-  if (status >= 500) return new ApiError(`Spotify is having trouble right now (${status}). Please try again in a moment.`, { ...o, code: 'SERVER' });
-  return new ApiError(`Spotify returned an unexpected error (${status}).`, { ...o, code: 'ERROR' });
+  if (status >= 500) return new ApiError(`Spotify didn’t respond (error ${status}). Try again in a moment.`, { ...o, code: 'SERVER' });
+  return new ApiError(`Something went wrong talking to Spotify (error ${status}).`, { ...o, code: 'ERROR' });
 }

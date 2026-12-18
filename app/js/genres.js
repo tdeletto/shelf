@@ -4,8 +4,8 @@ import { LS } from './config.js';
 import * as sp from './spotify.js';
 
 export const DEFAULT_GENRES = [
-  'Rock', 'Pop', 'Hip hop', 'Jazz', 'Classical', 'Electronic', 'R&B', 'Soul', 'Country', 'Folk',
-  'Blues', 'Metal', 'Punk', 'Indie', 'Alternative', 'Reggae', 'Latin', 'Funk', 'Ambient', 'Singer-songwriter',
+  'Ambient', 'Blues', 'Classical', 'Country', 'Dance', 'Electronic', 'Folk', 'Funk', 'Hip hop', 'Indie',
+  'Jazz', 'Latin', 'Metal', 'Pop', 'Punk', 'R&B', 'Reggae', 'Rock', 'Singer-songwriter', 'Soul',
 ];
 
 export function list() {
@@ -31,6 +31,12 @@ export function move(name, delta) {
   return save(cur);
 }
 export const reset = () => save([...DEFAULT_GENRES]);
+/** Move a genre to a new index (drag reorder). */
+export function moveTo(name, index) {
+  const cur = list().filter((g) => g !== name);
+  cur.splice(Math.max(0, Math.min(cur.length, index)), 0, name);
+  return save(cur);
+}
 
 /** One page (10) of catalog results for a genre. type: 'artist' | 'track'. Max offset 990. */
 export async function browse(name, type, offset = 0) {
