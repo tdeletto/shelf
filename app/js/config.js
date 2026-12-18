@@ -1,0 +1,50 @@
+// App-wide constants and small persisted settings.
+export const API_BASE = 'https://api.spotify.com/v1';
+export const ACCOUNTS = 'https://accounts.spotify.com';
+export const SDK_URL = 'https://sdk.scdn.co/spotify-player.js';
+export const DEVICE_NAME = 'Shelf (this browser)';
+
+// Only the scopes Shelf uses (see README "Scopes").
+export const SCOPES = [
+  'user-library-read',          // saved albums + liked songs, library/contains
+  'user-library-modify',        // save/remove albums and songs (/me/library)
+  'user-follow-read',           // followed artists (/me/following)
+  'user-follow-modify',         // save/remove artists (/me/library with artist URIs)
+  'playlist-read-private',      // your playlists and their items
+  'playlist-read-collaborative',// include collaborative playlists in /me/playlists
+  'user-read-playback-state',   // player state, devices, queue
+  'user-modify-playback-state', // play, pause, skip, seek, volume, transfer, queue
+  'streaming',                  // Web Playback SDK ("this browser")
+];
+
+export const LS = {
+  clientId: 'shelf.clientId',
+  tokens: 'shelf.tokens',
+  mock: 'shelf.mock',
+  prefs: 'shelf.prefs',
+  genres: 'shelf.genres',
+  quota: 'shelf.quota',
+  sdkBlocked: 'shelf.sdkBlocked',
+};
+export const SS = { verifier: 'shelf.pkce.verifier', state: 'shelf.pkce.state', returnTo: 'shelf.pkce.return' };
+
+/** Redirect URI = the directory the app is served from, e.g. https://user.github.io/shelf/ */
+export function redirectUri() {
+  const u = new URL('./', location.href);
+  return u.origin + u.pathname;
+}
+
+export function isMock() { return localStorage.getItem(LS.mock) === '1'; }
+
+const PREF_DEFAULTS = { includeAlbumTracks: false, albumSort: 'title', useBrowserPlayer: true };
+export function prefs() {
+  try { return { ...PREF_DEFAULTS, ...JSON.parse(localStorage.getItem(LS.prefs) || '{}') }; }
+  catch { return { ...PREF_DEFAULTS }; }
+}
+export function setPref(key, value) {
+  localStorage.setItem(LS.prefs, JSON.stringify({ ...prefs(), [key]: value }));
+}
+
+export const isTouchOnly = () =>
+  /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+  (navigator.maxTouchPoints > 1 && !matchMedia('(pointer: fine)').matches);

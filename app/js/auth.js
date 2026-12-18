@@ -1,0 +1,189 @@
+// Authorization Code with PKCE. No client secret anywhere.
+import { ACCOUNTS, LS, SS, SCOPES, redirectUri } from './config.js';
+import { transport } from './transport.js';
+import * as bus from './bus.js';
+
+const MARGIN_MS = 60_000;
+let navigateTo = (url) => location.assign(url); // mock mode swaps this for a fake consent page
+let refreshTimer = 0;
+
+export function setNavigator(fn) { navigateTo = fn; }
+export const getClientId = () => localStorage.getItem(LS.clientId) || '';
+export function setClientId(id) { localStorage.setItem(LS.clientId, id.trim()); }
+export const isValidClientId = (id) => /^[0-9a-f]{32}$/i.test(id.trim());
+
+function readTokens() {
+  try { return JSON.parse(localStorage.getItem(LS.tokens) || 'null'); } catch { return null; }
+}
+function saveTokens(json, refreshToken, sessionId, scope) {
+  const t = {
+    accessToken: json.access_token,
+    refreshToken,
+    expiresAt: Date.now() + json.expires_in * 1000,
+    scope: json.scope ?? scope ?? '',
+    sessionId,
+  };
+  localStorage.setItem(LS.tokens, JSON.stringify(t));
+  scheduleRefresh();
+  return t;
+}
+export const isSignedIn = () => !!readTokens();
+export function grantedScopes() { return (readTokens()?.scope || '').split(/\s+/).filter(Boolean); }
+/** Scopes Shelf needs that the stored token lacks (e.g. after an app update). */
+export function missingScopes() {
+  const t = readTokens();
+  if (!t || !t.scope) return [];
+  const g = new Set(grantedScopes());
+  return SCOPES.filter((s) => !g.has(s));
+}
+
+export class AuthError extends Error {
+  constructor(message, code) { super(message); this.name = 'AuthError'; this.code = code; }
+}
+
+function randomString(len) {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  return Array.from(crypto.getRandomValues(new Uint8Array(len)), (b) => chars[b % chars.length]).join('');
+}
+export async function sha256Base64Url(value) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
+  return btoa(String.fromCharCode(...new Uint8Array(digest))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+export async function buildAuthorizeUrl() {
+  const verifier = randomString(64);
+  const state = randomString(16);
+  sessionStorage.setItem(SS.verifier, verifier);
+  sessionStorage.setItem(SS.state, state);
+  const params = new URLSearchParams({
+    client_id: getClientId(),
+    response_type: 'code',
+    redirect_uri: redirectUri(),
+    state,
+    code_challenge_method: 'S256',
+    code_challenge: await sha256Base64Url(verifier),
+    scope: SCOPES.join(' '),
+  });
+  return `${ACCOUNTS}/authorize?${params}`;
+}
+
+export async function signIn(returnHash = location.hash || '#/') {
+  sessionStorage.setItem(SS.returnTo, returnHash);
+  navigateTo(await buildAuthorizeUrl());
+}
+
+function postToken(body) {
+  return transport.fetch(`${ACCOUNTS}/api/token`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams(body),
+  });
+}
+
+/**
+ * If the page was opened by Spotify's redirect (?code= or ?error=), finish sign-in and
+ * strip the code from the URL. Returns { handled, error }.
+ */
+export async function handleRedirect() {
+  const params = new URLSearchParams(location.search);
+  const code = params.get('code');
+  const error = params.get('error');
+  if (!code && !error) return { handled: false };
+  const state = params.get('state');
+  const verifier = sessionStorage.getItem(SS.verifier);
+  const expected = sessionStorage.getItem(SS.state);
+  const returnTo = sessionStorage.getItem(SS.returnTo) || '#/';
+  for (const k of Object.values(SS)) sessionStorage.removeItem(k);
+  history.replaceState(null, '', redirectUri() + returnTo); // keep the code out of the URL/history
+
+  if (error) {
+    return { handled: true, error: error === 'access_denied' ? 'Sign-in was cancelled.' : `Spotify sign-in failed (${error}).` };
+  }
+  if (!verifier || !expected || state !== expected) {
+    return { handled: true, error: 'Sign-in could not be verified. Please sign in again from this tab.' };
+  }
+  let res;
+  try {
+    res = await postToken({ client_id: getClientId(), grant_type: 'authorization_code', code, redirect_uri: redirectUri(), code_verifier: verifier });
+  } catch {
+    return { handled: true, error: "Couldn't reach Spotify to finish sign-in. Check your connection and try again." };
+  }
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    if (body.error === 'invalid_client') return { handled: true, error: 'Spotify rejected the Client ID. Check it on the setup screen and that this redirect URI is registered.' };
+    return { handled: true, error: `Sign-in failed (${body.error || res.status}). Please try again.` };
+  }
+  const json = await res.json();
+  saveTokens(json, json.refresh_token, randomString(16));
+  bus.emit('auth:signed-in');
+  return { handled: true };
+}
+
+async function withLock(fn) {
+  if (navigator.locks?.request) return navigator.locks.request('shelf-token-refresh', fn);
+  return fn();
+}
+
+/** Get a new access token. Returns null when the user must sign in again. */
+export async function refresh() {
+  const before = readTokens();
+  return withLock(async () => {
+    const t = readTokens();
+    if (!t) return null;
+    if (before && t.accessToken !== before.accessToken) return t.accessToken; // another tab/call refreshed
+    let res;
+    try {
+      res = await postToken({ client_id: getClientId(), grant_type: 'refresh_token', refresh_token: t.refreshToken });
+    } catch {
+      throw new AuthError("Couldn't reach Spotify to renew your session.", 'OFFLINE');
+    }
+    const current = readTokens();
+    if (current?.sessionId !== t.sessionId) return current?.accessToken ?? null; // signed out/in meanwhile
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      if (body.error === 'invalid_grant') { // expired or revoked: only a new sign-in helps
+        dropTokens();
+        bus.emit('auth:required', { reason: 'expired' });
+        return null;
+      }
+      if (body.error === 'invalid_client') throw new AuthError('Spotify rejected the Client ID. Check it in Settings.', 'CONFIG');
+      throw new AuthError(`Couldn't renew your Spotify session (${res.status}). Will try again.`, 'TEMPORARY');
+    }
+    const json = await res.json();
+    return saveTokens(json, json.refresh_token ?? t.refreshToken, t.sessionId, t.scope).accessToken;
+  });
+}
+
+/** A valid access token (refreshing shortly before expiry), or null if signed out. */
+export async function getAccessToken() {
+  const t = readTokens();
+  if (!t) return null;
+  if (Date.now() < t.expiresAt - MARGIN_MS) return t.accessToken;
+  return refresh();
+}
+
+/** Refresh proactively ~5 minutes before expiry while the app is open. */
+export function scheduleRefresh() {
+  clearTimeout(refreshTimer);
+  const t = readTokens();
+  if (!t) return;
+  const wait = Math.max(5_000, t.expiresAt - Date.now() - 5 * 60_000);
+  refreshTimer = setTimeout(() => { refresh().catch(() => {}); }, wait);
+}
+
+function dropTokens() {
+  clearTimeout(refreshTimer);
+  localStorage.removeItem(LS.tokens);
+}
+
+/** Forget tokens (re-auth required). Library data is cleared separately on explicit sign-out. */
+export function requireSignIn(reason) {
+  dropTokens();
+  bus.emit('auth:required', { reason });
+}
+
+export function signOut() {
+  dropTokens();
+  for (const k of Object.values(SS)) sessionStorage.removeItem(k);
+  bus.emit('auth:signed-out');
+}
