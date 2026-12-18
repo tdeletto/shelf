@@ -79,6 +79,18 @@ const { test, assert, summary } = require('./runner.cjs');
     assert(after === before && !/library/.test(toast), `typing "gl" changed followed artists ${before} → ${after}; toast "${toast.replace(/\n/g, ' ')}"`);
   });
 
+  await test('Shift+L in a focused list toggles the selected item, with Undo (v1.1)', async () => {
+    await page.locator(`${scr} [role="listbox"]`).focus();
+    await page.keyboard.press('ArrowDown'); await page.waitForTimeout(200);
+    const before = await page.evaluate(() => window.__shelfMock.state().followed);
+    await page.keyboard.press('Shift+L'); await page.waitForTimeout(700);
+    const after = await page.evaluate(() => window.__shelfMock.state().followed);
+    const toast = await page.innerText('#toasts');
+    await page.click('#toasts button:has-text("Undo")').catch(() => {}); await page.waitForTimeout(700);
+    const undone = await page.evaluate(() => window.__shelfMock.state().followed);
+    assert(Math.abs(after - before) === 1 && undone === before && /library/.test(toast), `followed ${before}→${after}→${undone}; toast ${toast}`);
+  });
+
   await test('Type-ahead "gl" within 700ms jumps to first G-l item; resets after 700ms', async () => {
     await page.locator(`${scr} [role="listbox"]`).focus();
     await page.keyboard.type('gl', { delay: 100 });

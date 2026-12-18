@@ -1,4 +1,106 @@
-**Verdict: NOT RELEASABLE**
+**Verdict (round 2): NOT RELEASABLE. One blocker remains (R2-1, WCAG 2.1.4 Character Key Shortcuts, Level A). Every round-1 blocker and major issue is fixed.**
+
+# Round 2
+
+Tested on 2026-12-18 against `main` @ bb36bff (Design v1.1 at d80e59e; Builder 060849b..bb36bff), in mock mode, in Chromium (Playwright). I re-ran all six areas of the plan. Viewports: 390×844 iPhone, Pixel 7, iPad, 1280×800 and 1440×900, plus 320×640 and a 200 % zoom equivalent (195×422), each in light and dark. The app was served from `/` and from `/shelf/`. The Builder's selfcheck passes 22/22.
+
+| Suite | Round 2 |
+|---|---|
+| `t1-auth-routing.cjs` (sign-out now goes through the confirm sheet) | 8/8 |
+| `t2-faults.cjs` | 10/10 |
+| `t3-lists.cjs` (+ Shift+L on a selected row, with Undo) | 9/9 |
+| `t4-axe.cjs`: 18 screens × phone/desktop × light/dark = 72 runs | **0 axe violations** (`qa/axe-results.json`) |
+| `t5-keyboard.cjs` (Shift+letter keys; ↓ from search lands on a row link) | 17/17 |
+| `t6-pwa-perf.cjs` | 9/9 |
+| `t7-functional.cjs` (list/listitem selectors, "Add X to library" names) | 14/14 |
+| `t8-touch.cjs` | 6/6 |
+| `t9-round2.cjs` (new: v1.1 changes, round-1 fix checks, hit-area measurement, focus management) | 14/20. The 6 failures are the new findings below (R2-1 to R2-6). |
+| `shots.cjs`, 5 viewports × 2 themes | zero console errors (`qa/shots/`) |
+
+Logs: `qa/results/r2-*.log`.
+
+**Test changes and why I accepted them.** I updated t1, t4, t5, t7 and shots only where v1.1 changed the spec, and I checked each change independently:
+- **Shift+letter keys.** Moving actions off plain letters is correct: lists now type-ahead without side effects (B-3 fixed). However, Shift+letter is still a *character-key* shortcut under WCAG 2.1.4, so this needed a further fix (see R2-1).
+- **List/listitem rows with a separate Add button.** This is a correct fix for nested-interactive: both controls are reachable by Tab and arrows, and axe is clean. The one problem is the toggle's naming (R2-6).
+- **↓ from search lands on a row link.** That is the first control of the new pattern, so it's correct.
+- **Sign-out confirm.** I checked the copy, Cancel, Esc and that focus returns to Sign out.
+
+Two of my own round-1 test steps were wrong, and I fixed them:
+- The skip-link test used `goto(sameURL#hash)`, which doesn't reload the page. The skip link is the first Tab stop on a real load.
+- The live-region test depended on playback state left over from an earlier test.
+
+**B-14, measured by hit area.** I probed with `elementFromPoint` from each control's centre outwards, after scrolling it into view:
+- Settings Copy: drawn 85×36, hit area **86×44**.
+- Settings Change: drawn 80×36, hit area **80×44**.
+- Home Refresh: drawn 48×44, hit area 50×44.
+
+None overlaps a neighbour. A phone sweep of Home, Search, Settings and the album liner found no B-14 target under 44 px tall. axe's target-size check passes. The 40 px desktop transport is allowed by v1.1 (pointer-fine) and passes AA. **B-14 is resolved.**
+
+## Round 2 findings
+
+**R2-1 · blocker · Designer + Builder · Single-character key shortcuts can't be turned off (WCAG 2.1.4, Level A).** The shortcuts Shift+S, Shift+R, Shift+O, Shift+N, Shift+Q, Shift+L, Shift+A, `/` and `?` work whenever focus isn't in a text field. Under 2.1.4, an upper-case letter or a symbol counts as a character key, so Shift+letter doesn't exempt these. Nothing turns the shortcuts off or remaps them, and they aren't limited to a focused component.
+
+Speech-input users are most at risk: dictated text can fire them. Repro: on Settings, with nothing focused, a stray Shift+S sent `PUT /me/player/shuffle?state=true` (`t9`).
+
+Fix: a Settings switch, "Keyboard shortcuts", on by default. It turns off the character-key shortcuts. Ctrl/⌘ combinations, Space and arrow keys can stay on. Show the setting in the `?` sheet too. DESIGN §4.2 needs the rule.
+
+I missed this in round 1, when v1 already had the same issue with plain letters.
+
+**R2-2 · minor · Builder · Shift+N opens Now Playing but leaves focus on `<body>`** (WCAG 2.4.3). This happens on phone and tablet. Tapping the bar does move focus to the title. The keyboard path doesn't, because `router.render` only moves focus when `dir` is `fwd` or `back`. The app behind the layer is inert, so the next Tab goes to the skip link before reaching the layer. Fix: focus `.np-title` whenever the layer opens.
+
+**R2-3 · minor · Builder · Removing a genre in Edit mode drops focus to `<body>`** (`views/genres.js`, `paint()` rebuilds the card). A keyboard user who removes one genre has to Tab back in from the top. Undo itself works: the genre comes back at its old position, and the toast reads "Removed Folk". Fix: focus the next row's Remove button (or the previous one if it was the last row), and return focus to the restored row on Undo.
+
+**R2-4 · minor · Builder · The desktop popover stays open when Tab moves past its last device** (B-8, partly resolved). Esc closes the popover and returns focus to the pill. Shift+Tab out and outside clicks also close it, and global shortcuts work while it's open and unfocused.
+
+The problem is that the `<dialog>` comes last in the DOM. Tab from "Whole House" moves focus to the browser chrome, where `relatedTarget` is null, so `sheet.js` doesn't close the popover. When focus comes back to the page it lands on the skip link while the popover is still open. Fix: close on any focusout whose `relatedTarget` isn't inside the popover, including null. Alternatively, insert the popover after the pill in the DOM.
+
+**R2-5 · polish · Builder · The Year-sort section headers render as "2020S".** The text is "2020s" as the spec says, but `text-transform: uppercase` on `.lb-head` turns the "s" into a capital (`qa/shots/desktop-light-r2-albums-year.png`). Fix: skip the transform for decade headers, or use `font-variant: small-caps` on letters only.
+
+**R2-6 · polish · Designer + Builder · The Add toggle announces its state twice.** The button has `aria-pressed="true"` and also the name "Remove X from library", so it reads as "Remove X from library, toggle button, pressed". DESIGN contradicts itself here: §9 (B-1 note, line 437) asks for a changing name plus `aria-pressed`, while the §10 table (line 458) asks for a fixed name. Pick one:
+- a fixed name ("X, in library") with `aria-pressed`; or
+- a changing name without `aria-pressed`.
+
+## Status of round-1 findings
+
+| ID | Status | Evidence |
+|---|---|---|
+| B-1 blocker (axe) | **Resolved** | 0 violations in 72 runs. Add buttons are real controls in list items. The scrubber is ≥32 px on desktop and 44 px on touch. No `aria-setsize` on the listbox. The volume control is outside the device listbox. |
+| B-2 major (skeletons) | **Resolved** | `.skel` fades from 0 to 1 after 150 ms; measured opacity 1 under the slow fault. |
+| B-3 major (`L` in lists) | **Resolved** | "gl" and "Lo" type-ahead change nothing. Shift+L on a selected row toggles, with Undo. |
+| B-4 genre errors | Resolved | One page-level error and no toast under 503. |
+| B-5 offline controls | Resolved | t2 |
+| B-6 back label vs title | Resolved | gap ≥ 4 px on every deep screen at 390 px |
+| B-7 toasts over sheets | Resolved | `*-18-picker-after.png`, `*-20-nowplaying.png` |
+| B-8 popover focus | **Partly resolved** | See R2-4. |
+| B-9 edge swipe, NP swipe-down | Resolved | t8 |
+| B-10 long-press menu closes on lift | Resolved | t8 (300 ms scrim guard). A real-device check is still advised. |
+| B-11 404 editorial copy | Resolved | `views/playlist.js:101` maps a 404 on the first page to the "can still play it" state. Code check only; the mock has no 404 fault for this. |
+| B-12 queue burst | Resolved | Code check |
+| B-13 More on Spotify empty pages | Resolved | Code check |
+| B-14 targets | **Resolved** | Hit areas measured above |
+| B-15 first-sync progress | Resolved | Home listens to `library:progress`. |
+| B-16 NP title ring | Resolved | `ipad-light-20-nowplaying.png`: no ring |
+| B-17 "1 minutes" | Resolved | Code check |
+| B-18 mock in SW / deploy | Resolved | Not in PRECACHE; `pages.yml` strips `app/js/mock`. |
+| B-19 PKCE bias | Resolved | Rejection sampling (`b < 248`) |
+| B-20 fling frame | Resolved | t3 |
+| D-1 blocker (pill contrast) | **Resolved** | Opaque tint #E6EBF5; axe color-contrast passes everywhere. |
+| D-2 major (key map) | **Resolved**, but see R2-1 | Plain letters only type-ahead. |
+| D-3 redirect URI, D-4 relative paths, D-5 Account, D-6 playlist save | Resolved | The spec matches the build. The Account card shows the avatar, "Signed in to Spotify" and the Premium note. |
+| D-7 320 px | Resolved | Icon-only pill in the bar; Now Playing footer stacked; no horizontal scroll (`narrow-light-r2-320-*.png`). At 200 % zoom the header doesn't collide (`zoom-r2-04-now.png`). |
+| D-8 toast placement | Resolved | |
+| D-9 albums sort | Resolved | Shift+A opens a radio group with focus inside. Name "Sort albums: Year, newest first"; decade headers; A–Z hidden for Year; persists across reload. Only issue is R2-5. |
+| D-10 desktop transport 40 px | Resolved | Allowed for pointer-fine. |
+| D-11 popover pattern | Resolved | Non-modal; see R2-4. |
+| D-12 "this phone" | Resolved | |
+| D-13 genre Undo | Resolved | See R2-3 for focus. |
+| D-14 Up next bar | Resolved | Spec clarified. |
+
+---
+
+# Round 1 (2026-12-18, `main` @ 321caa9)
+
+**Round-1 verdict: NOT RELEASABLE**
 
 Shelf is in good shape. The Spotify spec compliance, auth, error handling, PWA, sub-path deploy, performance and nearly all core flows pass. Three things block release: two WCAG AA failures (D-1, B-1) and a loading-state bug that leaves screens blank (B-2). One more major issue is the `L` key, which can change the library by accident (B-3 / D-2). All of these are small fixes.
 

@@ -33,9 +33,9 @@ const ROUTES = ['#/', '#/artists', 'ARTIST', '#/albums', 'ALBUM', '#/songs', '#/
       else if (r === 'ALBUM') await go(page, albumHash, 900);
       else if (r === 'PLAYLIST') await go(page, plHash, 1000);
       else if (r === 'SEARCHQ') { await go(page, '#/search?q=blue', 1200); }
-      else if (r === 'NOW') { await go(page, '#/', 400); if (vp === 'desktop') { await page.keyboard.press('n'); await page.waitForTimeout(700); } else await go(page, '#/now', 900); }
-      else if (r === 'QUEUE') { if (vp === 'desktop') { await page.keyboard.press('q'); await page.waitForTimeout(900); } else await go(page, '#/queue', 900); }
-      else if (r === 'PICKER') { await go(page, '#/', 400); await page.keyboard.press('o'); await page.waitForTimeout(1000); }
+      else if (r === 'NOW') { await go(page, '#/', 400); if (vp === 'desktop') { await page.keyboard.press('Shift+N'); await page.waitForTimeout(700); } else await go(page, '#/now', 900); }
+      else if (r === 'QUEUE') { if (vp === 'desktop') { await page.keyboard.press('Shift+Q'); await page.waitForTimeout(900); } else await go(page, '#/queue', 900); }
+      else if (r === 'PICKER') { await go(page, '#/', 400); await page.keyboard.press('Shift+O'); await page.waitForTimeout(1000); }
       else if (r === 'SHORTCUTS') { await go(page, '#/', 400); await page.keyboard.press('?'); await page.waitForTimeout(600); }
       else if (r === 'GENRE_EDIT') { await go(page, '#/genres', 600); await page.click('button:has-text("Edit")').catch(() => {}); await page.waitForTimeout(500); }
       await page.evaluate((src) => { if (!window.axe) (0, eval)(src); }, AXE);

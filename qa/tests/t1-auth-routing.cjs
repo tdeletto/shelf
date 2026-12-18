@@ -157,7 +157,10 @@ const SUB = 'http://127.0.0.1:8001/shelf/';
     await go(page, '#/search?q=blue', 900);
     await page.press('#search-input', 'Enter');
     await go(page, '#/settings', 500);
-    await page.click('.btn-signout'); await page.waitForTimeout(800);
+    await page.click('.btn-signout'); await page.waitForTimeout(500);
+    const confirmTxt = await page.innerText('dialog[open]');
+    if (!/Sign out of Shelf\?/.test(confirmTxt) || !/Your cached library and settings on this device are cleared\./.test(confirmTxt)) throw new Error('confirm copy: ' + confirmTxt);
+    await page.click('dialog[open] button:text-is("Sign out")'); await page.waitForTimeout(800);
     const st = await page.evaluate(async () => {
       const dbs = await indexedDB.databases();
       const out = { ls: Object.keys(localStorage), dbs: dbs.map((d) => d.name) };

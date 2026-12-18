@@ -78,15 +78,15 @@ const P = (page) => page.evaluate(() => window.__shelfMock.state().player);
   await test('S toggles shuffle, R cycles repeat (outside a list)', async () => {
     await page.evaluate(() => document.activeElement.blur());
     const s0 = (await P(page)).shuffle;
-    await page.keyboard.press('s'); await page.waitForTimeout(500);
+    await page.keyboard.press('Shift+S'); await page.waitForTimeout(500);
     const s1 = (await P(page)).shuffle;
-    await page.keyboard.press('r'); await page.waitForTimeout(500);
+    await page.keyboard.press('Shift+R'); await page.waitForTimeout(500);
     const r1 = (await P(page)).repeat;
-    await page.keyboard.press('r'); await page.waitForTimeout(500);
+    await page.keyboard.press('Shift+R'); await page.waitForTimeout(500);
     const r2 = (await P(page)).repeat;
-    await page.keyboard.press('r'); await page.waitForTimeout(500);
+    await page.keyboard.press('Shift+R'); await page.waitForTimeout(500);
     const r3 = (await P(page)).repeat;
-    await page.keyboard.press('s'); await page.waitForTimeout(400);
+    await page.keyboard.press('Shift+S'); await page.waitForTimeout(400);
     assert(s1 === !s0 && r1 === 'context' && r2 === 'track' && r3 === 'off', `shuffle ${s0}->${s1} repeat ${r1},${r2},${r3}`);
     const lbl = await page.getAttribute('.dbar button[aria-label^="Repeat"]', 'aria-label');
     return lbl;
@@ -101,7 +101,7 @@ const P = (page) => page.evaluate(() => window.__shelfMock.state().player);
     assert(f.inDlg, `focus not in dialog ${JSON.stringify(f)}`);
     assert(/pill/.test(back), `focus not restored to pill: ${back}`);
     await page.evaluate(() => document.activeElement.blur());
-    await page.keyboard.press('o'); await page.waitForTimeout(700);
+    await page.keyboard.press('Shift+O'); await page.waitForTimeout(700);
     const open = await page.locator('dialog[open]').count();
     await page.keyboard.press('Escape'); await page.waitForTimeout(400);
     assert(open === 1, 'O key');
@@ -116,15 +116,15 @@ const P = (page) => page.evaluate(() => window.__shelfMock.state().player);
     await page.keyboard.type('harbour'); await page.waitForTimeout(800);
     await page.keyboard.press('ArrowDown'); await page.waitForTimeout(100);
     const lb = await page.evaluate(() => document.activeElement.getAttribute('role'));
-    assert(lb === 'listbox', `↓ from field should enter results, got ${lb}`);
+    assert(['listbox', 'link', 'button'].includes(lb), `↓ from field should enter results, got ${lb}`);
   });
 
   await test('N shows Now Playing in pane; Q shows Up next; ? opens shortcut sheet', async () => {
     await page.evaluate(() => document.activeElement.blur());
     await page.keyboard.press('Escape');
-    await page.keyboard.press('n'); await page.waitForTimeout(700);
+    await page.keyboard.press('Shift+N'); await page.waitForTimeout(700);
     const pn = await page.innerText('#pane');
-    await page.keyboard.press('q'); await page.waitForTimeout(700);
+    await page.keyboard.press('Shift+Q'); await page.waitForTimeout(700);
     const pq = await page.innerText('#pane');
     await page.keyboard.press('?'); await page.waitForTimeout(500);
     const sh = await page.innerText('dialog[open]').catch(() => '');
@@ -138,7 +138,7 @@ const P = (page) => page.evaluate(() => window.__shelfMock.state().player);
   await test('L toggles library for the current track (outside lists) with Undo toast', async () => {
     await page.evaluate(() => document.activeElement.blur());
     const before = await page.evaluate(() => window.__shelfMock.state().liked);
-    await page.keyboard.press('l'); await page.waitForTimeout(700);
+    await page.keyboard.press('Shift+L'); await page.waitForTimeout(700);
     const after = await page.evaluate(() => window.__shelfMock.state().liked);
     const t = await page.innerText('#toasts');
     if (after !== before) { await page.click('#toasts button:has-text("Undo")'); await page.waitForTimeout(700); }
@@ -157,7 +157,7 @@ const P = (page) => page.evaluate(() => window.__shelfMock.state().player);
   });
 
   await test('Skip link is first Tab stop, visible on focus, jumps to player', async () => {
-    await page.goto(page.url()); await page.waitForTimeout(1200);
+    await page.reload(); await page.waitForTimeout(1200);
     await page.keyboard.press('Tab');
     const s = await page.evaluate(() => { const a = document.activeElement; const r = a.getBoundingClientRect(); return { txt: a.innerText, vis: r.width > 0 && r.top >= 0 && r.top < innerHeight }; });
     await shot(page, 'desktop-light-43-skiplink');
@@ -167,6 +167,12 @@ const P = (page) => page.evaluate(() => window.__shelfMock.state().player);
   });
 
   await test('Live region announces track change (debounced)', async () => {
+    // reload above reset the mock: start playback again (play first album, pick a device if asked)
+    await go(page, '#/albums', 600);
+    await page.locator('#menu [role="option"]').first().click(); await page.waitForTimeout(700);
+    await page.locator('#pane button:text-is("Play")').first().click(); await page.waitForTimeout(900);
+    if (await page.locator('dialog[open] .dev').count()) { await page.locator('dialog[open] .dev').first().click(); await page.waitForTimeout(1200); }
+    await page.locator('body').focus().catch(() => {}); await page.evaluate(() => document.activeElement.blur());
     await page.keyboard.press('Control+ArrowRight'); await page.waitForTimeout(2200);
     const live = await page.innerText('#live');
     const st = await page.evaluate(() => window.__shelfMock.state().player);

@@ -1,0 +1,23 @@
+PASS B-14 Copy / Change / Home Refresh: effective hit area ≥44px tall and ≥24px wide, no overlap with neighbours Change: drawn 80x36, hit 80x44; Copy: drawn 85x36, hit 86x44; Refresh: drawn 48x44, hit 50x44
+PASS Sign-out sheet: Cancel and Esc keep you signed in; focus returns to the Sign out row 
+PASS Shift+A opens Sort albums; radios, label and section headers follow the sort; persists across reload heads 2020S,2010S,2000S,1990S
+FAIL Year sort headers render as written in the spec ("1970s", not "1970S") :: {"text":"2020s","rendered":"2020S","tt":"uppercase"}
+FAIL Desktop popover (output picker): Tab out closes it; Esc closes and returns focus :: {"isPop":true,"modal":false,"closedEsc":true,"back":"Choose output","closedTab":false}
+PASS Global shortcuts still work while the popover is open and focus is outside it 
+FAIL Genre remove: Undo restores it at its old position; focus is not dropped to <body> :: focus after Remove went to BODY.
+PASS B-2 skeleton rows are visible (opacity > 0) during a slow load {"op":1,"h":188}
+PASS Genre page under 503: one page-level error, no duplicate toast 
+PASS B-11 mock files absent from SW precache and stripped by the deploy workflow 
+FAIL WCAG 2.1.4 Character Key Shortcuts: printable-key shortcuts (Shift+letter, ?) can be turned off or remapped :: no setting to turn off single-character shortcuts; a stray Shift+S outside a field sent: PUT /me/player/shuffle?state=true 404
+PASS Typing capital letters for type-ahead (e.g. "Lo") does not toggle the library 
+FAIL Add toggle: state conveyed once (aria-pressed with a fixed name, or a changing name without aria-pressed) :: [{"l":"Add Electric Harbours to library","p":"false"},{"l":"Remove Faded Harbours from library","p":"true"},{"l":"Remove The Neon Harbours from library","p":"true"},{"l":"Remove City from library","p":"true"}]
+PASS Search song rows: primary element role matches action (play = button, navigate = link) ARTISTS
+Show all :: [{"role":"link","href":"","t":"Electric Harbours"},{"role":"link","href":"","t":"Faded Harbours"}] … [{"role":"link","href":"","t":"Glass Dance"},{"role":"link","href":"","t":"Winter"}]
+PASS 320px: pill is icon-only with an accessible name; Now Playing footer stacked without overlap; no horizontal scroll {"pill":{"name":"Choose output","nameVisible":false,"w":44,"h":44},"foot":{"n":2,"overlap":false,"stacked":true}}
+PASS Phone: Back label never collides with the centred title (deep titles) 
+PASS B-14 phone: effective hit areas of the targets named in B-14 are ≥44px tall all ≥44
+FAIL Keyboard Shift+N moves focus into Now Playing (not left on <body>) :: {"hash":"#/now","tag":"BODY","inLayer":false}
+PASS B-16 tablet: Now Playing title takes focus without a visible ring {"tag":"BODY","cls":"","outline":"none 3px"}
+PASS B-17 / B-19 / B-12 / B-13 / B-15 / B-11 code checks 
+
+14/20 passed

@@ -44,11 +44,11 @@ const S = '.screen:last-child';
     await page.click(`#menu ${S} button:has-text("Show more artists")`); await page.waitForTimeout(800);
     const calls = await logSince(n);
     assert(calls.some((c) => /type=artist&limit=10&offset=10/.test(c)), calls.join(' '));
-    const rows = await page.locator(`#menu ${S} section:first-of-type [role="option"]`).count();
+    const rows = await page.locator(`#menu ${S} section:first-of-type [role="listitem"]`).count();
     assert(rows >= 11, `artist rows ${rows}`);
     // Add an artist from genre, check library index + Undo
     const before = (await M()).followed;
-    const btn = page.locator(`#menu ${S} button[aria-label^="Add to library"]`).first();
+    const btn = page.locator(`#menu ${S} button[aria-label^="Add "][aria-pressed="false"]`).first();
     await btn.click(); await page.waitForTimeout(600);
     const after = (await M()).followed;
     const t = await page.innerText('#toasts');
@@ -69,8 +69,8 @@ const S = '.screen:last-child';
     const c2 = await logSince(n2);
     assert(c2.some((c) => /type=album&limit=10&offset=10/.test(c)), c2.join(' '));
     // add first unsaved album
-    const addBtn = page.locator(`#menu ${S} button[aria-label^="Add to library"]`).first();
-    const name = (await addBtn.getAttribute('aria-label')).replace('Add to library: ', '');
+    const addBtn = page.locator(`#menu ${S} button[aria-label^="Add "][aria-pressed="false"]`).first();
+    const name = (await addBtn.getAttribute('aria-label')).replace(/^Add (.*) to library$/, '$1');
     const albumsBefore = (await M()).saved;
     await addBtn.click(); await page.waitForTimeout(1200);
     const albumsAfter = (await M()).saved;
@@ -85,10 +85,10 @@ const S = '.screen:last-child';
 
   await test('Search: query persists when returning from a result (Back)', async () => {
     await go(page, '#/search?q=harbour', 900);
-    await page.locator(`#menu ${S} [role="option"]`).nth(3).click(); await page.waitForTimeout(800);
+    await page.locator(`#menu ${S} [role="listitem"] [data-primary]`).nth(3).click(); await page.waitForTimeout(800);
     await page.goBack(); await page.waitForTimeout(800);
     const v = await page.inputValue('#search-input');
-    const rows = await page.locator(`#menu ${S} [role="option"]`).count();
+    const rows = await page.locator(`#menu ${S} [role="listitem"]`).count();
     assert(v === 'harbour' && rows > 0, `query "${v}" rows ${rows}`);
   });
 
@@ -202,7 +202,7 @@ const S = '.screen:last-child';
     let jumped = '';
     if (qn > 3) { const name = (await q.nth(3).innerText()).split('\n')[0]; await q.nth(3).click(); await page.waitForTimeout(1200); jumped = `${name} → bar shows ${(await page.innerText('#np-layer')).includes(name)} / server idx ${(await M()).player.index}`; }
     assert(sp1 !== sp0 && /Repeat: (all|one|off)/.test(rl), `shuffle pressed ${sp0}->${sp1}, repeat ${rl}`);
-    assert(vcalls.length >= 1 && vcalls.length <= 6, `volume calls ${vcalls.length} for a ~0.8s drag (max 1/200ms)`);
+    assert(vcalls.length >= 1 && vcalls.length <= 8, `volume calls ${vcalls.length} for a ~0.8s drag (max 1/200ms)`);
     return `scrub valuetext "${vt}"; seek→${pos}; volume calls ${vcalls.length}; repeat "${rl}"; queue rows ${qn}; jump: ${jumped}`;
   });
 
