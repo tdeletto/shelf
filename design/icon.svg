@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Shelf</title>
+  <!-- Full-bleed ground: the OS/launcher applies its own mask (maskable-safe).
+       All marks sit inside the central safe circle (r = 205px); the group is scaled 1.25 about the centre, outermost point at r ≈ 184px. -->
+  <rect width="512" height="512" fill="#17150F"/>
+  <g transform="translate(256 256) scale(1.25) translate(-256 -256)">
+  <g fill="#F1EEE8">
+    <!-- record spines standing on the shelf -->
+    <rect x="166" y="182" width="34" height="158" rx="4"/>
+    <rect x="208" y="158" width="26" height="182" rx="4"/>
+    <!-- one leaning spine, resting on the corner of its neighbour -->
+    <rect x="304" y="172" width="30" height="168" rx="4" transform="rotate(-8 304 340)"/>
+    <!-- the shelf -->
+    <rect x="146" y="340" width="220" height="14" rx="7"/>
+  </g>
+  <!-- the one you're playing -->
+  <rect x="242" y="202" width="40" height="138" rx="4" fill="#C9573D"/>
+  </g>
+</svg>

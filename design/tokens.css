@@ -1,0 +1,229 @@
+/* ==========================================================================
+   Shelf design tokens  v1.0
+   Import as-is. Every colour, size, duration and layer in the app comes
+   from here. Do not hard-code values in components.
+
+   Fonts (self-host, woff2, font-display: swap). Only these weights exist:
+     Inter       400 normal, 500 normal, 600 normal
+     Newsreader  400 normal, 400 italic
+   Copies (latin + latin-ext subsets, SIL OFL) are in design/fonts/.
+   The url()s below are relative to this file: keep tokens.css next to a
+   fonts/ folder, or adjust the prefix.
+
+   Breakpoints (custom properties cannot be used inside @media; copy these):
+     phone    0 – 599px      single column, compact now-playing bar
+     tablet   600 – 1023px   single column centred, max-width 640px
+     desktop  ≥ 1024px       two panes (menu column + liner pane), full bar
+     wide     ≥ 1440px       menu column 400px, liner content max 760px
+   ========================================================================== */
+
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("./fonts/inter-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("./fonts/inter-latin-ext-400-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 500; font-display: swap;
+  src: url("./fonts/inter-latin-500-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 500; font-display: swap;
+  src: url("./fonts/inter-latin-ext-500-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap;
+  src: url("./fonts/inter-latin-600-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap;
+  src: url("./fonts/inter-latin-ext-600-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Newsreader"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("./fonts/newsreader-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Newsreader"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("./fonts/newsreader-latin-ext-400-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Newsreader"; font-style: italic; font-weight: 400; font-display: swap;
+  src: url("./fonts/newsreader-latin-400-italic.woff2") format("woff2");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Newsreader"; font-style: italic; font-weight: 400; font-display: swap;
+  src: url("./fonts/newsreader-latin-ext-400-italic.woff2") format("woff2");
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+
+/* ---- Theme-independent tokens ------------------------------------------- */
+:root {
+  --font-sans:  "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Newsreader", ui-serif, Georgia, "Times New Roman", serif;
+
+  --w-regular: 400;
+  --w-medium:  500;
+  --w-semi:    600;
+
+  /* Type scale (size / line-height). Sans = Inter, Serif = Newsreader 400.  */
+  --fs-micro: 11px;  --lh-micro: 14px;   /* A–Z index letters, 600            */
+  --fs-caps:  12px;  --lh-caps:  16px;   /* section headers, 600, UPPERCASE   */
+  --fs-small: 13px;  --lh-small: 18px;   /* pill label, credits, times        */
+  --fs-meta:  14px;  --lh-meta:  20px;   /* row subtitle, meta line           */
+  --fs-body:  16px;  --lh-body:  22px;   /* body copy, track titles           */
+  --fs-row:   17px;  --lh-row:   22px;   /* list row title, 500               */
+  --fs-bar:   17px;  --lh-bar:   22px;   /* top-bar title, 600                */
+  --fs-artist:     20px; --lh-artist:     26px;  /* serif italic artist line  */
+  --fs-np-title:   26px; --lh-np-title:   30px;  /* serif, Now Playing title  */
+  --fs-wordmark:   24px; --lh-wordmark:   28px;  /* serif italic "Shelf"      */
+  --fs-display:    36px; --lh-display:    40px;  /* serif liner title, phone  */
+  --fs-display-lg: 52px; --lh-display-lg: 56px;  /* serif liner title, ≥1024  */
+  --tracking-display: -0.012em;
+  --tracking-caps: 0.06em;
+
+  /* Spacing, 4px base */
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px; --sp-5: 20px;
+  --sp-6: 24px; --sp-8: 32px; --sp-10: 40px; --sp-12: 48px; --sp-16: 64px;
+  --gutter: 16px;            /* phone screen edge; 24px ≥600px             */
+
+  /* Fixed sizes */
+  --row-h: 60px;             /* menu list row                             */
+  --row-h-track: 52px;       /* liner track row                           */
+  --row-h-device: 64px;      /* output picker row                         */
+  --bar-h: 52px;             /* top bar                                   */
+  --np-h-phone: 64px;        /* compact now-playing bar (+ safe-area)     */
+  --np-h-desktop: 80px;      /* persistent now-playing bar                */
+  --touch: 44px;             /* minimum hit target                        */
+  --art-row: 44px;           /* artwork in list rows                      */
+  --menu-col: 380px;         /* desktop menu column (400px ≥1440)         */
+  --liner-max: 720px;        /* liner content max (760px ≥1440)           */
+  --content-max: 640px;      /* tablet single column                      */
+  --sheet-max: 480px;
+  --popover-w: 360px;
+
+  /* Radii */
+  --r-art: 4px;              /* artwork: small rounding only (Spotify rule) */
+  --r-sel: 8px;              /* selection bar inside a card                 */
+  --r-card: 12px;            /* cards, popovers, toasts, inputs             */
+  --r-sheet: 16px;           /* sheet top corners                           */
+  --r-pill: 999px;           /* buttons, output pill                        */
+
+  /* Motion */
+  --dur-instant: 80ms;       /* press feedback                              */
+  --dur-quick: 140ms;        /* outgoing list, fades, toasts                */
+  --dur-drill: 180ms;        /* drill-in / back                             */
+  --dur-sheet: 240ms;        /* sheets, popover, Now Playing expand         */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in:  cubic-bezier(0.4, 0, 1, 1);
+  --drill-distance: 24px;
+
+  /* Layers */
+  --z-base: 0;
+  --z-sticky: 10;            /* sticky letter headers, A–Z index   */
+  --z-bar: 20;               /* top bar, now-playing bar           */
+  --z-nowplaying: 30;        /* full Now Playing on phone          */
+  --z-scrim: 40;
+  --z-sheet: 50;             /* sheet, popover                     */
+  --z-toast: 60;
+  --z-skip: 70;              /* skip link                          */
+}
+
+/* ---- Light theme (default) ---------------------------------------------- */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --ground:      #F1EEE8;   /* the one app ground; liner pages sit on it   */
+  --surface:     #FFFFFF;   /* list cards                                  */
+  --surface-2:   #FFFFFF;   /* sheets, popovers (lifted by shadow)         */
+  --tile:        #F1EEE8;   /* device-icon tile, skeleton on surface       */
+  --ink:         #17150F;   /* primary text, solid buttons                 */
+  --ink-2:       #5F5950;   /* secondary text: subtitles, counts, meta     */
+  --ink-3:       #8A847A;   /* chevrons, unavailable A–Z letters, disabled. Never text that must be read */
+  --on-ink:      #F1EEE8;   /* text and icons on solid ink                 */
+  --line:        rgba(23, 21, 15, 0.10);
+  --line-strong: rgba(23, 21, 15, 0.24);
+  --hover:       rgba(23, 21, 15, 0.04);
+  --press:       rgba(23, 21, 15, 0.08);
+  --skeleton:    rgba(23, 21, 15, 0.07);
+  --scrim:       rgba(23, 21, 15, 0.32);
+
+  --accent:      #1F5FD1;   /* selection bar fill, active device check      */
+  --on-accent:   #FFFFFF;
+  --on-accent-2: rgba(255, 255, 255, 0.86);
+  --accent-text: #1F5FD1;   /* accent as text/icon on ground or surface     */
+  --accent-tint: rgba(31, 95, 209, 0.10);
+  --playing:     #A3402B;   /* rust: what you hear                          */
+  --focus:       #1F5FD1;
+
+  --toast-bg:     #17150F;
+  --toast-fg:     #F1EEE8;
+  --toast-action: #9DBBF5;
+
+  --shadow-card: 0 1px 2px rgba(23, 21, 15, 0.06);
+  --shadow-pop:  0 2px 6px rgba(23, 21, 15, 0.08), 0 12px 32px rgba(23, 21, 15, 0.14);
+  --shadow-bar:  0 -1px 0 rgba(23, 21, 15, 0.08);
+
+  --theme-color: #F1EEE8;
+}
+
+/* ---- Dark theme ---------------------------------------------------------- */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --ground:      #12110F;
+  --surface:     #1C1A17;
+  --surface-2:   #24221E;
+  --tile:        #2C2925;
+  --ink:         #EEEAE2;
+  --ink-2:       #A8A196;
+  --ink-3:       #6F695F;
+  --on-ink:      #12110F;
+  --line:        rgba(238, 234, 226, 0.10);
+  --line-strong: rgba(238, 234, 226, 0.24);
+  --hover:       rgba(238, 234, 226, 0.05);
+  --press:       rgba(238, 234, 226, 0.09);
+  --skeleton:    rgba(238, 234, 226, 0.08);
+  --scrim:       rgba(0, 0, 0, 0.56);
+
+  --accent:      #2A63CF;
+  --on-accent:   #FFFFFF;
+  --on-accent-2: rgba(255, 255, 255, 0.86);
+  --accent-text: #7FA6F5;
+  --accent-tint: rgba(127, 166, 245, 0.14);
+  --playing:     #E2876B;
+  --focus:       #7FA6F5;
+
+  --toast-bg:     #EEEAE2;
+  --toast-fg:     #12110F;
+  --toast-action: #1F5FD1;
+
+  --shadow-card: 0 0 0 1px rgba(238, 234, 226, 0.05);
+  --shadow-pop:  0 0 0 1px rgba(238, 234, 226, 0.08), 0 16px 40px rgba(0, 0, 0, 0.5);
+  --shadow-bar:  0 -1px 0 rgba(238, 234, 226, 0.08);
+
+  --theme-color: #12110F;
+}
+
+/* System setting applies unless the user chose a theme in Settings.
+   Manual: set data-theme="light" | "dark" on <html>. "Match system": remove it. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --ground: #12110F; --surface: #1C1A17; --surface-2: #24221E; --tile: #2C2925;
+    --ink: #EEEAE2; --ink-2: #A8A196; --ink-3: #6F695F; --on-ink: #12110F;
+    --line: rgba(238, 234, 226, 0.10); --line-strong: rgba(238, 234, 226, 0.24);
+    --hover: rgba(238, 234, 226, 0.05); --press: rgba(238, 234, 226, 0.09);
+    --skeleton: rgba(238, 234, 226, 0.08); --scrim: rgba(0, 0, 0, 0.56);
+    --accent: #2A63CF; --on-accent: #FFFFFF; --on-accent-2: rgba(255, 255, 255, 0.86);
+    --accent-text: #7FA6F5; --accent-tint: rgba(127, 166, 245, 0.14);
+    --playing: #E2876B; --focus: #7FA6F5;
+    --toast-bg: #EEEAE2; --toast-fg: #12110F; --toast-action: #1F5FD1;
+    --shadow-card: 0 0 0 1px rgba(238, 234, 226, 0.05);
+    --shadow-pop: 0 0 0 1px rgba(238, 234, 226, 0.08), 0 16px 40px rgba(0, 0, 0, 0.5);
+    --shadow-bar: 0 -1px 0 rgba(238, 234, 226, 0.08);
+    --theme-color: #12110F;
+  }
+}
+
+/* ---- Wider screens ------------------------------------------------------- */
+@media (min-width: 600px)  { :root { --gutter: 24px; } }
+@media (min-width: 1440px) { :root { --menu-col: 400px; --liner-max: 760px; } }
+
+/* ---- Reduced motion: everything instant --------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-instant: 0ms; --dur-quick: 0ms; --dur-drill: 0ms; --dur-sheet: 0ms;
+    --drill-distance: 0px;
+  }
+}

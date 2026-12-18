@@ -1,0 +1,58 @@
+# Spotify for Developers
+
+> Spotify for Developers is the developer portal for Spotify's platform APIs and SDKs, including the Web API, iOS SDK, Android SDK, Embeds, and more.
+
+The Spotify Web API is a RESTful API that returns JSON and follows the OAuth 2.0 authorization framework. It provides access to Spotify's music catalog, user data, and playback features.
+
+The [Developer Dashboard](https://developer.spotify.com/dashboard) shows each app's Web API tier. A Client ID alone doesn't identify the tier. If the tier is unknown, start with the Personal docs and OpenAPI spec. The Access tiers guide under Concepts compares the two tiers.
+
+## API Specification
+
+- [Personal OpenAPI spec](https://developer.spotify.com/reference/web-api/open-api-schema-personal.yaml): OpenAPI 3.0 specification for the Personal tier of the Spotify Web API
+- [Business OpenAPI spec](https://developer.spotify.com/reference/web-api/open-api-schema-business.yaml): OpenAPI 3.0 specification for the Business tier of the Spotify Web API
+
+## Getting Started
+
+- [Web API](https://developer.spotify.com/personal/documentation/web-api.md): Retrieve metadata from Spotify content or control playback
+- [Getting Started](https://developer.spotify.com/personal/documentation/web-api/tutorials/getting-started.md): Get an access token with your Client ID and Client Secret and make your first Web API call with curl.
+- [Build with Agents (Personal)](https://developer.spotify.com/personal/documentation/web-api/tutorials/building-with-ai.md): Connect your AI agent or coding assistant to the Spotify Web API using the OpenAPI spec, a ready-made prompt and our review checklist.
+- [Build with Agents (Business)](https://developer.spotify.com/business/documentation/web-api/tutorials/building-with-ai.md): Connect your AI agent or coding assistant to the Spotify Web API using the OpenAPI spec, a ready-made prompt and our review checklist.
+
+## Concepts
+
+- [Access tiers](https://developer.spotify.com/personal/documentation/web-api/concepts/access-tiers.md): Compare Personal and Business Web API access and find your app's tier in the Developer Dashboard.
+- [Access Token](https://developer.spotify.com/personal/documentation/web-api/concepts/access-token.md): What an access token is and how to send it with every API request.
+- [API Calls](https://developer.spotify.com/personal/documentation/web-api/concepts/api-calls.md): How Web API requests and responses work, including HTTP methods, status codes and error handling.
+- [Authorization](https://developer.spotify.com/personal/documentation/web-api/concepts/authorization.md): How to choose and implement the right OAuth 2.0 authorization flow for your app.
+- [Authorization Code Flow](https://developer.spotify.com/personal/documentation/web-api/concepts/authorization-code-flow.md): How the Authorization Code flow works, and the requests your app sends to get a user access token using its Client Secret.
+- [Authorization Code with PKCE Flow](https://developer.spotify.com/personal/documentation/web-api/concepts/authorization-code-pkce-flow.md): How the Authorization Code with PKCE flow works, and the requests your app sends to get a user access token without a Client Secret.
+- [Client Credentials Flow](https://developer.spotify.com/personal/documentation/web-api/concepts/client-credentials-flow.md): How the Client Credentials flow works, and the request your app sends to get an app access token for public data.
+- [Apps](https://developer.spotify.com/personal/documentation/web-api/concepts/apps.md): How to create and manage an app in the Developer Dashboard to get your Client ID and Client Secret.
+- [Redirect URIs](https://developer.spotify.com/personal/documentation/web-api/concepts/redirect_uri.md): How to set up redirect URIs for your app, including loopback addresses and troubleshooting.
+- [Playlists](https://developer.spotify.com/personal/documentation/web-api/concepts/playlists.md): How playlists work in the Web API, including visibility, collaboration, snapshots and folders.
+- [Scopes (Personal)](https://developer.spotify.com/personal/documentation/web-api/concepts/scopes.md): Which permissions your app can request from users, and what each scope unlocks.
+- [Scopes (Business)](https://developer.spotify.com/business/documentation/web-api/concepts/scopes.md): Which permissions your app can request from users, and what each scope unlocks.
+- [User Management](https://developer.spotify.com/personal/documentation/web-api/concepts/user-management.md): How to control which Spotify users can use your app by managing its allowlist in the Dashboard. (Personal tier only)
+- [Spotify URIs and IDs](https://developer.spotify.com/personal/documentation/web-api/concepts/spotify-uris-ids.md): The identifier formats the Web API uses for artists, albums, tracks and other resources.
+- [Track Relinking](https://developer.spotify.com/business/documentation/web-api/concepts/track-relinking.md): How the Web API returns a playable version of a track when the original isn't available in the user's market. (Business tier only)
+- [Rate Limits](https://developer.spotify.com/business/documentation/web-api/concepts/rate-limits-business.md): How Web API rate limits work and how to handle and avoid 429 errors. (Business tier only)
+- [Quotas & Rate Limits](https://developer.spotify.com/personal/documentation/web-api/concepts/rate-limits-personal.md): How quotas and rate limits restrict your app's requests, and how to handle each error. (Personal tier only)
+- [Refresh Tokens](https://developer.spotify.com/personal/documentation/web-api/concepts/refresh-tokens.md): How to use a refresh token to get a new access token without asking the user to log in again, and what to do when a refresh fails.
+
+## Guides
+
+- [Authorize users from a server](https://developer.spotify.com/personal/documentation/web-api/tutorials/user-authorization.md): Authorize users with the authorization code flow, then get and refresh their access tokens.
+- [Authorize users from a browser](https://developer.spotify.com/personal/documentation/web-api/tutorials/user-authorization-with-pkce.md): Authorize users from a browser app with the PKCE flow, and keep their session working when the access token expires.
+- [Display your Spotify profile in a web app](https://developer.spotify.com/personal/documentation/web-api/tutorials/display-your-spotify-profile-in-a-web-app.md): Build a Vite and React app that signs a user in and shows their Spotify profile.
+- [Read your playlist library](https://developer.spotify.com/personal/documentation/web-api/tutorials/read-playlists.md): Load and display the signed-in user's playlists, one page at a time.
+- [Search and browse the catalog](https://developer.spotify.com/personal/documentation/web-api/tutorials/search-catalog.md): Search the Spotify catalog for artists from a React app.
+- [Control Playback](https://developer.spotify.com/personal/documentation/web-api/tutorials/control-playback.md): Show what the user is playing and let them pause, resume, skip and go back.
+- [Build an artist search script](https://developer.spotify.com/personal/documentation/web-api/tutorials/client-credentials-search.md): Get a token with the Client Credentials flow and search the catalog without a user signing in.
+
+## Changelog
+
+- [Web API Changelog - December 2026](https://developer.spotify.com/personal/documentation/web-api/references/changes/december-2026.md): Personal and Business tier introductions, Search additions, playlist-access corrections, and restored Personal endpoints and fields.
+- [Web API Changelog - July 2026](https://developer.spotify.com/personal/documentation/web-api/references/changes/july-2026.md): The app limit increased to 25 apps, per-account quota counting and a new 429 response for exceeded quotas.
+- [Web API Changelog - May 2026](https://developer.spotify.com/personal/documentation/web-api/references/changes/may-2026.md): The new account_id field on the current user's profile.
+- [Web API Changelog - March 2026](https://developer.spotify.com/personal/documentation/web-api/references/changes/march-2026.md): The external_ids field is restored on albums and tracks after its removal in February 2026.
+- [Web API Changelog - February 2026](https://developer.spotify.com/personal/documentation/web-api/references/changes/february-2026.md): Removed and changed Web API endpoints and fields from the February 2026 platform security update.
