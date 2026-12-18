@@ -1,0 +1,17 @@
+PASS Genres: Edit → add "Shoegaze", Alt+↑ reorder, remove; persists after reload; empty state added@20; moved by Alt+↑: true; removed: true; after reload n=20; edit labels: Back to Music
+PASS Genre page: "Show more artists" fetches next 10 (offset 10, limit 10), songs play 
+PASS Search: type, debounce (one request after typing), tabs, Show more (offset 10), add album → appears in Albums added "Heart"
+PASS Search: query persists when returning from a result (Back) 
+PASS Search: no results copy; empty start copy; recent searches clear-all 
+PASS Artist → More on Spotify: limit=10 paging, Add saves album first: GET /artists/upKyniJThQGmzqQRWpWFmC/albums?include_groups=album%2Csingle%2Ccompilation&limit=10&offset=0 200; show more: 
+PASS Album page: save toggle off/on with Undo; footer released date and copyright Released 6 August 2007 |  | © 2007 Low Tide Music Ltd. | ℗ 2007 Low Tide Music Ltd. |  | Open in Spotify
+PASS Playlist: pages of 50 load on scroll (120 songs), meta shows duration when complete GET /playlists/YtWOxdcEtKF7aaUO0qSzYU/items?limit=50&offset=50 200 ; GET /playlists/YtWOxdcEtKF7aaUO0qSzYU/items?limit=50&offset=100 200 | meta "120 songs · 8 hr 24 min"
+PASS Playlist owned by someone else: songs list or calm "can’t list" state; Play still offered Friends Mix by A Friend · 45 songs → Playlists | Friends Mix | Friends Mix |  | by A Friend |  | 45 songs · 3 hr 5 min |  | Play | Shuffle | 1 | The Velvet Echo | Kaia Ivanova | 6:45 | 2 | The Stone Echo | 686 Strangers | 1:54 | 3 | Blue Paper | Midnight Harbours | 5:54 | 4 | Thunder Ec
+PASS Now Playing: scrub (seek on release), shuffle/repeat aria, volume, queue tap jumps scrub valuetext "0:02 of 2:15"; seek→82000; volume calls 6; repeat "Repeat: all"; queue rows 12; jump: Ocean Winter Summer → bar shows true / server idx 0
+PASS Now Playing closes with chevron and swipe down after chevron: #/album/tyXwHrMQmp5PrwvMFWES4M; after mouse swipe still open=true
+PASS Picker: refresh shows skeleton and re-lists; volume row under active device skeleton shown: false
+PASS Settings: theme Dark persists across reload, sets data-theme and theme-color meta {"attr":"dark","metas":["(prefers-color-scheme: light):#12110F","(prefers-color-scheme: dark):#12110F"],"bg":"rgb(18, 17, 15)"}; after Match system: none
+PASS Settings: Clear cached library → resync with progress; library intact during:  Songs Playlists Genres 20 Search Now Playing Nothing playing  Updating library…
+console: []
+
+14/14 passed

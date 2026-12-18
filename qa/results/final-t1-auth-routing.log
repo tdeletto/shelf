@@ -1,0 +1,11 @@
+PASS real mode setup: redirect URI = served folder, Copy writes it, toast + Copied label 
+PASS localhost origin shows the localhost warning 
+PASS PKCE: verifier 64 chars, challenge = S256(verifier), state checked; wrong state rejected scopes: playlist-read-collaborative playlist-read-private streaming user-follow-modify user-follow-read user-library-modify user-library-read user-modify-playback-state user-read-playback-state
+PASS access_denied returns to setup with calm message 
+PASS sub-path /shelf/: sign-in, redirect_uri, sync, deep link reload sw scope http://127.0.0.1:8001/shelf/
+PASS history: back/forward through drill-downs (phone) selected-on-back=1, screens in DOM=1
+PASS re-auth when refresh fails: session ended screen, Reconnect works, library kept 
+PASS sign out clears tokens, library IndexedDB, caches, recent searches localStorage left: shelf.mock.auth,shelf.mock.config,shelf.clientId,shelf.mock
+console: []
+
+8/8 passed

@@ -1,0 +1,9 @@
+FAIL Left-edge swipe goes back (Artists → Home) :: after edge swipe: #/artists
+FAIL Long-press (500ms) on a song opens the ⋯ menu :: menu open while held=1, after lifting finger=0; started playing=false
+PASS Pull-to-refresh on Albums triggers a library refresh 
+FAIL Swipe down closes Now Playing :: still open
+PASS Swipe down closes the output sheet 
+PASS Tap on compact bar (outside buttons) opens Now Playing 
+console: []
+
+3/6 passed

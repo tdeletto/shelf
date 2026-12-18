@@ -1,0 +1,4030 @@
+{
+ "phone-light #/": {
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 6,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb11-0 ::   Text inside the element is not included in the accessible name",
+     "#lb11-1 ::   Text inside the element is not included in the accessible name",
+     "#lb11-2 ::   Text inside the element is not included in the accessible name",
+     "#lb11-3 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 3,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     "header ::   Some page content is not contained by landmarks",
+     "div[aria-label=\"Library\"] ::   Some page content is not contained by landmarks",
+     ".more-card ::   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 48,
+    "h": 32,
+    "d": "Refresh"
+   }
+  ],
+  "unlabeled": []
+ },
+ "phone-light #/artists": {
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 12,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb13-0 ::   Text inside the element is not included in the accessible name",
+     "#lb13-1 ::   Text inside the element is not included in the accessible name",
+     "#lb13-2 ::   Text inside the element is not included in the accessible name",
+     "#lb13-3 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 2,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     ".scroll ::   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "small": [],
+  "unlabeled": []
+ },
+ "phone-light ARTIST": {
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 5,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb18-1 ::   Text inside the element is not included in the accessible name",
+     "#lb18-2 ::   Text inside the element is not included in the accessible name",
+     "#lb18-3 ::   Text inside the element is not included in the accessible name",
+     "#lb19-0 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 8,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     ".artist-img ::   Some page content is not contained by landmarks",
+     "h1 ::   Some page content is not contained by landmarks",
+     "p ::   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "small": [],
+  "unlabeled": []
+ },
+ "phone-light #/albums": {
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 8,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb21-0 ::   Text inside the element is not included in the accessible name",
+     "#lb21-1 ::   Text inside the element is not included in the accessible name",
+     "#lb21-2 ::   Text inside the element is not included in the accessible name",
+     "#lb21-3 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 2,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     ".scroll ::   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "small": [],
+  "unlabeled": []
+ },
+ "phone-light ALBUM": {
+  "axe": [
+   {
+    "id": "aria-allowed-attr",
+    "impact": "critical",
+    "n": 1,
+    "help": "Elements must only use supported ARIA attributes",
+    "targets": [
+     ".tracks ::   ARIA attribute is not allowed: aria-setsize=\"8\""
+    ]
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 3,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#tl3-0 ::   Text inside the element is not included in the accessible name",
+     "#tl3-1 ::   Text inside the element is not included in the accessible name",
+     "#tl3-2 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 7,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     ".cover ::   Some page content is not contained by landmarks",
+     "h1 ::   Some page content is not contained by landmarks",
+     ".l-artist ::   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 114,
+    "h": 20,
+    "d": "Distant Tigers"
+   }
+  ],
+  "unlabeled": []
+ },
+ "phone-light #/songs": {
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 11,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb25-0 ::   Text inside the element is not included in the accessible name",
+     "#lb25-1 ::   Text inside the element is not included in the accessible name",
+     "#lb25-2 ::   Text inside the element is not included in the accessible name",
+     "#lb25-3 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 2,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     ".scroll ::   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "small": [],
+  "unlabeled": []
+ },
+ "phone-light #/genres": {
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 2,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     ".scroll ::   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "small": [],
+  "unlabeled": []
+ },
+ "phone-light #/genre/Folk": {
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 10,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb31-0 ::   Text inside the element is not included in the accessible name",
+     "#lb31-1 ::   Text inside the element is not included in the accessible name",
+     "#lb31-2 ::   Text inside the element is not included in the accessible name",
+     "#lb31-3 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "nested-interactive",
+    "impact": "serious",
+    "n": 20,
+    "help": "Interactive controls must not be nested",
+    "targets": [
+     "#lb31-0 ::   Using a negative tabindex on an element inside an interactive control does not prevent assistive technologies from focusing the element (even with aria-hidden=\"true\")",
+     "#lb31-1 ::   Using a negative tabindex on an element inside an interactive control does not prevent assistive technologies from focusing the element (even with aria-hidden=\"true\")",
+     "#lb31-2 ::   Using a negative tabindex on an element inside an interactive control does not prevent assistive technologies from focusing the element (even with aria-hidden=\"true\")",
+     "#lb31-3 ::   Using a negative tabindex on an element inside an interactive control does not prevent assistive technologies from focusing the element (even with aria-hidden=\"true\")"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 7,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     "p > span ::   Some page content is not contained by landmarks",
+     "section:nth-child(2) > h2 ::   Some page content is not contained by landmarks",
+     "div[aria-label=\"Artists\"] ::   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "small": [],
+  "unlabeled": []
+ },
+ "phone-light #/playlists": {
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 7,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb34-0 ::   Text inside the element is not included in the accessible name",
+     "#lb34-1 ::   Text inside the element is not included in the accessible name",
+     "#lb34-2 ::   Text inside the element is not included in the accessible name",
+     "#lb34-3 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 2,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     ".scroll ::   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "small": [],
+  "unlabeled": []
+ },
+ "phone-light PLAYLIST": {
+  "axe": [
+   {
+    "id": "aria-allowed-attr",
+    "impact": "critical",
+    "n": 1,
+    "help": "Elements must only use supported ARIA attributes",
+    "targets": [
+     ".tracks ::   ARIA attribute is not allowed: aria-setsize=\"50\""
+    ]
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 2,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#tl4-0 ::   Text inside the element is not included in the accessible name",
+     "#tl4-1 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 8,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     ".cover ::   Some page content is not contained by landmarks",
+     "h1 ::   Some page content is not contained by landmarks",
+     ".l-artist ::   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "small": [],
+  "unlabeled": []
+ },
+ "phone-light #/search": {
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 2,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     ".tabs ::   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 312,
+    "h": 42,
+    "d": "Search Spotify"
+   },
+   {
+    "w": 33,
+    "h": 44,
+    "d": "All"
+   }
+  ],
+  "unlabeled": []
+ },
+ "phone-light SEARCHQ": {
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 5,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb38-1 ::   Text inside the element is not included in the accessible name",
+     "#lb38-2 ::   Text inside the element is not included in the accessible name",
+     "#lb39-0 ::   Text inside the element is not included in the accessible name",
+     "#lb39-1 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "nested-interactive",
+    "impact": "serious",
+    "n": 6,
+    "help": "Interactive controls must not be nested",
+    "targets": [
+     "#lb38-0 ::   Using a negative tabindex on an element inside an interactive control does not prevent assistive technologies from focusing the element (even with aria-hidden=\"true\")",
+     "#lb38-1 ::   Using a negative tabindex on an element inside an interactive control does not prevent assistive technologies from focusing the element (even with aria-hidden=\"true\")",
+     "#lb38-2 ::   Using a negative tabindex on an element inside an interactive control does not prevent assistive technologies from focusing the element (even with aria-hidden=\"true\")",
+     "#lb39-0 ::   Using a negative tabindex on an element inside an interactive control does not prevent assistive technologies from focusing the element (even with aria-hidden=\"true\")"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 3,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     ".tabs ::   Some page content is not contained by landmarks",
+     ".scroll ::   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 268,
+    "h": 42,
+    "d": "Search Spotify"
+   },
+   {
+    "w": 36,
+    "h": 36,
+    "d": "Clear search"
+   },
+   {
+    "w": 33,
+    "h": 44,
+    "d": "All"
+   },
+   {
+    "w": 72,
+    "h": 32,
+    "d": "Show all"
+   },
+   {
+    "w": 72,
+    "h": 32,
+    "d": "Show all"
+   }
+  ],
+  "unlabeled": []
+ },
+ "phone-light #/settings": {
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 27,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     "h1 ::   Some page content is not contained by landmarks",
+     "h2:nth-child(2) ::   Some page content is not contained by landmarks",
+     ".card:nth-child(3) ::   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 109,
+    "h": 36,
+    "d": "Match system"
+   },
+   {
+    "w": 109,
+    "h": 36,
+    "d": "Light"
+   },
+   {
+    "w": 109,
+    "h": 36,
+    "d": "Dark"
+   },
+   {
+    "w": 80,
+    "h": 36,
+    "d": "Change"
+   },
+   {
+    "w": 85,
+    "h": 36,
+    "d": "Copy"
+   }
+  ],
+  "unlabeled": []
+ },
+ "phone-light NOW": {
+  "axe": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 1,
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "targets": [
+     ".np-foot > .pill-hit > .pill.remote > .pill-name ::   Element has insufficient color contrast of 4.38 (foreground color: #1f5fd1, background color: #dce0e6, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 103,
+    "h": 18,
+    "d": "Distant Tigers"
+   },
+   {
+    "w": 92,
+    "h": 18,
+    "d": "Ada Haddad"
+   },
+   {
+    "w": 62,
+    "h": 17,
+    "d": "Blue Blue"
+   }
+  ],
+  "unlabeled": []
+ },
+ "phone-light QUEUE": {
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 8,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb42-0 ::   Text inside the element is not included in the accessible name",
+     "#lb43-0 ::   Text inside the element is not included in the accessible name",
+     "#lb43-1 ::   Text inside the element is not included in the accessible name",
+     "#lb43-2 ::   Text inside the element is not included in the accessible name"
+    ]
+   }
+  ],
+  "small": [],
+  "unlabeled": []
+ },
+ "phone-light PICKER": {
+  "axe": [
+   {
+    "id": "aria-required-children",
+    "impact": "critical",
+    "n": 1,
+    "help": "Certain ARIA roles must contain particular children",
+    "targets": [
+     ".devs ::   Element has children which are not allowed: input[aria-label]"
+    ]
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 4,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     ".active ::   Text inside the element is not included in the accessible name",
+     "button[data-id=\"mockdev-kitchen-0003\"] ::   Text inside the element is not included in the accessible name",
+     "button[data-id=\"mockdev-phone-0004\"] ::   Text inside the element is not included in the accessible name",
+     "button[data-id=\"mockdev-wholehouse-0002\"] ::   Text inside the element is not included in the accessible name"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 48,
+    "h": 32,
+    "d": "Refresh"
+   }
+  ],
+  "unlabeled": []
+ },
+ "phone-light SHORTCUTS": {
+  "axe": [],
+  "small": [
+   {
+    "w": 48,
+    "h": 32,
+    "d": "Refresh"
+   }
+  ],
+  "unlabeled": []
+ },
+ "phone-light GENRE_EDIT": {
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 2,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     ".scroll ::   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "small": [],
+  "unlabeled": []
+ },
+ "phone-dark #/": {
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 6,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb10-0 ::   Text inside the element is not included in the accessible name",
+     "#lb10-1 ::   Text inside the element is not included in the accessible name",
+     "#lb10-2 ::   Text inside the element is not included in the accessible name",
+     "#lb10-3 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 3,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     "header ::   Some page content is not contained by landmarks",
+     "div[aria-label=\"Library\"] ::   Some page content is not contained by landmarks",
+     ".more-card ::   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 48,
+    "h": 32,
+    "d": "Refresh"
+   }
+  ],
+  "unlabeled": []
+ },
+ "phone-dark #/artists": {
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 12,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb12-0 ::   Text inside the element is not included in the accessible name",
+     "#lb12-1 ::   Text inside the element is not included in the accessible name",
+     "#lb12-2 ::   Text inside the element is not included in the accessible name",
+     "#lb12-3 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 2,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     ".scroll ::   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "small": [],
+  "unlabeled": []
+ },
+ "phone-dark ARTIST": {
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 5,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb17-1 ::   Text inside the element is not included in the accessible name",
+     "#lb17-2 ::   Text inside the element is not included in the accessible name",
+     "#lb17-3 ::   Text inside the element is not included in the accessible name",
+     "#lb18-0 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 8,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     ".artist-img ::   Some page content is not contained by landmarks",
+     "h1 ::   Some page content is not contained by landmarks",
+     "p ::   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "small": [],
+  "unlabeled": []
+ },
+ "phone-dark #/albums": {
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 8,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb20-0 ::   Text inside the element is not included in the accessible name",
+     "#lb20-1 ::   Text inside the element is not included in the accessible name",
+     "#lb20-2 ::   Text inside the element is not included in the accessible name",
+     "#lb20-3 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 2,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     ".scroll ::   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "small": [],
+  "unlabeled": []
+ },
+ "phone-dark ALBUM": {
+  "axe": [
+   {
+    "id": "aria-allowed-attr",
+    "impact": "critical",
+    "n": 1,
+    "help": "Elements must only use supported ARIA attributes",
+    "targets": [
+     ".tracks ::   ARIA attribute is not allowed: aria-setsize=\"8\""
+    ]
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 3,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#tl3-0 ::   Text inside the element is not included in the accessible name",
+     "#tl3-1 ::   Text inside the element is not included in the accessible name",
+     "#tl3-2 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 7,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     ".cover ::   Some page content is not contained by landmarks",
+     "h1 ::   Some page content is not contained by landmarks",
+     ".l-artist ::   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 114,
+    "h": 20,
+    "d": "Distant Tigers"
+   }
+  ],
+  "unlabeled": []
+ },
+ "phone-dark #/songs": {
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 11,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb24-0 ::   Text inside the element is not included in the accessible name",
+     "#lb24-1 ::   Text inside the element is not included in the accessible name",
+     "#lb24-2 ::   Text inside the element is not included in the accessible name",
+     "#lb24-3 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 2,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     ".scroll ::   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "small": [],
+  "unlabeled": []
+ },
+ "phone-dark #/genres": {
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 2,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     ".scroll ::   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "small": [],
+  "unlabeled": []
+ },
+ "phone-dark #/genre/Folk": {
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 10,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb30-0 ::   Text inside the element is not included in the accessible name",
+     "#lb30-1 ::   Text inside the element is not included in the accessible name",
+     "#lb30-2 ::   Text inside the element is not included in the accessible name",
+     "#lb30-3 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "nested-interactive",
+    "impact": "serious",
+    "n": 20,
+    "help": "Interactive controls must not be nested",
+    "targets": [
+     "#lb30-0 ::   Using a negative tabindex on an element inside an interactive control does not prevent assistive technologies from focusing the element (even with aria-hidden=\"true\")",
+     "#lb30-1 ::   Using a negative tabindex on an element inside an interactive control does not prevent assistive technologies from focusing the element (even with aria-hidden=\"true\")",
+     "#lb30-2 ::   Using a negative tabindex on an element inside an interactive control does not prevent assistive technologies from focusing the element (even with aria-hidden=\"true\")",
+     "#lb30-3 ::   Using a negative tabindex on an element inside an interactive control does not prevent assistive technologies from focusing the element (even with aria-hidden=\"true\")"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 7,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     "p > span ::   Some page content is not contained by landmarks",
+     "section:nth-child(2) > h2 ::   Some page content is not contained by landmarks",
+     "div[aria-label=\"Artists\"] ::   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "small": [],
+  "unlabeled": []
+ },
+ "phone-dark #/playlists": {
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 7,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb33-0 ::   Text inside the element is not included in the accessible name",
+     "#lb33-1 ::   Text inside the element is not included in the accessible name",
+     "#lb33-2 ::   Text inside the element is not included in the accessible name",
+     "#lb33-3 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 2,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     ".scroll ::   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "small": [],
+  "unlabeled": []
+ },
+ "phone-dark PLAYLIST": {
+  "axe": [
+   {
+    "id": "aria-allowed-attr",
+    "impact": "critical",
+    "n": 1,
+    "help": "Elements must only use supported ARIA attributes",
+    "targets": [
+     ".tracks ::   ARIA attribute is not allowed: aria-setsize=\"50\""
+    ]
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 2,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#tl4-0 ::   Text inside the element is not included in the accessible name",
+     "#tl4-1 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 8,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     ".cover ::   Some page content is not contained by landmarks",
+     "h1 ::   Some page content is not contained by landmarks",
+     ".l-artist ::   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "small": [],
+  "unlabeled": []
+ },
+ "phone-dark #/search": {
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 2,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     ".tabs ::   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 312,
+    "h": 42,
+    "d": "Search Spotify"
+   },
+   {
+    "w": 33,
+    "h": 44,
+    "d": "All"
+   }
+  ],
+  "unlabeled": []
+ },
+ "phone-dark SEARCHQ": {
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 5,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb37-1 ::   Text inside the element is not included in the accessible name",
+     "#lb37-2 ::   Text inside the element is not included in the accessible name",
+     "#lb38-0 ::   Text inside the element is not included in the accessible name",
+     "#lb38-1 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "nested-interactive",
+    "impact": "serious",
+    "n": 6,
+    "help": "Interactive controls must not be nested",
+    "targets": [
+     "#lb37-0 ::   Using a negative tabindex on an element inside an interactive control does not prevent assistive technologies from focusing the element (even with aria-hidden=\"true\")",
+     "#lb37-1 ::   Using a negative tabindex on an element inside an interactive control does not prevent assistive technologies from focusing the element (even with aria-hidden=\"true\")",
+     "#lb37-2 ::   Using a negative tabindex on an element inside an interactive control does not prevent assistive technologies from focusing the element (even with aria-hidden=\"true\")",
+     "#lb38-0 ::   Using a negative tabindex on an element inside an interactive control does not prevent assistive technologies from focusing the element (even with aria-hidden=\"true\")"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 3,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     ".tabs ::   Some page content is not contained by landmarks",
+     ".scroll ::   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 268,
+    "h": 42,
+    "d": "Search Spotify"
+   },
+   {
+    "w": 36,
+    "h": 36,
+    "d": "Clear search"
+   },
+   {
+    "w": 33,
+    "h": 44,
+    "d": "All"
+   },
+   {
+    "w": 72,
+    "h": 32,
+    "d": "Show all"
+   },
+   {
+    "w": 72,
+    "h": 32,
+    "d": "Show all"
+   }
+  ],
+  "unlabeled": []
+ },
+ "phone-dark #/settings": {
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 27,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     "h1 ::   Some page content is not contained by landmarks",
+     "h2:nth-child(2) ::   Some page content is not contained by landmarks",
+     ".card:nth-child(3) ::   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 109,
+    "h": 36,
+    "d": "Match system"
+   },
+   {
+    "w": 109,
+    "h": 36,
+    "d": "Light"
+   },
+   {
+    "w": 109,
+    "h": 36,
+    "d": "Dark"
+   },
+   {
+    "w": 80,
+    "h": 36,
+    "d": "Change"
+   },
+   {
+    "w": 85,
+    "h": 36,
+    "d": "Copy"
+   }
+  ],
+  "unlabeled": []
+ },
+ "phone-dark NOW": {
+  "axe": [],
+  "small": [
+   {
+    "w": 103,
+    "h": 18,
+    "d": "Distant Tigers"
+   },
+   {
+    "w": 92,
+    "h": 18,
+    "d": "Ada Haddad"
+   },
+   {
+    "w": 62,
+    "h": 17,
+    "d": "Blue Blue"
+   }
+  ],
+  "unlabeled": []
+ },
+ "phone-dark QUEUE": {
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 8,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb41-0 ::   Text inside the element is not included in the accessible name",
+     "#lb42-0 ::   Text inside the element is not included in the accessible name",
+     "#lb42-1 ::   Text inside the element is not included in the accessible name",
+     "#lb42-2 ::   Text inside the element is not included in the accessible name"
+    ]
+   }
+  ],
+  "small": [],
+  "unlabeled": []
+ },
+ "phone-dark PICKER": {
+  "axe": [
+   {
+    "id": "aria-required-children",
+    "impact": "critical",
+    "n": 1,
+    "help": "Certain ARIA roles must contain particular children",
+    "targets": [
+     ".devs ::   Element has children which are not allowed: input[aria-label]"
+    ]
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 4,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     ".active ::   Text inside the element is not included in the accessible name",
+     "button[data-id=\"mockdev-kitchen-0003\"] ::   Text inside the element is not included in the accessible name",
+     "button[data-id=\"mockdev-phone-0004\"] ::   Text inside the element is not included in the accessible name",
+     "button[data-id=\"mockdev-wholehouse-0002\"] ::   Text inside the element is not included in the accessible name"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 48,
+    "h": 32,
+    "d": "Refresh"
+   }
+  ],
+  "unlabeled": []
+ },
+ "phone-dark SHORTCUTS": {
+  "axe": [],
+  "small": [
+   {
+    "w": 48,
+    "h": 32,
+    "d": "Refresh"
+   }
+  ],
+  "unlabeled": []
+ },
+ "phone-dark GENRE_EDIT": {
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 2,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     ".scroll ::   Some page content is not contained by landmarks"
+    ]
+   }
+  ],
+  "small": [],
+  "unlabeled": []
+ },
+ "desktop-light #/": {
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 6,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb10-0 ::   Text inside the element is not included in the accessible name",
+     "#lb10-1 ::   Text inside the element is not included in the accessible name",
+     "#lb10-2 ::   Text inside the element is not included in the accessible name",
+     "#lb10-3 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 3,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     "header ::   Some page content is not contained by landmarks",
+     "div[aria-label=\"Library\"] ::   Some page content is not contained by landmarks",
+     ".more-card ::   Some page content is not contained by landmarks"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "help": "All touch targets must be 24px large, or leave sufficient space",
+    "targets": [
+     "input[max=\"304000\"] ::   Target has insufficient size (464px by 20px, should be at least 24px by 24px)"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 48,
+    "h": 32,
+    "d": "Refresh"
+   },
+   {
+    "w": 103,
+    "h": 18,
+    "d": "Distant Tigers"
+   },
+   {
+    "w": 92,
+    "h": 18,
+    "d": "Ada Haddad"
+   },
+   {
+    "w": 62,
+    "h": 17,
+    "d": "Blue Blue"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   },
+   {
+    "w": 464,
+    "h": 20,
+    "d": "Seek"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-light #/artists": {
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 16,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb12-0 ::   Text inside the element is not included in the accessible name",
+     "#lb12-1 ::   Text inside the element is not included in the accessible name",
+     "#lb12-2 ::   Text inside the element is not included in the accessible name",
+     "#lb12-3 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 3,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     ".tb-r ::   Some page content is not contained by landmarks",
+     ".has-az ::   Some page content is not contained by landmarks"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "help": "All touch targets must be 24px large, or leave sufficient space",
+    "targets": [
+     "input[max=\"304000\"] ::   Target has insufficient size (464px by 20px, should be at least 24px by 24px)"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   },
+   {
+    "w": 464,
+    "h": 20,
+    "d": "Seek"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-light ARTIST": {
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 11,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb17-0 ::   Text inside the element is not included in the accessible name",
+     "#lb17-1 ::   Text inside the element is not included in the accessible name",
+     "#lb17-2 ::   Text inside the element is not included in the accessible name",
+     "#lb17-3 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 3,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     "header ::   Some page content is not contained by landmarks",
+     "div[aria-label=\"Library\"] ::   Some page content is not contained by landmarks",
+     ".more-card ::   Some page content is not contained by landmarks"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "help": "All touch targets must be 24px large, or leave sufficient space",
+    "targets": [
+     "input[max=\"304000\"] ::   Target has insufficient size (464px by 20px, should be at least 24px by 24px)"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 48,
+    "h": 32,
+    "d": "Refresh"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   },
+   {
+    "w": 464,
+    "h": 20,
+    "d": "Seek"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-light #/albums": {
+  "axe": [
+   {
+    "id": "aria-allowed-attr",
+    "impact": "critical",
+    "n": 1,
+    "help": "Elements must only use supported ARIA attributes",
+    "targets": [
+     ".tracks ::   ARIA attribute is not allowed: aria-setsize=\"8\""
+    ]
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 16,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb23-0 ::   Text inside the element is not included in the accessible name",
+     "#lb23-1 ::   Text inside the element is not included in the accessible name",
+     "#lb23-2 ::   Text inside the element is not included in the accessible name",
+     "#lb23-3 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 3,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     ".tb-r ::   Some page content is not contained by landmarks",
+     ".has-az ::   Some page content is not contained by landmarks"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "help": "All touch targets must be 24px large, or leave sufficient space",
+    "targets": [
+     "input[max=\"304000\"] ::   Target has insufficient size (464px by 20px, should be at least 24px by 24px)"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 114,
+    "h": 20,
+    "d": "Distant Tigers"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   },
+   {
+    "w": 464,
+    "h": 20,
+    "d": "Seek"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-light ALBUM": {
+  "axe": [
+   {
+    "id": "aria-allowed-attr",
+    "impact": "critical",
+    "n": 1,
+    "help": "Elements must only use supported ARIA attributes",
+    "targets": [
+     ".tracks ::   ARIA attribute is not allowed: aria-setsize=\"8\""
+    ]
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 14,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb24-0 ::   Text inside the element is not included in the accessible name",
+     "#lb24-1 ::   Text inside the element is not included in the accessible name",
+     "#lb24-2 ::   Text inside the element is not included in the accessible name",
+     "#lb24-3 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 3,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     "header ::   Some page content is not contained by landmarks",
+     "div[aria-label=\"Library\"] ::   Some page content is not contained by landmarks",
+     ".more-card ::   Some page content is not contained by landmarks"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "help": "All touch targets must be 24px large, or leave sufficient space",
+    "targets": [
+     "input[max=\"304000\"] ::   Target has insufficient size (464px by 20px, should be at least 24px by 24px)"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 48,
+    "h": 32,
+    "d": "Refresh"
+   },
+   {
+    "w": 114,
+    "h": 20,
+    "d": "Distant Tigers"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   },
+   {
+    "w": 464,
+    "h": 20,
+    "d": "Seek"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-light #/songs": {
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 10,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb26-0 ::   Text inside the element is not included in the accessible name",
+     "#lb26-1 ::   Text inside the element is not included in the accessible name",
+     "#lb26-2 ::   Text inside the element is not included in the accessible name",
+     "#lb26-3 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 3,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     ".tb-r ::   Some page content is not contained by landmarks",
+     ".scroll ::   Some page content is not contained by landmarks"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "help": "All touch targets must be 24px large, or leave sufficient space",
+    "targets": [
+     "input[max=\"304000\"] ::   Target has insufficient size (464px by 20px, should be at least 24px by 24px)"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 103,
+    "h": 18,
+    "d": "Distant Tigers"
+   },
+   {
+    "w": 92,
+    "h": 18,
+    "d": "Ada Haddad"
+   },
+   {
+    "w": 62,
+    "h": 17,
+    "d": "Blue Blue"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   },
+   {
+    "w": 464,
+    "h": 20,
+    "d": "Seek"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-light #/genres": {
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 3,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     "a[href$=\"#/search\"] ::   Some page content is not contained by landmarks",
+     ".scroll ::   Some page content is not contained by landmarks"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "help": "All touch targets must be 24px large, or leave sufficient space",
+    "targets": [
+     "input[max=\"304000\"] ::   Target has insufficient size (464px by 20px, should be at least 24px by 24px)"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 103,
+    "h": 18,
+    "d": "Distant Tigers"
+   },
+   {
+    "w": 92,
+    "h": 18,
+    "d": "Ada Haddad"
+   },
+   {
+    "w": 62,
+    "h": 17,
+    "d": "Blue Blue"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   },
+   {
+    "w": 464,
+    "h": 20,
+    "d": "Seek"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-light #/genre/Folk": {
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 9,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb32-0 ::   Text inside the element is not included in the accessible name",
+     "#lb32-1 ::   Text inside the element is not included in the accessible name",
+     "#lb32-2 ::   Text inside the element is not included in the accessible name",
+     "#lb32-3 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "nested-interactive",
+    "impact": "serious",
+    "n": 20,
+    "help": "Interactive controls must not be nested",
+    "targets": [
+     "#lb32-0 ::   Using a negative tabindex on an element inside an interactive control does not prevent assistive technologies from focusing the element (even with aria-hidden=\"true\")",
+     "#lb32-1 ::   Using a negative tabindex on an element inside an interactive control does not prevent assistive technologies from focusing the element (even with aria-hidden=\"true\")",
+     "#lb32-2 ::   Using a negative tabindex on an element inside an interactive control does not prevent assistive technologies from focusing the element (even with aria-hidden=\"true\")",
+     "#lb32-3 ::   Using a negative tabindex on an element inside an interactive control does not prevent assistive technologies from focusing the element (even with aria-hidden=\"true\")"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 8,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     ".tb-r ::   Some page content is not contained by landmarks",
+     ".scope > span ::   Some page content is not contained by landmarks",
+     "section:nth-child(2) > .sect ::   Some page content is not contained by landmarks"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "help": "All touch targets must be 24px large, or leave sufficient space",
+    "targets": [
+     "input[max=\"304000\"] ::   Target has insufficient size (464px by 20px, should be at least 24px by 24px)"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 103,
+    "h": 18,
+    "d": "Distant Tigers"
+   },
+   {
+    "w": 92,
+    "h": 18,
+    "d": "Ada Haddad"
+   },
+   {
+    "w": 62,
+    "h": 17,
+    "d": "Blue Blue"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   },
+   {
+    "w": 464,
+    "h": 20,
+    "d": "Seek"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-light #/playlists": {
+  "axe": [
+   {
+    "id": "aria-allowed-attr",
+    "impact": "critical",
+    "n": 1,
+    "help": "Elements must only use supported ARIA attributes",
+    "targets": [
+     ".tracks ::   ARIA attribute is not allowed: aria-setsize=\"50\""
+    ]
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 14,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb35-0 ::   Text inside the element is not included in the accessible name",
+     "#lb35-1 ::   Text inside the element is not included in the accessible name",
+     "#lb35-2 ::   Text inside the element is not included in the accessible name",
+     "#lb35-3 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 3,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     ".tb-r ::   Some page content is not contained by landmarks",
+     ".in-back > .scroll ::   Some page content is not contained by landmarks"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "help": "All touch targets must be 24px large, or leave sufficient space",
+    "targets": [
+     "input[max=\"304000\"] ::   Target has insufficient size (464px by 20px, should be at least 24px by 24px)"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   },
+   {
+    "w": 464,
+    "h": 20,
+    "d": "Seek"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-light PLAYLIST": {
+  "axe": [
+   {
+    "id": "aria-allowed-attr",
+    "impact": "critical",
+    "n": 1,
+    "help": "Elements must only use supported ARIA attributes",
+    "targets": [
+     ".tracks ::   ARIA attribute is not allowed: aria-setsize=\"50\""
+    ]
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 13,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb36-0 ::   Text inside the element is not included in the accessible name",
+     "#lb36-1 ::   Text inside the element is not included in the accessible name",
+     "#lb36-2 ::   Text inside the element is not included in the accessible name",
+     "#lb36-3 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 3,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     "header ::   Some page content is not contained by landmarks",
+     "div[aria-label=\"Library\"] ::   Some page content is not contained by landmarks",
+     ".more-card ::   Some page content is not contained by landmarks"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "help": "All touch targets must be 24px large, or leave sufficient space",
+    "targets": [
+     "input[max=\"304000\"] ::   Target has insufficient size (464px by 20px, should be at least 24px by 24px)"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 48,
+    "h": 32,
+    "d": "Refresh"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   },
+   {
+    "w": 464,
+    "h": 20,
+    "d": "Seek"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-light #/search": {
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 2,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     ".tabs ::   Some page content is not contained by landmarks"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "help": "All touch targets must be 24px large, or leave sufficient space",
+    "targets": [
+     "input[max=\"304000\"] ::   Target has insufficient size (464px by 20px, should be at least 24px by 24px)"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 285,
+    "h": 42,
+    "d": "Search Spotify"
+   },
+   {
+    "w": 33,
+    "h": 44,
+    "d": "All"
+   },
+   {
+    "w": 103,
+    "h": 18,
+    "d": "Distant Tigers"
+   },
+   {
+    "w": 92,
+    "h": 18,
+    "d": "Ada Haddad"
+   },
+   {
+    "w": 62,
+    "h": 17,
+    "d": "Blue Blue"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   },
+   {
+    "w": 464,
+    "h": 20,
+    "d": "Seek"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-light SEARCHQ": {
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 5,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb40-1 ::   Text inside the element is not included in the accessible name",
+     "#lb40-2 ::   Text inside the element is not included in the accessible name",
+     "#lb41-0 ::   Text inside the element is not included in the accessible name",
+     "#lb41-1 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "nested-interactive",
+    "impact": "serious",
+    "n": 6,
+    "help": "Interactive controls must not be nested",
+    "targets": [
+     "#lb40-0 ::   Using a negative tabindex on an element inside an interactive control does not prevent assistive technologies from focusing the element (even with aria-hidden=\"true\")",
+     "#lb40-1 ::   Using a negative tabindex on an element inside an interactive control does not prevent assistive technologies from focusing the element (even with aria-hidden=\"true\")",
+     "#lb40-2 ::   Using a negative tabindex on an element inside an interactive control does not prevent assistive technologies from focusing the element (even with aria-hidden=\"true\")",
+     "#lb41-0 ::   Using a negative tabindex on an element inside an interactive control does not prevent assistive technologies from focusing the element (even with aria-hidden=\"true\")"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 3,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     ".tabs ::   Some page content is not contained by landmarks",
+     ".scroll ::   Some page content is not contained by landmarks"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "help": "All touch targets must be 24px large, or leave sufficient space",
+    "targets": [
+     "input[max=\"304000\"] ::   Target has insufficient size (464px by 20px, should be at least 24px by 24px)"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 241,
+    "h": 42,
+    "d": "Search Spotify"
+   },
+   {
+    "w": 36,
+    "h": 36,
+    "d": "Clear search"
+   },
+   {
+    "w": 33,
+    "h": 44,
+    "d": "All"
+   },
+   {
+    "w": 72,
+    "h": 32,
+    "d": "Show all"
+   },
+   {
+    "w": 72,
+    "h": 32,
+    "d": "Show all"
+   },
+   {
+    "w": 103,
+    "h": 18,
+    "d": "Distant Tigers"
+   },
+   {
+    "w": 92,
+    "h": 18,
+    "d": "Ada Haddad"
+   },
+   {
+    "w": 62,
+    "h": 17,
+    "d": "Blue Blue"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-light #/settings": {
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 30,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     ".tb-r ::   Some page content is not contained by landmarks",
+     ".scroll > h1 ::   Some page content is not contained by landmarks",
+     ".sect:nth-child(2) ::   Some page content is not contained by landmarks"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "help": "All touch targets must be 24px large, or leave sufficient space",
+    "targets": [
+     "input[max=\"304000\"] ::   Target has insufficient size (464px by 20px, should be at least 24px by 24px)"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 105,
+    "h": 36,
+    "d": "Match system"
+   },
+   {
+    "w": 105,
+    "h": 36,
+    "d": "Light"
+   },
+   {
+    "w": 105,
+    "h": 36,
+    "d": "Dark"
+   },
+   {
+    "w": 13,
+    "h": 13,
+    "d": "Play in this browser"
+   },
+   {
+    "w": 80,
+    "h": 36,
+    "d": "Change"
+   },
+   {
+    "w": 85,
+    "h": 36,
+    "d": "Copy"
+   },
+   {
+    "w": 103,
+    "h": 18,
+    "d": "Distant Tigers"
+   },
+   {
+    "w": 92,
+    "h": 18,
+    "d": "Ada Haddad"
+   },
+   {
+    "w": 62,
+    "h": 17,
+    "d": "Blue Blue"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-light NOW": {
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 6,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb42-0 ::   Text inside the element is not included in the accessible name",
+     "#lb42-1 ::   Text inside the element is not included in the accessible name",
+     "#lb42-2 ::   Text inside the element is not included in the accessible name",
+     "#lb42-3 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 3,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     "header ::   Some page content is not contained by landmarks",
+     "div[aria-label=\"Library\"] ::   Some page content is not contained by landmarks",
+     ".more-card ::   Some page content is not contained by landmarks"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "help": "All touch targets must be 24px large, or leave sufficient space",
+    "targets": [
+     "input[max=\"304000\"] ::   Target has insufficient size (464px by 20px, should be at least 24px by 24px)"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 48,
+    "h": 32,
+    "d": "Refresh"
+   },
+   {
+    "w": 103,
+    "h": 18,
+    "d": "Distant Tigers"
+   },
+   {
+    "w": 92,
+    "h": 18,
+    "d": "Ada Haddad"
+   },
+   {
+    "w": 62,
+    "h": 17,
+    "d": "Blue Blue"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   },
+   {
+    "w": 464,
+    "h": 20,
+    "d": "Seek"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-light QUEUE": {
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 14,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb42-0 ::   Text inside the element is not included in the accessible name",
+     "#lb42-1 ::   Text inside the element is not included in the accessible name",
+     "#lb42-2 ::   Text inside the element is not included in the accessible name",
+     "#lb42-3 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 3,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     "header ::   Some page content is not contained by landmarks",
+     "div[aria-label=\"Library\"] ::   Some page content is not contained by landmarks",
+     ".more-card ::   Some page content is not contained by landmarks"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "help": "All touch targets must be 24px large, or leave sufficient space",
+    "targets": [
+     "input[max=\"304000\"] ::   Target has insufficient size (464px by 20px, should be at least 24px by 24px)"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 48,
+    "h": 32,
+    "d": "Refresh"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   },
+   {
+    "w": 464,
+    "h": 20,
+    "d": "Seek"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-light PICKER": {
+  "axe": [
+   {
+    "id": "aria-required-children",
+    "impact": "critical",
+    "n": 1,
+    "help": "Certain ARIA roles must contain particular children",
+    "targets": [
+     ".devs ::   Element has children which are not allowed: input[aria-label]"
+    ]
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 19,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb42-0 ::   Text inside the element is not included in the accessible name",
+     "#lb42-1 ::   Text inside the element is not included in the accessible name",
+     "#lb42-2 ::   Text inside the element is not included in the accessible name",
+     "#lb42-3 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 3,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     "header ::   Some page content is not contained by landmarks",
+     "div[aria-label=\"Library\"] ::   Some page content is not contained by landmarks",
+     ".more-card ::   Some page content is not contained by landmarks"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "help": "All touch targets must be 24px large, or leave sufficient space",
+    "targets": [
+     "input[max=\"304000\"] ::   Target has insufficient size (464px by 20px, should be at least 24px by 24px)"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 48,
+    "h": 32,
+    "d": "Refresh"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   },
+   {
+    "w": 464,
+    "h": 20,
+    "d": "Seek"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-light SHORTCUTS": {
+  "axe": [],
+  "small": [
+   {
+    "w": 48,
+    "h": 32,
+    "d": "Refresh"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   },
+   {
+    "w": 464,
+    "h": 20,
+    "d": "Seek"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-light GENRE_EDIT": {
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 3,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     "a[href$=\"#/search\"] ::   Some page content is not contained by landmarks",
+     ".scroll ::   Some page content is not contained by landmarks"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "help": "All touch targets must be 24px large, or leave sufficient space",
+    "targets": [
+     "input[max=\"304000\"] ::   Target has insufficient size (464px by 20px, should be at least 24px by 24px)"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 103,
+    "h": 18,
+    "d": "Distant Tigers"
+   },
+   {
+    "w": 92,
+    "h": 18,
+    "d": "Ada Haddad"
+   },
+   {
+    "w": 62,
+    "h": 17,
+    "d": "Blue Blue"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   },
+   {
+    "w": 464,
+    "h": 20,
+    "d": "Seek"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-dark #/": {
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 6,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb10-0 ::   Text inside the element is not included in the accessible name",
+     "#lb10-1 ::   Text inside the element is not included in the accessible name",
+     "#lb10-2 ::   Text inside the element is not included in the accessible name",
+     "#lb10-3 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 3,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     "header ::   Some page content is not contained by landmarks",
+     "div[aria-label=\"Library\"] ::   Some page content is not contained by landmarks",
+     ".more-card ::   Some page content is not contained by landmarks"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "help": "All touch targets must be 24px large, or leave sufficient space",
+    "targets": [
+     "input[max=\"304000\"] ::   Target has insufficient size (464px by 20px, should be at least 24px by 24px)"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 48,
+    "h": 32,
+    "d": "Refresh"
+   },
+   {
+    "w": 103,
+    "h": 18,
+    "d": "Distant Tigers"
+   },
+   {
+    "w": 92,
+    "h": 18,
+    "d": "Ada Haddad"
+   },
+   {
+    "w": 62,
+    "h": 17,
+    "d": "Blue Blue"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   },
+   {
+    "w": 464,
+    "h": 20,
+    "d": "Seek"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-dark #/artists": {
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 16,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb12-0 ::   Text inside the element is not included in the accessible name",
+     "#lb12-1 ::   Text inside the element is not included in the accessible name",
+     "#lb12-2 ::   Text inside the element is not included in the accessible name",
+     "#lb12-3 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 3,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     ".tb-r ::   Some page content is not contained by landmarks",
+     ".has-az ::   Some page content is not contained by landmarks"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "help": "All touch targets must be 24px large, or leave sufficient space",
+    "targets": [
+     "input[max=\"304000\"] ::   Target has insufficient size (464px by 20px, should be at least 24px by 24px)"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   },
+   {
+    "w": 464,
+    "h": 20,
+    "d": "Seek"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-dark ARTIST": {
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 11,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb17-0 ::   Text inside the element is not included in the accessible name",
+     "#lb17-1 ::   Text inside the element is not included in the accessible name",
+     "#lb17-2 ::   Text inside the element is not included in the accessible name",
+     "#lb17-3 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 3,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     "header ::   Some page content is not contained by landmarks",
+     "div[aria-label=\"Library\"] ::   Some page content is not contained by landmarks",
+     ".more-card ::   Some page content is not contained by landmarks"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "help": "All touch targets must be 24px large, or leave sufficient space",
+    "targets": [
+     "input[max=\"304000\"] ::   Target has insufficient size (464px by 20px, should be at least 24px by 24px)"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 48,
+    "h": 32,
+    "d": "Refresh"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   },
+   {
+    "w": 464,
+    "h": 20,
+    "d": "Seek"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-dark #/albums": {
+  "axe": [
+   {
+    "id": "aria-allowed-attr",
+    "impact": "critical",
+    "n": 1,
+    "help": "Elements must only use supported ARIA attributes",
+    "targets": [
+     ".tracks ::   ARIA attribute is not allowed: aria-setsize=\"8\""
+    ]
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 16,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb23-0 ::   Text inside the element is not included in the accessible name",
+     "#lb23-1 ::   Text inside the element is not included in the accessible name",
+     "#lb23-2 ::   Text inside the element is not included in the accessible name",
+     "#lb23-3 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 3,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     ".tb-r ::   Some page content is not contained by landmarks",
+     ".has-az ::   Some page content is not contained by landmarks"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "help": "All touch targets must be 24px large, or leave sufficient space",
+    "targets": [
+     "input[max=\"304000\"] ::   Target has insufficient size (464px by 20px, should be at least 24px by 24px)"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 114,
+    "h": 20,
+    "d": "Distant Tigers"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   },
+   {
+    "w": 464,
+    "h": 20,
+    "d": "Seek"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-dark ALBUM": {
+  "axe": [
+   {
+    "id": "aria-allowed-attr",
+    "impact": "critical",
+    "n": 1,
+    "help": "Elements must only use supported ARIA attributes",
+    "targets": [
+     ".tracks ::   ARIA attribute is not allowed: aria-setsize=\"8\""
+    ]
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 14,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb24-0 ::   Text inside the element is not included in the accessible name",
+     "#lb24-1 ::   Text inside the element is not included in the accessible name",
+     "#lb24-2 ::   Text inside the element is not included in the accessible name",
+     "#lb24-3 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 3,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     "header ::   Some page content is not contained by landmarks",
+     "div[aria-label=\"Library\"] ::   Some page content is not contained by landmarks",
+     ".more-card ::   Some page content is not contained by landmarks"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "help": "All touch targets must be 24px large, or leave sufficient space",
+    "targets": [
+     "input[max=\"304000\"] ::   Target has insufficient size (464px by 20px, should be at least 24px by 24px)"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 48,
+    "h": 32,
+    "d": "Refresh"
+   },
+   {
+    "w": 114,
+    "h": 20,
+    "d": "Distant Tigers"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   },
+   {
+    "w": 464,
+    "h": 20,
+    "d": "Seek"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-dark #/songs": {
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 10,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb26-0 ::   Text inside the element is not included in the accessible name",
+     "#lb26-1 ::   Text inside the element is not included in the accessible name",
+     "#lb26-2 ::   Text inside the element is not included in the accessible name",
+     "#lb26-3 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 3,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     ".tb-r ::   Some page content is not contained by landmarks",
+     ".scroll ::   Some page content is not contained by landmarks"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "help": "All touch targets must be 24px large, or leave sufficient space",
+    "targets": [
+     "input[max=\"304000\"] ::   Target has insufficient size (464px by 20px, should be at least 24px by 24px)"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 103,
+    "h": 18,
+    "d": "Distant Tigers"
+   },
+   {
+    "w": 92,
+    "h": 18,
+    "d": "Ada Haddad"
+   },
+   {
+    "w": 62,
+    "h": 17,
+    "d": "Blue Blue"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   },
+   {
+    "w": 464,
+    "h": 20,
+    "d": "Seek"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-dark #/genres": {
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 3,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     "a[href$=\"#/search\"] ::   Some page content is not contained by landmarks",
+     ".scroll ::   Some page content is not contained by landmarks"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "help": "All touch targets must be 24px large, or leave sufficient space",
+    "targets": [
+     "input[max=\"304000\"] ::   Target has insufficient size (464px by 20px, should be at least 24px by 24px)"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 103,
+    "h": 18,
+    "d": "Distant Tigers"
+   },
+   {
+    "w": 92,
+    "h": 18,
+    "d": "Ada Haddad"
+   },
+   {
+    "w": 62,
+    "h": 17,
+    "d": "Blue Blue"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   },
+   {
+    "w": 464,
+    "h": 20,
+    "d": "Seek"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-dark #/genre/Folk": {
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 9,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb32-0 ::   Text inside the element is not included in the accessible name",
+     "#lb32-1 ::   Text inside the element is not included in the accessible name",
+     "#lb32-2 ::   Text inside the element is not included in the accessible name",
+     "#lb32-3 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "nested-interactive",
+    "impact": "serious",
+    "n": 20,
+    "help": "Interactive controls must not be nested",
+    "targets": [
+     "#lb32-0 ::   Using a negative tabindex on an element inside an interactive control does not prevent assistive technologies from focusing the element (even with aria-hidden=\"true\")",
+     "#lb32-1 ::   Using a negative tabindex on an element inside an interactive control does not prevent assistive technologies from focusing the element (even with aria-hidden=\"true\")",
+     "#lb32-2 ::   Using a negative tabindex on an element inside an interactive control does not prevent assistive technologies from focusing the element (even with aria-hidden=\"true\")",
+     "#lb32-3 ::   Using a negative tabindex on an element inside an interactive control does not prevent assistive technologies from focusing the element (even with aria-hidden=\"true\")"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 8,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     ".tb-r ::   Some page content is not contained by landmarks",
+     ".scope > span ::   Some page content is not contained by landmarks",
+     "section:nth-child(2) > .sect ::   Some page content is not contained by landmarks"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "help": "All touch targets must be 24px large, or leave sufficient space",
+    "targets": [
+     "input[max=\"304000\"] ::   Target has insufficient size (464px by 20px, should be at least 24px by 24px)"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 103,
+    "h": 18,
+    "d": "Distant Tigers"
+   },
+   {
+    "w": 92,
+    "h": 18,
+    "d": "Ada Haddad"
+   },
+   {
+    "w": 62,
+    "h": 17,
+    "d": "Blue Blue"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   },
+   {
+    "w": 464,
+    "h": 20,
+    "d": "Seek"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-dark #/playlists": {
+  "axe": [
+   {
+    "id": "aria-allowed-attr",
+    "impact": "critical",
+    "n": 1,
+    "help": "Elements must only use supported ARIA attributes",
+    "targets": [
+     ".tracks ::   ARIA attribute is not allowed: aria-setsize=\"50\""
+    ]
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 14,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb35-0 ::   Text inside the element is not included in the accessible name",
+     "#lb35-1 ::   Text inside the element is not included in the accessible name",
+     "#lb35-2 ::   Text inside the element is not included in the accessible name",
+     "#lb35-3 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 3,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     ".tb-r ::   Some page content is not contained by landmarks",
+     ".in-back > .scroll ::   Some page content is not contained by landmarks"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "help": "All touch targets must be 24px large, or leave sufficient space",
+    "targets": [
+     "input[max=\"304000\"] ::   Target has insufficient size (464px by 20px, should be at least 24px by 24px)"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   },
+   {
+    "w": 464,
+    "h": 20,
+    "d": "Seek"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-dark PLAYLIST": {
+  "axe": [
+   {
+    "id": "aria-allowed-attr",
+    "impact": "critical",
+    "n": 1,
+    "help": "Elements must only use supported ARIA attributes",
+    "targets": [
+     ".tracks ::   ARIA attribute is not allowed: aria-setsize=\"50\""
+    ]
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 13,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb36-0 ::   Text inside the element is not included in the accessible name",
+     "#lb36-1 ::   Text inside the element is not included in the accessible name",
+     "#lb36-2 ::   Text inside the element is not included in the accessible name",
+     "#lb36-3 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 3,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     "header ::   Some page content is not contained by landmarks",
+     "div[aria-label=\"Library\"] ::   Some page content is not contained by landmarks",
+     ".more-card ::   Some page content is not contained by landmarks"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "help": "All touch targets must be 24px large, or leave sufficient space",
+    "targets": [
+     "input[max=\"304000\"] ::   Target has insufficient size (464px by 20px, should be at least 24px by 24px)"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 48,
+    "h": 32,
+    "d": "Refresh"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   },
+   {
+    "w": 464,
+    "h": 20,
+    "d": "Seek"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-dark #/search": {
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 2,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     ".tabs ::   Some page content is not contained by landmarks"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "help": "All touch targets must be 24px large, or leave sufficient space",
+    "targets": [
+     "input[max=\"304000\"] ::   Target has insufficient size (464px by 20px, should be at least 24px by 24px)"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 285,
+    "h": 42,
+    "d": "Search Spotify"
+   },
+   {
+    "w": 33,
+    "h": 44,
+    "d": "All"
+   },
+   {
+    "w": 103,
+    "h": 18,
+    "d": "Distant Tigers"
+   },
+   {
+    "w": 92,
+    "h": 18,
+    "d": "Ada Haddad"
+   },
+   {
+    "w": 62,
+    "h": 17,
+    "d": "Blue Blue"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   },
+   {
+    "w": 464,
+    "h": 20,
+    "d": "Seek"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-dark SEARCHQ": {
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 5,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb38-1 ::   Text inside the element is not included in the accessible name",
+     "#lb38-2 ::   Text inside the element is not included in the accessible name",
+     "#lb39-0 ::   Text inside the element is not included in the accessible name",
+     "#lb39-1 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "nested-interactive",
+    "impact": "serious",
+    "n": 6,
+    "help": "Interactive controls must not be nested",
+    "targets": [
+     "#lb38-0 ::   Using a negative tabindex on an element inside an interactive control does not prevent assistive technologies from focusing the element (even with aria-hidden=\"true\")",
+     "#lb38-1 ::   Using a negative tabindex on an element inside an interactive control does not prevent assistive technologies from focusing the element (even with aria-hidden=\"true\")",
+     "#lb38-2 ::   Using a negative tabindex on an element inside an interactive control does not prevent assistive technologies from focusing the element (even with aria-hidden=\"true\")",
+     "#lb39-0 ::   Using a negative tabindex on an element inside an interactive control does not prevent assistive technologies from focusing the element (even with aria-hidden=\"true\")"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 3,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     ".tabs ::   Some page content is not contained by landmarks",
+     ".scroll ::   Some page content is not contained by landmarks"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "help": "All touch targets must be 24px large, or leave sufficient space",
+    "targets": [
+     "input[max=\"304000\"] ::   Target has insufficient size (464px by 20px, should be at least 24px by 24px)"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 241,
+    "h": 42,
+    "d": "Search Spotify"
+   },
+   {
+    "w": 36,
+    "h": 36,
+    "d": "Clear search"
+   },
+   {
+    "w": 33,
+    "h": 44,
+    "d": "All"
+   },
+   {
+    "w": 72,
+    "h": 32,
+    "d": "Show all"
+   },
+   {
+    "w": 72,
+    "h": 32,
+    "d": "Show all"
+   },
+   {
+    "w": 103,
+    "h": 18,
+    "d": "Distant Tigers"
+   },
+   {
+    "w": 92,
+    "h": 18,
+    "d": "Ada Haddad"
+   },
+   {
+    "w": 62,
+    "h": 17,
+    "d": "Blue Blue"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-dark #/settings": {
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 30,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     ".tb-r ::   Some page content is not contained by landmarks",
+     ".scroll > h1 ::   Some page content is not contained by landmarks",
+     ".sect:nth-child(2) ::   Some page content is not contained by landmarks"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "help": "All touch targets must be 24px large, or leave sufficient space",
+    "targets": [
+     "input[max=\"304000\"] ::   Target has insufficient size (464px by 20px, should be at least 24px by 24px)"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 105,
+    "h": 36,
+    "d": "Match system"
+   },
+   {
+    "w": 105,
+    "h": 36,
+    "d": "Light"
+   },
+   {
+    "w": 105,
+    "h": 36,
+    "d": "Dark"
+   },
+   {
+    "w": 13,
+    "h": 13,
+    "d": "Play in this browser"
+   },
+   {
+    "w": 80,
+    "h": 36,
+    "d": "Change"
+   },
+   {
+    "w": 85,
+    "h": 36,
+    "d": "Copy"
+   },
+   {
+    "w": 103,
+    "h": 18,
+    "d": "Distant Tigers"
+   },
+   {
+    "w": 92,
+    "h": 18,
+    "d": "Ada Haddad"
+   },
+   {
+    "w": 62,
+    "h": 17,
+    "d": "Blue Blue"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-dark NOW": {
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 6,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb40-0 ::   Text inside the element is not included in the accessible name",
+     "#lb40-1 ::   Text inside the element is not included in the accessible name",
+     "#lb40-2 ::   Text inside the element is not included in the accessible name",
+     "#lb40-3 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 3,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     "header ::   Some page content is not contained by landmarks",
+     "div[aria-label=\"Library\"] ::   Some page content is not contained by landmarks",
+     ".more-card ::   Some page content is not contained by landmarks"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "help": "All touch targets must be 24px large, or leave sufficient space",
+    "targets": [
+     "input[max=\"304000\"] ::   Target has insufficient size (464px by 20px, should be at least 24px by 24px)"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 48,
+    "h": 32,
+    "d": "Refresh"
+   },
+   {
+    "w": 103,
+    "h": 18,
+    "d": "Distant Tigers"
+   },
+   {
+    "w": 92,
+    "h": 18,
+    "d": "Ada Haddad"
+   },
+   {
+    "w": 62,
+    "h": 17,
+    "d": "Blue Blue"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   },
+   {
+    "w": 464,
+    "h": 20,
+    "d": "Seek"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-dark QUEUE": {
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 14,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb40-0 ::   Text inside the element is not included in the accessible name",
+     "#lb40-1 ::   Text inside the element is not included in the accessible name",
+     "#lb40-2 ::   Text inside the element is not included in the accessible name",
+     "#lb40-3 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 3,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     "header ::   Some page content is not contained by landmarks",
+     "div[aria-label=\"Library\"] ::   Some page content is not contained by landmarks",
+     ".more-card ::   Some page content is not contained by landmarks"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "help": "All touch targets must be 24px large, or leave sufficient space",
+    "targets": [
+     "input[max=\"304000\"] ::   Target has insufficient size (464px by 20px, should be at least 24px by 24px)"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 48,
+    "h": 32,
+    "d": "Refresh"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   },
+   {
+    "w": 464,
+    "h": 20,
+    "d": "Seek"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-dark PICKER": {
+  "axe": [
+   {
+    "id": "aria-required-children",
+    "impact": "critical",
+    "n": 1,
+    "help": "Certain ARIA roles must contain particular children",
+    "targets": [
+     ".devs ::   Element has children which are not allowed: input[aria-label]"
+    ]
+   },
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "n": 19,
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+     "#lb40-0 ::   Text inside the element is not included in the accessible name",
+     "#lb40-1 ::   Text inside the element is not included in the accessible name",
+     "#lb40-2 ::   Text inside the element is not included in the accessible name",
+     "#lb40-3 ::   Text inside the element is not included in the accessible name"
+    ]
+   },
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 3,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     "header ::   Some page content is not contained by landmarks",
+     "div[aria-label=\"Library\"] ::   Some page content is not contained by landmarks",
+     ".more-card ::   Some page content is not contained by landmarks"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "help": "All touch targets must be 24px large, or leave sufficient space",
+    "targets": [
+     "input[max=\"304000\"] ::   Target has insufficient size (464px by 20px, should be at least 24px by 24px)"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 48,
+    "h": 32,
+    "d": "Refresh"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   },
+   {
+    "w": 464,
+    "h": 20,
+    "d": "Seek"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-dark SHORTCUTS": {
+  "axe": [],
+  "small": [
+   {
+    "w": 48,
+    "h": 32,
+    "d": "Refresh"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   },
+   {
+    "w": 464,
+    "h": 20,
+    "d": "Seek"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-dark GENRE_EDIT": {
+  "axe": [
+   {
+    "id": "region",
+    "impact": "moderate",
+    "n": 3,
+    "help": "All page content should be contained by landmarks",
+    "targets": [
+     ".tb-t ::   Some page content is not contained by landmarks",
+     "a[href$=\"#/search\"] ::   Some page content is not contained by landmarks",
+     ".scroll ::   Some page content is not contained by landmarks"
+    ]
+   },
+   {
+    "id": "target-size",
+    "impact": "serious",
+    "n": 1,
+    "help": "All touch targets must be 24px large, or leave sufficient space",
+    "targets": [
+     "input[max=\"304000\"] ::   Target has insufficient size (464px by 20px, should be at least 24px by 24px)"
+    ]
+   }
+  ],
+  "small": [
+   {
+    "w": 103,
+    "h": 18,
+    "d": "Distant Tigers"
+   },
+   {
+    "w": 92,
+    "h": 18,
+    "d": "Ada Haddad"
+   },
+   {
+    "w": 62,
+    "h": 17,
+    "d": "Blue Blue"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   },
+   {
+    "w": 464,
+    "h": 20,
+    "d": "Seek"
+   }
+  ],
+  "unlabeled": []
+ }
+}
