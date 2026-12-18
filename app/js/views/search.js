@@ -1,80 +1,151 @@
-import { h, add, fill } from '../ui/dom.js';
-import { trackRow, albumRow, artistRow, saveButton, attribution, loading, errorBox, empty } from '../ui/rows.js';
+// Search the catalogue: 44px field (autofocus, 300ms debounce, clear), tabs All · Artists ·
+// Albums · Songs · Playlists. All shows 3 per type with "Show all"; type tabs fetch 10 per request
+// with "Show more" (never infinite scroll). Add toggles with Undo toasts. Recent searches (8).
+import { h, icon } from '../ui/dom.js';
+import { screen } from '../ui/screen.js';
+import { listbox, skeleton } from '../ui/listbox.js';
+import { artistDesc, albumDesc, songDesc, playlistDesc, emptyState, errorState, centered } from '../ui/rows.js';
 import { errorToast } from '../ui/toast.js';
-import { header, hintOf } from './common.js';
-import { replaceQuery } from '../router.js';
+import { names } from '../ui/format.js';
+import { hintOf, onPlayingChange } from './common.js';
 import * as library from '../library.js';
 import * as sp from '../spotify.js';
 import * as player from '../player.js';
+import * as router from '../router.js';
+import * as bus from '../bus.js';
 
-const TYPES = { all: 'All', track: 'Songs', artist: 'Artists', album: 'Albums' };
-const SECTION = { track: 'Songs', artist: 'Artists', album: 'Albums' };
+const TABS = [['all', 'All'], ['artist', 'Artists'], ['album', 'Albums'], ['track', 'Songs'], ['playlist', 'Playlists']];
+const SECTION = { artist: 'Artists', album: 'Albums', track: 'Songs', playlist: 'Playlists' };
+const RECENT = 'shelf.recentSearches';
+const recent = () => { try { return JSON.parse(localStorage.getItem(RECENT) || '[]'); } catch { return []; } };
+function remember(q) {
+  if (!q || q.length < 2) return;
+  localStorage.setItem(RECENT, JSON.stringify([q, ...recent().filter((x) => x.toLowerCase() !== q.toLowerCase())].slice(0, 8)));
+}
 
-export default function search(el, _params, query) {
-  header(el, 'Search');
-  let q = query.q || '';
-  let filter = TYPES[query.type] ? query.type : 'all';
-  const input = h('input.input.search-input', { type: 'search', value: q, placeholder: 'Artists, albums, songs', 'aria-label': 'Search Spotify', autocomplete: 'off', enterkeyhint: 'search', id: 'search-input' });
-  const chips = h('div.chips', { role: 'group', 'aria-label': 'Result type' });
-  const results = h('div.search-results', { 'aria-live': 'polite' });
-  const hint = h('p.note', 'Tip: filters like artist:"Name", album:, year:1990-1999 and genre:jazz work too.');
-  add(el, h('form.search-form', { role: 'search', on: { submit: (e) => { e.preventDefault(); run(); input.blur(); } } }, input), chips, hint, results, attribution());
-
-  const paintChips = () => fill(chips, ...Object.entries(TYPES).map(([k, l]) =>
-    h('button.chip', { type: 'button', 'aria-pressed': String(k === filter), on: { click: () => { filter = k; paintChips(); run(); } } }, l)));
-  paintChips();
-
+export default function search(ctx) {
+  let q = ctx.memo.q ?? ctx.query.q ?? '';
+  let tab = ctx.memo.tab ?? (SECTION[ctx.query.type] ? ctx.query.type : 'all');
+  const s = screen(ctx, { title: 'Search', search: false });
+  const input = h('input.q#search-input', { type: 'search', value: q, placeholder: 'Artists, albums, songs, playlists', 'aria-label': 'Search Spotify', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'search', 'data-autofocus': '' });
+  const clearBtn = h('button.clear', { type: 'button', 'aria-label': 'Clear search', hidden: !q, on: { click: () => { input.value = ''; clearBtn.hidden = true; run(); input.focus(); } } }, icon('close'));
+  const bar = h('div.searchbar', h('form.field.search', { role: 'search', on: { submit: (e) => { e.preventDefault(); clearTimeout(timer); run(); remember(input.value.trim()); input.blur(); } } }, icon('search'), input, clearBtn));
+  const tabs = h('div.tabs', { role: 'tablist', 'aria-label': 'Result type' });
+  ctx.el.insertBefore(bar, s.scroll);
+  ctx.el.insertBefore(tabs, s.scroll);
+  const results = h('div.results', { id: 'search-results' });
+  s.scroll.append(results);
+  s.scroll.addEventListener('click', () => remember(q), true);
+  let lists = [];
   let timer = 0;
   let seq = 0;
-  input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(run, 350); });
+  let alive = true;
+  ctx.onSave(() => router.setMemo(ctx.hash, { q, tab }));
 
-  function rowFor(type, item, all) {
-    if (type === 'track') return trackRow(item, { onPlay: () => { const i = all.indexOf(item); player.playUris(all.map((x) => x.uri), Math.max(0, i), { item: hintOf(item) }).catch(errorToast); } });
-    if (type === 'album') {
-      const row = albumRow(item);
-      add(row, saveButton({ isSaved: () => library.isAlbumSaved(item.id), save: (on) => library.setAlbumSaved(item.id, on), labels: ['Save', 'Saved'] }));
-      return row;
+  function paintTabs() {
+    tabs.replaceChildren(...TABS.map(([k, l]) => h('button', {
+      type: 'button', role: 'tab', 'aria-selected': String(k === tab), 'aria-controls': 'search-results',
+      on: { click: () => { tab = k; paintTabs(); run(); } },
+    }, l)));
+  }
+  paintTabs();
+  input.addEventListener('input', () => { clearBtn.hidden = !input.value; clearTimeout(timer); timer = setTimeout(run, 300); });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { const lb = results.querySelector('[role="listbox"]'); if (lb) { e.preventDefault(); lb.focus(); } }
+    if (e.key === 'Escape' && input.value) { e.stopPropagation(); input.value = ''; clearBtn.hidden = true; run(); }
+  });
+
+  const descFor = (type, items) => (it, i) => {
+    if (type === 'artist') return artistDesc(it, { lib: true, sub: library.isFollowed(it.id) ? 'In your library' : 'Artist' });
+    if (type === 'album') return albumDesc(it, { lib: true, sub: [names(it.artists), (it.release_date || '').slice(0, 4)].filter(Boolean).join(' · ') });
+    if (type === 'track') {
+      return songDesc(it, {
+        lib: true,
+        sub: [names(it.artists), it.album?.name].filter(Boolean).join(' · '),
+        play: () => player.playUris(items.slice(i, i + 100).map((x) => x.uri), 0, { item: hintOf(it) }).catch(errorToast),
+      });
     }
-    const row = artistRow(item);
-    add(row, saveButton({ isSaved: () => library.isFollowed(item.id), save: (on) => library.setArtistFollowed(item, on), labels: ['Follow', 'Following'] }));
-    return row;
+    return playlistDesc({ id: it.id, uri: it.uri, name: it.name, ownerName: it.owner?.display_name || it.owner?.id, total: (it.items || it.tracks)?.total, ...library.pickImages(it.images) });
+  };
+
+  function clearLists() { lists.forEach((l) => l.destroy()); lists = []; }
+  function makeList(type, items) {
+    const l = listbox({ ctx, scroller: s.scroll, label: SECTION[type], items, virtual: false, row: descFor(type, items) });
+    lists.push(l);
+    return l;
   }
 
-  function sectionEl(type, page, text) {
-    const items = page.items.filter(Boolean);
-    const listEl = h('div.static-list', { 'data-nav': '' }, items.map((it) => rowFor(type, it, items)));
-    let offset = items.length;
-    const more = h('button.btn.btn-more', { type: 'button', hidden: !page.next || offset >= 1000, on: { click: async () => {
-      more.disabled = true;
-      try {
-        const res = await sp.search(text, type, offset);
-        const p = res[`${type}s`];
-        for (const it of p.items.filter(Boolean)) { items.push(it); add(listEl, rowFor(type, it, items)); }
-        offset += p.items.length;
-        more.hidden = !p.next || offset >= 1000;
-      } catch (e) { errorToast(e); }
-      more.disabled = false;
-    } } }, `More ${SECTION[type].toLowerCase()}`);
-    return h('section.section', h('h2.section-title', SECTION[type]), items.length ? listEl : empty(`No ${SECTION[type].toLowerCase()} found.`), more);
+  function startState() {
+    const rs = recent();
+    const parts = [];
+    if (rs.length) {
+      const l = listbox({ ctx, scroller: s.scroll, label: 'Recent searches', items: rs, textOf: (x) => x, row: (text) => ({ action: () => { input.value = text; clearBtn.hidden = false; run(); }, render: () => rowElSimple(text) }) });
+      lists.push(l);
+      parts.push(h('h2.sect', 'Recent searches', h('button.sect-more', { type: 'button', on: { click: () => { localStorage.removeItem(RECENT); run(); } } }, 'Clear all')), l.el);
+    }
+    return { parts, empty: emptyState({ icon: 'search', title: 'Search all of Spotify', body: 'Find artists, albums, songs and playlists. Add anything to your library in one tap.' }) };
   }
 
   async function run() {
     clearTimeout(timer);
-    q = input.value.trim();
-    replaceQuery(q ? { q, ...(filter !== 'all' ? { type: filter } : {}) } : {});
+    q = input.value.trim().slice(0, 250);
+    history.replaceState(history.state, '', `#/search${q ? `?q=${encodeURIComponent(q)}${tab !== 'all' ? `&type=${tab}` : ''}` : ''}`);
     const mine = ++seq;
-    if (q.length < 2) { fill(results); return; }
-    fill(results, loading('Searching…'));
-    const types = filter === 'all' ? ['track', 'artist', 'album'] : [filter];
+    clearLists();
+    s.scroll.classList.remove('center');
+    if (q.length < 1) {
+      const st = startState();
+      if (st.parts.length) results.replaceChildren(h('div.state-box', st.empty), ...st.parts);
+      else { results.replaceChildren(st.empty); s.scroll.classList.add('center'); }
+      if (results.parentNode !== s.scroll) s.scroll.replaceChildren(results);
+      return;
+    }
+    if (results.parentNode !== s.scroll) s.scroll.replaceChildren(results);
+    results.replaceChildren(skeleton({ rows: 3, groups: tab === 'all' ? 3 : 1, letter: tab === 'all' }));
+    const types = tab === 'all' ? ['artist', 'album', 'track', 'playlist'] : [tab];
     try {
-      const res = await sp.search(q.slice(0, 250), types, 0);
-      if (mine !== seq) return;
-      fill(results, ...types.map((t) => sectionEl(t, res[`${t}s`] || { items: [] }, q.slice(0, 250))));
+      const res = await sp.search(q, types, 0);
+      if (mine !== seq || !alive) return;
+      const pages = Object.fromEntries(types.map((t) => [t, res?.[`${t}s`] || { items: [], next: null }]));
+      const anyHits = types.some((t) => pages[t].items.filter(Boolean).length);
+      if (!anyHits) { centered(s.scroll, emptyState({ icon: 'search', title: `Nothing found for “${q}”`, body: 'Check the spelling, or try fewer words.' })); return; }
+      if (tab === 'all') {
+        const parts = [];
+        for (const t of types) {
+          const items = pages[t].items.filter(Boolean);
+          if (!items.length) continue;
+          parts.push(h('h2.sect', SECTION[t], h('button.sect-more', { type: 'button', on: { click: () => { tab = t; paintTabs(); run(); } } }, 'Show all')), makeList(t, items.slice(0, 3)).el);
+        }
+        results.replaceChildren(...parts);
+      } else {
+        const items = pages[tab].items.filter(Boolean);
+        const list = makeList(tab, items);
+        let offset = items.length;
+        const more = h('button.more-btn', { type: 'button', hidden: !pages[tab].next || offset >= 1000, on: { click: async () => {
+          more.disabled = true;
+          try {
+            const r = await sp.search(q, tab, offset);
+            if (mine !== seq) return;
+            const p = r[`${tab}s`];
+            items.push(...p.items.filter(Boolean));
+            offset += p.items.length;
+            list.setItems([...items]);
+            more.hidden = !p.next || offset >= 1000;
+          } catch (e) { errorToast(e); }
+          more.disabled = false;
+        } } }, 'Show more');
+        results.replaceChildren(h('div.sect.first', SECTION[tab]), list.el, more);
+      }
     } catch (e) {
-      if (mine === seq) fill(results, errorBox(e, run));
+      if (mine === seq && alive) centered(s.scroll, errorState(e, run));
     }
   }
-  if (q) run();
-  requestAnimationFrame(() => { if (!q) input.focus(); });
-  return () => clearTimeout(timer);
+  run();
+  if (!ctx.desktop || ctx.slot === 'menu') requestAnimationFrame(() => { if (!q) input.focus(); });
+  const offs = [onPlayingChange(() => lists.forEach((l) => l.refresh())), bus.on('library:changed', () => lists.forEach((l) => l.refresh()))];
+  return () => { alive = false; clearTimeout(timer); clearLists(); offs.forEach((o) => o()); };
+}
+
+function rowElSimple(text) {
+  return h('div.row', { title: text }, icon('clock', 'lead'), h('div.txt', h('div.t', text)));
 }

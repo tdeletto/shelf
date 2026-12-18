@@ -1,20 +1,14 @@
 // Helpers shared by views.
-import { h, add, fill } from '../ui/dom.js';
-import { setTitle } from '../router.js';
-import { virtualList } from '../ui/virtual-list.js';
-import { syncStatus } from '../ui/sync-status.js';
-import { trackInfo } from '../ui/rows.js';
+import { h } from '../ui/dom.js';
+import { screen, pullToRefresh } from '../ui/screen.js';
+import { listbox, skeleton } from '../ui/listbox.js';
+import { azIndex } from '../ui/az.js';
+import { emptyState, centered, trackInfo } from '../ui/rows.js';
 import * as library from '../library.js';
+import * as player from '../player.js';
 import * as bus from '../bus.js';
 
-export function header(el, title, ...extra) {
-  setTitle(title);
-  const h1 = h('h1.view-title', { tabindex: '-1' }, title);
-  add(el, h('header.view-header', h1, ...extra));
-  return h1;
-}
-
-/** Player hint built from a track row so Now Playing updates instantly (optimistic UI). */
+/** Player hint built from a track so Now Playing updates instantly (optimistic UI). */
 export function hintOf(t) {
   const i = trackInfo(t);
   const al = i.album || library.getAlbum(i.albumId);
@@ -27,21 +21,54 @@ export function shuffled(arr) {
   return a;
 }
 
-/** A library-backed, virtualized, A–Z list view. Shows sync progress before the first sync. */
-export function libraryList(el, { title, items, renderRow, letter, emptyText, toolbar, label, className }) {
-  header(el, title);
-  const status = syncStatus();
-  if (toolbar) add(el, h('div.toolbar', toolbar));
-  add(el, status);
-  const list = virtualList({ items: items(), renderRow, letterOf: letter, label: label || title, className });
-  const emptyEl = h('p.state.state-empty', emptyText);
-  const paintEmpty = () => { emptyEl.hidden = list.items.length > 0 || library.syncing() || !library.hasData(); };
-  add(el, emptyEl, h('div.list-wrap', list.el, letter ? list.rail : null));
-  paintEmpty();
-  const off = bus.on('library:changed', () => { list.setItems(items()); paintEmpty(); });
-  const off2 = bus.on('library:sync-end', paintEmpty);
+/** Calls fn when the playing track or context changes (for "playing" row marks). */
+export function onPlayingChange(fn) {
+  let key = '';
+  const handler = (s) => {
+    const k = `${s?.item?.id || ''}|${s?.contextUri || ''}`;
+    if (k !== key) { key = k; fn(s); }
+  };
+  handler(player.state());
+  return bus.on('player:state', handler);
+}
+
+/** Library-backed A–Z list screen with skeleton, empty state, A–Z index and pull-to-refresh. */
+export function libraryScreen(ctx, { title, items, desc, letter, empty, label, textOf, className = '' }) {
+  const { scroll } = screen(ctx, { title });
+  const wrap = h('div');
+  scroll.append(wrap);
+  pullToRefresh(scroll);
+  let list = null;
+  let az = null;
+
+  function paint() {
+    const data = items();
+    if (!data.length) {
+      list?.destroy(); list = null;
+      az?.destroy(); az?.sync?.();
+      if (!library.hasData() || library.syncing()) {
+        scroll.classList.remove('center');
+        wrap.replaceChildren(skeleton({ rows: 4, art: className.includes('art'), letter: !!letter, groups: 3 }));
+        if (wrap.parentNode !== scroll) scroll.replaceChildren(wrap);
+        return;
+      }
+      centered(scroll, emptyState({ ...empty, action: empty.action || { label: 'Search Spotify', href: '#/search' } }));
+      return;
+    }
+    if (wrap.parentNode !== scroll) { scroll.classList.remove('center'); scroll.replaceChildren(wrap); }
+    if (list) { list.setItems(data); az?.sync(); return; }
+    list = listbox({ ctx, scroller: scroll, label: label || title, items: data, row: (it, i) => desc(it, i, list), letterOf: letter, textOf, className });
+    wrap.replaceChildren(list.el);
+    if (letter) az = azIndex(ctx.el, scroll, list);
+  }
+  paint();
+  const offs = [
+    bus.on('library:changed', paint),
+    bus.on('library:sync-end', paint),
+    onPlayingChange(() => list?.refresh()),
+  ];
   return {
-    list,
-    cleanup: () => { off(); off2(); status.destroy(); list.destroy(); },
+    get list() { return list; },
+    cleanup: () => { offs.forEach((o) => o()); list?.destroy(); az?.destroy(); },
   };
 }

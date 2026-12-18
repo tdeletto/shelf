@@ -1,14 +1,13 @@
-import { artistRow } from '../ui/rows.js';
-import { libraryList } from './common.js';
+import { libraryScreen } from './common.js';
+import { artistDesc } from '../ui/rows.js';
 import * as library from '../library.js';
 
-export default function artists(el) {
-  return libraryList(el, {
+export default function artists(ctx) {
+  return libraryScreen(ctx, {
     title: 'Artists',
     items: () => library.artists(),
-    renderRow: (a) => artistRow(a),
+    desc: (a) => artistDesc(a),
     letter: (a) => library.letterOf(a.name),
-    emptyText: 'No artists yet. Follow artists, save albums or like songs in Spotify or via Search.',
-    className: 'vlist-artists',
+    empty: { icon: 'artist', title: 'No artists yet', body: 'Artists you follow on Spotify, or add here, show up in this list.' },
   }).cleanup;
 }

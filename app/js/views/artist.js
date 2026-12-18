@@ -1,87 +1,84 @@
-import { h, add, fill } from '../ui/dom.js';
-import { art, albumRow, trackRow, saveButton, openInSpotify, attribution, loading, errorBox, empty } from '../ui/rows.js';
-import { virtualList } from '../ui/virtual-list.js';
-import { errorToast } from '../ui/toast.js';
+// Artist page (liner style): image, name, "N albums · N songs in your library", Play / Shuffle /
+// follow, "In your library" album card, then "All songs" and "More on Spotify".
+import { h } from '../ui/dom.js';
 import { plural } from '../ui/format.js';
-import { header, hintOf, shuffled } from './common.js';
+import { errorToast } from '../ui/toast.js';
+import { listbox } from '../ui/listbox.js';
+import { libToggle, artistLib, albumDesc, menuDesc, attribution, copyText } from '../ui/rows.js';
+import { actionSheet } from '../ui/sheet.js';
+import { linerScreen, linerHead, playButtons, fadeTitleOn } from './liner.js';
+import { hintOf, shuffled, onPlayingChange } from './common.js';
 import * as library from '../library.js';
 import * as sp from '../spotify.js';
 import * as player from '../player.js';
 import * as bus from '../bus.js';
 
-export default async function artist(el, { id }) {
-  let info = library.getArtist(id);
-  const title = header(el, info?.name || 'Artist');
-  const hero = h('div.hero.artist-hero');
-  const actions = h('div.actions');
-  const libSection = h('section.section.artist-library');
-  const catalog = h('section.section.artist-catalog');
-  add(el, hero, actions, libSection, catalog);
-  let list = null;
+export default function artist(ctx) {
+  const { id } = ctx.params;
+  let info = library.getArtist(id) || { id, name: '' };
+  const s = linerScreen(ctx, { title: info.name, cls: 'artist' });
+  let lists = [];
+  let cleanupFade = () => {};
 
-  const paintHero = () => {
-    fill(hero, art(info?.imgL || info?.img, info?.name, 'l round'), h('div.hero-text', h('p.hero-kind', 'Artist')));
-    title.textContent = info?.name || 'Artist';
-    document.title = `${info?.name || 'Artist'} · Shelf`;
-    const t = document.getElementById('app-title'); if (t) t.textContent = info?.name || 'Artist';
-  };
-
-  const playSongs = (songs, i, t) => player.playUris(songs.map((s) => s.uri), i, { item: hintOf(t) }).catch(errorToast);
-
-  const paintLibrary = () => {
+  function paint() {
+    lists.forEach((l) => l.destroy());
+    lists = [];
     const { albums, songs } = library.artistLibrary(id);
-    fill(actions, 
-      h('button.btn.btn-play', { type: 'button', on: { click: () => (songs.length ? playSongs(songs, 0, songs[0]) : player.playContext(`spotify:artist:${id}`).catch(errorToast)) } }, 'Play'),
-      songs.length > 1 && h('button.btn.btn-shuffle', { type: 'button', on: { click: () => { const s = shuffled(songs); playSongs(s, 0, s[0]); } } }, 'Shuffle'),
-      saveButton({
-        isSaved: () => library.isFollowed(id),
-        save: (on) => library.setArtistFollowed(info?.raw || { id, name: info?.name, uri: `spotify:artist:${id}`, imgS: info?.imgS, img: info?.img, imgL: info?.imgL }, on),
-        labels: ['Follow', 'Following'],
-      }),
-      openInSpotify(`spotify:artist:${id}`));
-    list?.destroy();
-    list = null;
-    const kids = [];
-    if (albums.length) kids.push(h('h2.section-title', `Albums in your library (${albums.length})`), h('div.static-list', { 'data-nav': '' }, albums.map((a) => albumRow(a, { showArtist: false }))));
-    if (songs.length) {
-      list = virtualList({ items: songs, label: 'All songs', className: 'vlist-songs', renderRow: (t, i) => trackRow(t, { hideArtistId: id, onPlay: () => playSongs(songs, i, t) }) });
-      kids.push(h('h2.section-title', `All songs (${plural(songs.length, 'song')})`), list.el);
+    const metaParts = [albums.length ? plural(albums.length, 'album') : '', songs.length ? plural(songs.length, 'song') : ''].filter(Boolean);
+    const meta = metaParts.length ? `${metaParts.join(' · ')} in your library` : 'Nothing in your library yet';
+    const playSongs = (list) => player.playUris(list.slice(0, 100).map((t) => t.uri), 0, { item: hintOf(list[0]) }).catch(errorToast);
+    const src = info.imgL || info.img;
+    const img = src
+      ? h('img.artist-img', { src, alt: `Photo: ${info.name}`, decoding: 'async', referrerpolicy: 'no-referrer', draggable: 'false' })
+      : h('div.artist-img.ph', { 'aria-hidden': 'true' });
+    const uri = `spotify:artist:${id}`;
+    s.setMenu(() => actionSheet(info.name || 'Artist', [
+      { label: 'Open in Spotify', icon: 'external', href: library.openUrl(uri), external: true },
+      { label: 'Copy link', icon: 'copy', fn: () => copyText(library.openUrl(uri), 'Link copied') },
+    ]));
+    const head = linerHead(ctx, {
+      cover: img,
+      title: info.name || 'Artist',
+      meta,
+      actions: h('div.l-actions',
+        playButtons({
+          play: () => (songs.length ? playSongs(songs) : player.playContext(`spotify:artist:${id}`).catch(errorToast)),
+          shuffle: () => (songs.length ? playSongs(shuffled(songs)) : player.setShuffle(true).then(() => player.playContext(`spotify:artist:${id}`)).catch(errorToast)),
+        }),
+        h('span.grow'),
+        libToggle({ ...artistLib(info.raw || { id, name: info.name, uri: `spotify:artist:${id}`, imgS: info.imgS, img: info.img, imgL: info.imgL }), name: info.name })),
+    });
+    const parts = [head.el];
+    if (albums.length) {
+      const lb = listbox({ ctx, scroller: s.scroll, label: 'In your library', items: albums, row: (a) => albumDesc(a, { sub: a.year ? String(a.year) : '' }) });
+      lists.push(lb);
+      parts.push(h('h2.sect', 'In your library'), lb.el);
     }
-    if (!kids.length) kids.push(empty('Nothing by this artist in your library yet.'));
-    fill(libSection, ...kids);
-  };
-
-  // Catalog: "More by this artist on Spotify", 10 per page.
-  let offset = 0;
-  const grid = h('div.static-list', { 'data-nav': '' });
-  const more = h('button.btn.btn-more', { type: 'button', on: { click: () => loadMore() } }, 'Load more');
-  add(catalog, h('h2.section-title', 'More by this artist on Spotify'), grid, more, attribution(`spotify:artist:${id}`));
-  async function loadMore() {
-    more.disabled = true;
-    const spinner = loading();
-    grid.after(spinner);
-    try {
-      const page = await sp.artistAlbums(id, offset);
-      for (const a of page.items) add(grid, albumRow(a, { showArtist: false }));
-      offset += page.items.length;
-      more.hidden = !page.next;
-      if (!page.items.length && !offset) add(grid, empty('No albums found.'));
-    } catch (e) {
-      grid.after(errorBox(e, () => { e.box?.remove(); loadMore(); }));
-      more.hidden = true;
-    } finally { spinner.remove(); more.disabled = false; }
+    const more = listbox({
+      ctx, scroller: s.scroll, label: `More by ${info.name}`, textOf: (x) => x[1],
+      items: [
+        ...(songs.length ? [[`#/artist/${id}/songs`, 'All songs', songs.length.toLocaleString(), '']] : []),
+        [`#/artist/${id}/more`, 'More on Spotify', '', 'Albums and singles not in your library'],
+      ],
+      row: ([href, title, count, sub]) => menuDesc(href, title, { count, sub }),
+    });
+    lists.push(more);
+    more.el.classList.add('artist-more');
+    parts.push(more.el, attribution(`spotify:artist:${id}`));
+    if (albums.length) more.el.style.marginTop = '16px'; else more.el.style.marginTop = '24px';
+    s.body.replaceChildren(...parts);
+    s.setTitle(info.name);
+    cleanupFade();
+    cleanupFade = fadeTitleOn(s.scroll, s.titleEl, head.h1);
   }
-
-  paintHero();
-  paintLibrary();
-  const off = bus.on('library:changed', paintLibrary);
-  loadMore();
-  // Full artist object (image, name) — cached on-device, one request per artist.
+  paint();
+  let alive = true;
   sp.artist(id).then((a) => {
+    if (!alive) return;
     library.noteArtistImages(a);
-    info = { ...(info || {}), id, name: a.name, ...library.pickImages(a.images), raw: a };
-    paintHero();
-  }).catch((e) => { if (!info) fill(libSection, errorBox(e)); });
-
-  return () => { off(); list?.destroy(); };
+    info = { ...info, id, name: a.name, ...library.pickImages(a.images), raw: a };
+    paint();
+  }).catch((e) => { if (alive && !info.name) errorToast(e); });
+  const offs = [bus.on('library:changed', paint), onPlayingChange(() => lists.forEach((l) => l.refresh()))];
+  return () => { alive = false; offs.forEach((o) => o()); lists.forEach((l) => l.destroy()); cleanupFade(); };
 }

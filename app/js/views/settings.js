@@ -1,80 +1,112 @@
-import { h, add, fill } from '../ui/dom.js';
-import { header } from './common.js';
-import { syncStatus } from '../ui/sync-status.js';
+// Settings: Appearance, Library, Account, Playback, Spotify app, About (cards, menu style).
+import { h, icon } from '../ui/dom.js';
+import { screen } from '../ui/screen.js';
 import { toast, errorToast } from '../ui/toast.js';
-import { attribution } from '../ui/rows.js';
-import { prefs, setPref, isMock, LS, SCOPES } from '../config.js';
-import { go } from '../router.js';
+import { attribution, copyText, uriText, DASHBOARD } from '../ui/rows.js';
+import { ago } from '../ui/format.js';
+import { isMock, LS, redirectUri, prefs, setPref } from '../config.js';
+import * as router from '../router.js';
 import * as library from '../library.js';
 import * as auth from '../auth.js';
 import * as api from '../api.js';
 import * as sdk from '../sdk.js';
+import * as theme from '../theme.js';
 import * as install from '../ui/install.js';
 import * as session from '../session.js';
 import * as bus from '../bus.js';
 
-const checkbox = (label, key, onChange) => {
-  const input = h('input', { type: 'checkbox', checked: !!prefs()[key], on: { change: () => { setPref(key, input.checked); onChange?.(input.checked); } } });
-  return h('label.setting-toggle', input, ` ${label}`);
+const row = (title, { val = '', cls = '', onClick, href, lead, external } = {}) => {
+  const kids = [lead ? icon(lead, 'lead') : null, h('div.txt', h('div.t', title)), val ? h('span.val', val) : null, external ? icon('external', 'chev') : null];
+  if (href) return h('a.row', { href, class: cls, ...(external ? { target: '_blank', rel: 'noopener' } : {}) }, kids);
+  if (onClick) return h('button.row', { type: 'button', class: cls, on: { click: onClick } }, kids);
+  return h('div.row.static', { class: cls }, kids);
 };
 
-export default async function settings(el) {
-  header(el, 'Settings');
-  const m = library.meta();
-  const status = syncStatus({ withButton: true });
+export default async function settings(ctx) {
+  const { scroll } = screen(ctx, { title: 'Settings' });
+
+  // Appearance
+  const seg = h('div.seg', { role: 'radiogroup', 'aria-label': 'Appearance' });
+  const paintSeg = () => seg.replaceChildren(...[['system', 'Match system', null], ['light', 'Light', 'sun'], ['dark', 'Dark', 'moon']].map(([k, l, ic]) =>
+    h('button', { type: 'button', role: 'radio', 'aria-checked': String(theme.get() === k), on: { click: () => { theme.set(k); paintSeg(); } } }, ic ? icon(ic) : null, l)));
+  paintSeg();
+
+  // Library
+  const lastVal = h('span.val');
+  const paintLib = () => { lastVal.textContent = library.syncing() ? 'Updating…' : ago(library.meta()?.lastSync); };
+  paintLib();
+  const libCard = h('div.card',
+    h('div.row.static', h('div.txt', h('div.t', 'Last updated')), lastVal),
+    row('Refresh library', { cls: 'accent btn-sync', onClick: () => library.sync().then(() => toast('Library updated')).catch(errorToast) }),
+    row('Clear cached library', { onClick: async () => { await library.clear(); api.clearMemoryCache(); toast('Cached library cleared'); library.sync({ full: true }).catch(errorToast); } }));
+
+  // Quota (only while a request-limit stop is active; never retried automatically)
   const blocks = api.anyQuotaBlock();
-  const sdkLine = h('p.note');
-  const paintSdk = () => { sdkLine.textContent = sdk.status() === 'ready' ? 'This browser is available as a Spotify device.' : sdk.errorText() || (sdk.status() === 'loading' ? 'Starting…' : ''); };
+  const quotaCard = blocks.length ? [h('h2.sect', 'Request limit'), h('div.card',
+    h('p.note.fine-card', 'Spotify’s request limit is reached for some features. Your saved library still works. Shelf won’t retry on its own.'),
+    row('Try again now', { cls: 'accent', onClick: () => { api.clearQuotaBlocks(); toast('Shelf will try again when you use those features.'); router.rerender(); } }))] : [];
+
+  // Account (the Personal tier's /me has no email or product, so they aren't shown)
+  const m = library.meta();
+  const accountCard = h('div.card',
+    h('div.row.static', h('div.txt', h('div.t', m?.displayName || 'Spotify account'), h('div.s', 'Playback control needs Spotify Premium'))),
+    auth.missingScopes().length ? row('Reconnect to grant new permissions', { cls: 'accent', onClick: () => auth.signIn('#/settings') }) : null,
+    row('Sign out', { lead: 'sign-out', cls: 'btn-signout', onClick: async () => { await session.signOut(); toast('Signed out. Shelf’s data on this device was cleared.'); router.navigate('#/setup', { replace: true }); } }));
+
+  // Playback (desktop browser player)
+  const sdkLine = h('div.s');
+  const paintSdk = () => { sdkLine.textContent = sdk.status() === 'ready' ? 'Ready: “This browser” is in the output list' : sdk.errorText() || (sdk.status() === 'loading' ? 'Starting…' : 'Off'); };
   paintSdk();
-  const installBox = h('div.install-box');
-  const paintInstall = () => {
-    fill(installBox, 
-      install.isStandalone() ? h('p.note', 'Shelf is installed.')
-        : install.canPrompt() ? h('button.btn', { type: 'button', on: { click: () => install.prompt().then(paintInstall) } }, 'Install Shelf')
-          : install.isIOS() ? h('p.note', 'To install on iPhone or iPad: tap Share, then “Add to Home Screen”.')
-            : h('p.note', 'Use your browser’s menu to install Shelf as an app.'));
-  };
+  const sdkToggle = h('input', { type: 'checkbox', checked: prefs().useBrowserPlayer, 'aria-label': 'Play in this browser' });
+  sdkToggle.addEventListener('change', () => {
+    setPref('useBrowserPlayer', sdkToggle.checked);
+    if (sdkToggle.checked) { localStorage.removeItem(LS.sdkBlocked); sdk.start(); } else sdk.stop();
+    setTimeout(paintSdk, 50);
+  });
+  const playbackCard = ctx.desktop ? [h('h2.sect', 'Playback'), h('div.card', h('label.row', h('div.txt', h('div.t', 'Play in this browser'), sdkLine), sdkToggle))] : [];
+
+  // Spotify app
+  const cid = auth.getClientId();
+  const uri = redirectUri();
+  const copyBtn = h('button.btn.outline.sm', { type: 'button', on: { click: async () => { if (await copyText(uri, 'Redirect URI copied')) { copyBtn.lastChild.textContent = 'Copied'; setTimeout(() => { copyBtn.lastChild.textContent = 'Copy'; }, 2000); } } } }, icon('copy'), h('span', 'Copy'));
+  const appCard = h('div.card',
+    h('div.row.static', h('div.txt', h('div.t', 'Client ID'), h('div.s', cid ? `•••• ${cid.slice(-4)}` : 'Not set')),
+      h('a.btn.outline.sm', { href: '#/setup?edit=1' }, 'Change')),
+    h('div.uri-row', h('div.t.field-l', 'Redirect URI'), h('div.uri', uriText(uri), copyBtn)),
+    row('Open developer dashboard', { href: DASHBOARD, external: true, cls: 'accent' }),
+    h('p.note.fine-card', 'Up to 5 extra people can use your app. Add them under User Management.'));
+
+  // Install
+  const installCard = h('div.card');
+  const paintInstall = () => installCard.replaceChildren(
+    install.isStandalone() ? row('Shelf is installed')
+      : install.canPrompt() ? row('Install Shelf', { cls: 'accent', onClick: () => install.prompt().then(paintInstall) })
+        : row(install.isIOS() ? 'To install: Share, then Add to Home Screen' : 'Install from your browser’s menu'));
   paintInstall();
 
-  add(el, 
-    h('section.section',
-      h('h2.section-title', 'Account'),
-      h('p', m?.displayName ? `Signed in as ${m.displayName}` : auth.isSignedIn() ? 'Signed in' : 'Not signed in'),
-      auth.missingScopes().length ? h('p.note.warn', 'Shelf needs new permissions. Sign out and sign in again.') : null,
-      h('button.btn.btn-signout', { type: 'button', on: { click: async () => { await session.signOut(); toast('Signed out. Data on this device was cleared.'); go('#/setup'); } } }, 'Sign out')),
-    h('section.section',
-      h('h2.section-title', 'Library'),
-      status,
-      h('button.btn', { type: 'button', on: { click: () => library.sync({ full: true }).catch(errorToast) } }, 'Full re-sync'),
-      checkbox('Include songs from saved albums in Songs', 'includeAlbumTracks'),
-      h('p.note', 'Your library index is stored only on this device and is deleted when you sign out.')),
-    h('section.section',
-      h('h2.section-title', 'Playback'),
-      checkbox('Play in this browser (desktop, Premium)', 'useBrowserPlayer', (on) => {
-        if (on) { localStorage.removeItem(LS.sdkBlocked); sdk.start(); } else sdk.stop();
-        setTimeout(paintSdk, 50);
-      }),
-      sdkLine,
-      h('p.note', 'Playback control needs Spotify Premium.')),
-    blocks.length ? h('section.section',
-      h('h2.section-title', 'Request quota'),
-      h('p.note.warn', `Some features are paused because the app reached its Spotify request quota (until about ${new Date(Math.max(...blocks.map((b) => b[1]))).toLocaleTimeString()}).`),
-      h('button.btn', { type: 'button', on: { click: () => { api.clearQuotaBlocks(); toast('Quota pause lifted. Shelf will try again when you use those features.'); } } }, 'Try again now')) : null,
-    h('section.section', h('h2.section-title', 'Install'), installBox),
-    h('section.section',
-      h('h2.section-title', 'Spotify app'),
-      h('p.note', `Client ID: ${auth.getClientId() || 'not set'}`),
-      h('button.btn', { type: 'button', on: { click: () => go('#/setup?edit=1') } }, 'Change Client ID'),
-      h('details', h('summary', 'Permissions Shelf requests'), h('ul.scope-list', SCOPES.map((s) => h('li', h('code', s)))))),
-    h('section.section.about',
-      h('h2.section-title', 'About'),
-      h('p', 'Shelf is a personal, non-commercial front end for your own Spotify library. Music, artwork and metadata are provided by Spotify.'),
-      attribution()),
-  );
-  const offs = [bus.on('sdk:status', paintSdk), bus.on('install:available', paintInstall)];
+  scroll.append(
+    h('h1.vh', 'Settings'),
+    h('h2.sect', 'Appearance'), h('div.card', seg),
+    h('h2.sect', 'Library'), libCard,
+    ...quotaCard,
+    h('h2.sect', 'Account'), accountCard,
+    ...playbackCard,
+    h('h2.sect', 'Spotify app'), appCard,
+    h('h2.sect', 'Install'), installCard,
+    h('h2.sect', 'About'), h('div.card',
+      h('div.row.static', h('div.txt', h('div.t', 'Shelf 1.0'))),
+      h('div.row.static', h('div.txt', h('div.t', 'Content from Spotify')), h('img.sp-logo', { src: 'img/spotify-logo.svg', alt: 'Spotify', width: 88, height: 24 })),
+      row('Open Spotify', { href: 'https://open.spotify.com/', external: true, cls: 'accent' }),
+      h('p.fine.fine-card', 'Shelf is not made by Spotify. Album art and metadata belong to their owners.')));
+
+  const offs = [
+    ...['library:sync-start', 'library:sync-end', 'library:changed'].map((t) => bus.on(t, paintLib)),
+    bus.on('sdk:status', paintSdk), bus.on('install:available', paintInstall),
+  ];
   if (isMock()) {
     const { controlsPanel } = await import('../mock/controls.js');
-    add(el, controlsPanel());
+    scroll.append(h('h2.sect', 'Mock mode'), controlsPanel());
   }
-  return () => { offs.forEach((o) => o()); status.destroy(); };
+  return () => offs.forEach((o) => o());
 }
+export { attribution };

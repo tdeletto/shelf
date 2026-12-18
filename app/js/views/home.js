@@ -1,29 +1,61 @@
-import { h, add, fill } from '../ui/dom.js';
-import { menuRow } from '../ui/rows.js';
-import { setTitle } from '../router.js';
-import { syncStatus } from '../ui/sync-status.js';
+// Home: Library card (Artists, Albums, Songs, Playlists, Genres) and Search / Now Playing card.
+import { h, icon } from '../ui/dom.js';
+import { screen, pullToRefresh } from '../ui/screen.js';
+import { listbox } from '../ui/listbox.js';
+import { menuDesc } from '../ui/rows.js';
+import { ago } from '../ui/format.js';
+import { errorToast } from '../ui/toast.js';
+import { onPlayingChange } from './common.js';
 import * as library from '../library.js';
+import * as genres from '../genres.js';
+import * as player from '../player.js';
 import * as bus from '../bus.js';
 
-export default function home(el) {
-  setTitle('');
-  const nav = h('nav.menu', { 'aria-label': 'Main menu', 'data-nav': '' });
-  const paint = () => {
+export default function home(ctx) {
+  const { scroll } = screen(ctx, {
+    title: '', wordmark: true,
+    right: [h('a.iconbtn', { href: '#/settings', 'aria-label': 'Settings' }, icon('settings'))],
+  });
+  pullToRefresh(scroll);
+  const n = (x) => (library.hasData() ? x.toLocaleString() : '');
+  const libItems = () => {
     const c = library.counts();
-    const n = (x) => (library.hasData() ? x.toLocaleString() : '');
-    fill(nav, 
-      menuRow('#/artists', 'Artists', n(c.artists)),
-      menuRow('#/albums', 'Albums', n(c.albums)),
-      menuRow('#/songs', 'Songs', n(c.songs)),
-      menuRow('#/genres', 'Genres'),
-      menuRow('#/playlists', 'Playlists', n(c.playlists)),
-      menuRow('#/search', 'Search'),
-      menuRow('#/now', 'Now Playing'),
-      menuRow('#/settings', 'Settings'));
+    return [
+      ['#/artists', 'Artists', n(c.artists)],
+      ['#/albums', 'Albums', n(c.albums)],
+      ['#/songs', 'Songs', n(c.songs)],
+      ['#/playlists', 'Playlists', n(c.playlists)],
+      ['#/genres', 'Genres', genres.list().length.toLocaleString()],
+    ];
   };
-  paint();
-  const status = syncStatus();
-  add(el, h('h1.view-title.visually-hidden', { tabindex: '-1' }, 'Shelf'), nav, status);
-  const off = bus.on('library:changed', paint);
-  return () => { off(); status.destroy(); };
+  const lib = listbox({ ctx, scroller: scroll, label: 'Library', items: libItems(), textOf: (x) => x[1], row: ([href, title, count]) => menuDesc(href, title, { count }) });
+  const np = () => {
+    const s = player.state();
+    const it = s?.item;
+    return it ? { sub: `${it.name} · ${it.artists.map((a) => a.name).join(', ')}`, playing: true } : { sub: 'Nothing playing', playing: false };
+  };
+  const more = listbox({
+    ctx, scroller: scroll, label: 'Search and Now Playing', textOf: (x) => x[1],
+    items: [['#/search', 'Search'], ['#/now', 'Now Playing']],
+    row: ([href, title]) => (href === '#/now' ? menuDesc(href, title, np()) : menuDesc(href, title)),
+  });
+  const updated = h('p.updated', { role: 'status' });
+  const paintUpdated = () => {
+    if (library.syncing()) { updated.replaceChildren('Updating library…'); return; }
+    updated.replaceChildren(`Library updated ${ago(library.meta()?.lastSync)} · `,
+      h('button.link', { type: 'button', on: { click: () => library.sync().catch(errorToast) } }, 'Refresh'));
+  };
+  more.el.classList.add('more-card');
+  scroll.append(lib.el, more.el, updated);
+  lib.el.firstChild?.classList?.add('card');
+  // two cards, 16px apart
+  more.el.style.marginTop = '16px';
+  paintUpdated();
+  const offs = [
+    bus.on('library:changed', () => { lib.setItems(libItems()); paintUpdated(); }),
+    ...['library:sync-start', 'library:sync-end', 'library:progress'].map((t) => bus.on(t, paintUpdated)),
+    onPlayingChange(() => more.refresh()),
+  ];
+  const tick = setInterval(paintUpdated, 60_000);
+  return () => { offs.forEach((o) => o()); clearInterval(tick); lib.destroy(); more.destroy(); };
 }

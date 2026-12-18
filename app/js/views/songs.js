@@ -1,34 +1,22 @@
-import { h } from '../ui/dom.js';
-import { trackRow } from '../ui/rows.js';
+import { libraryScreen, hintOf } from './common.js';
+import { songDesc } from '../ui/rows.js';
 import { errorToast } from '../ui/toast.js';
-import { libraryList, hintOf, shuffled } from './common.js';
-import { prefs, setPref } from '../config.js';
 import * as library from '../library.js';
 import * as player from '../player.js';
 
-export default function songs(el) {
-  let include = prefs().includeAlbumTracks;
-  const items = () => library.songs(include);
-  const play = (t) => {
-    const list = view.list.items;
-    const i = list.findIndex((x) => x.id === t.id);
-    player.playUris(list.map((x) => x.uri), Math.max(0, i), { item: hintOf(t) }).catch(errorToast);
-  };
-  const toggle = h('input', { type: 'checkbox', checked: include, on: { change: () => {
-    include = toggle.checked; setPref('includeAlbumTracks', include); view.list.setItems(items());
-  } } });
-  const shuffleBtn = h('button.btn.btn-shuffle', { type: 'button', on: { click: () => {
-    const list = shuffled(view.list.items);
-    if (list.length) player.playUris(list.map((x) => x.uri), 0, { item: hintOf(list[0]) }).catch(errorToast);
-  } } }, 'Shuffle');
-  const view = libraryList(el, {
+// Tap plays the song with the rest of the list as the queue (at most 100 URIs per request).
+export default function songs(ctx) {
+  const view = libraryScreen(ctx, {
     title: 'Songs',
-    items,
-    renderRow: (t) => trackRow(t, { onPlay: play }),
+    items: () => library.songs(false),
+    desc: (t, i) => songDesc(t, {
+      play: () => {
+        const list = view.list.items.slice(i, i + 100);
+        player.playUris(list.map((x) => x.uri), 0, { item: hintOf(t) }).catch(errorToast);
+      },
+    }),
     letter: (t) => library.letterOf(t.name),
-    emptyText: 'No liked songs yet.',
-    toolbar: [shuffleBtn, h('label.toolbar-field', toggle, ' Include songs from saved albums')],
-    className: 'vlist-songs',
+    empty: { icon: 'song', title: 'No liked songs yet', body: 'Songs you like on Spotify, or add here, show up in this list.' },
   });
   return view.cleanup;
 }

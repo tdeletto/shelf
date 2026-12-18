@@ -1,15 +1,94 @@
-import { h, add, fill } from '../ui/dom.js';
-import { art, saveButton, openInSpotify, attribution, trackRow, loading, errorBox } from '../ui/rows.js';
-import { openSheet } from '../ui/sheet.js';
+// Now Playing. Phone/tablet: full screen layer (chevron-down closes, swipe down dismisses).
+// Desktop: right pane with art 360 and the same text stack; transport lives in the bar.
+import { h, icon, setIcon } from '../ui/dom.js';
+import { art, libToggle, trackLib, attribution, emptyState, openInSpotify, spotifyLogo } from '../ui/rows.js';
 import { errorToast } from '../ui/toast.js';
 import { time } from '../ui/format.js';
-import { header } from './common.js';
-import { openDevicePicker } from './devices.js';
+import { outputPill } from '../ui/pill.js';
+import { scrubber, volumeSlider, transportButtons } from '../ui/controls.js';
+import * as router from '../router.js';
 import * as player from '../player.js';
 import * as library from '../library.js';
 import * as bus from '../bus.js';
 
-function trackForLibrary(it) {
+export function contextLabel(s) {
+  const uri = s?.contextUri || '';
+  const type = uri.split(':')[1];
+  const id = uri.split(':')[2];
+  if (type === 'album') return { caps: 'Playing from album', name: library.getAlbum(id)?.name || s?.item?.album?.name || '' };
+  if (type === 'playlist') return { caps: 'Playing from playlist', name: library.getPlaylist(id)?.name || '' };
+  if (type === 'artist') return { caps: 'Playing from artist', name: library.getArtist(id)?.name || s?.item?.artists?.[0]?.name || '' };
+  if (type === 'collection' || uri.includes(':collection')) return { caps: 'Playing from library', name: 'Liked songs' };
+  return { caps: 'Playing from library', name: s?.item ? 'Your songs' : '' };
+}
+
+export default function nowPlaying(ctx) {
+  const inPane = ctx.desktop && ctx.slot === 'pane';
+  router.setTitle('Now Playing');
+  const fromCaps = h('span.caps');
+  const fromName = h('span.from');
+  const from = h('div.np-from', fromCaps, fromName);
+  if (!inPane) {
+    ctx.el.append(h('header.topbar',
+      h('div.tb-l', h('button.iconbtn', { type: 'button', 'aria-label': 'Close Now Playing', on: { click: () => router.back() } }, icon('chevron-down'))),
+      h('div.tb-t', from),
+      h('div.tb-r', h('a.iconbtn', { href: '#/queue', 'aria-label': 'Up next' }, icon('queue')))));
+  }
+  const body = h('div.np', { class: inPane ? 'np-pane' : '' });
+  if (inPane) body.append(from);
+  ctx.el.append(body);
+
+  const artEl = h('div.np-art');
+  const title = h('h1.np-title', { tabindex: '-1' });
+  const artistEl = h('p.np-artist');
+  const albumEl = h('p.np-album');
+  const libSlot = h('span');
+  const scrub = scrubber();
+  const transport = transportButtons();
+  const vol = volumeSlider();
+  const pill = outputPill();
+  const openSp = h('div.open-wrap');
+  const foot = h('div.np-foot', inPane ? null : pill.el, openSp);
+  const main = h('div.np-main',
+    artEl,
+    h('div.np-head', h('div.txt', title, artistEl, albumEl), libSlot),
+    inPane ? null : scrub.el,
+    inPane ? null : transport.el,
+    inPane ? null : vol.el);
+  const idle = h('div.np-idle', emptyState({ icon: 'song', title: 'Nothing playing', body: 'Pick something from your library.', action: { label: 'Browse library', href: '#/' } }));
+  body.append(idle, main, foot);
+  main.style.display = 'contents';
+
+  let lastId = null;
+  function paint(s = player.state()) {
+    const it = s?.item;
+    idle.hidden = !!it;
+    main.hidden = !it;
+    from.hidden = !it;
+    if (!it) { openSp.replaceChildren(); lastId = null; return; }
+    const c = contextLabel(s);
+    fromCaps.textContent = c.caps;
+    fromName.textContent = c.name;
+    if (it.id !== lastId) {
+      lastId = it.id;
+      artEl.replaceChildren(it.album?.imgL || it.album?.img ? art(it.album.imgL || it.album.img, { cls: 'np-img', label: `Artwork: ${it.album?.name || it.name}` }) : '');
+      title.textContent = it.name;
+      title.title = it.name;
+      artistEl.replaceChildren(...it.artists.flatMap((a, i) => [i ? ', ' : '', a.id ? h('a', { href: `#/artist/${a.id}` }, a.name) : a.name]));
+      const al = it.album?.id ? library.getAlbum(it.album.id) : null;
+      albumEl.replaceChildren(it.album?.id ? h('a', { href: `#/album/${it.album.id}` }, it.album.name) : it.album?.name || '', al?.year ? ` · ${al.year}` : '');
+      libSlot.replaceChildren(it.id ? libToggle({ ...trackLib(trackForLibrary(it)), name: it.name }) : '');
+      openSp.replaceChildren(spotifyLogo(), openInSpotify(it.uri));
+    }
+  }
+  paint();
+  const offs = [bus.on('player:state', paint), bus.on('library:changed', () => { lastId = null; paint(); })];
+  if (!player.state()) player.refresh();
+  return () => { offs.forEach((o) => o()); scrub.destroy(); transport.destroy(); vol.destroy(); pill.destroy(); };
+}
+
+/** A library-shaped track from the player item (so "like" can index it with art). */
+export function trackForLibrary(it) {
   const al = it.album;
   return {
     id: it.id, uri: it.uri, name: it.name, duration_ms: it.dur, artists: it.artists,
@@ -17,93 +96,4 @@ function trackForLibrary(it) {
       images: [{ url: al.imgL, width: 640 }, { url: al.img, width: 300 }, { url: al.imgS, width: 64 }].filter((x) => x.url) } : undefined,
   };
 }
-
-function openQueue() {
-  const body = h('div', loading());
-  openSheet({ title: 'Up next', content: body, className: 'sheet-queue' });
-  player.queue().then((q) => {
-    const items = (q?.queue || []).filter((t) => t?.type === 'track').slice(0, 30);
-    fill(body, items.length
-      ? h('div.static-list', { 'data-nav': '' }, items.map((t) => trackRow(t, { onPlay: null })))
-      : h('p.state.state-empty', 'The queue is empty.'));
-  }).catch((e) => fill(body, errorBox(e)));
-}
-
-export default function nowPlaying(el) {
-  header(el, 'Now Playing');
-  const artEl = h('div.np-art');
-  const titleEl = h('h2.np-title');
-  const artistsEl = h('p.np-artists');
-  const albumEl = h('p.np-album');
-  const seek = h('input.np-seek', { type: 'range', min: 0, max: 1, value: 0, step: 1000, 'aria-label': 'Seek' });
-  const cur = h('span.np-time-cur', '0:00');
-  const dur = h('span.np-time-dur', '0:00');
-  const playBtn = h('button.np-play', { type: 'button', on: { click: () => player.toggle().catch(errorToast) } });
-  const prevBtn = h('button.np-prev', { type: 'button', 'aria-label': 'Previous track', on: { click: () => player.previous().catch(errorToast) } }, '⏮');
-  const nextBtn = h('button.np-next', { type: 'button', 'aria-label': 'Next track', on: { click: () => player.next().catch(errorToast) } }, '⏭');
-  const shuffleBtn = h('button.np-shuffle', { type: 'button', on: { click: () => player.setShuffle(!player.state()?.shuffle).catch(errorToast) } }, 'Shuffle');
-  const repeatBtn = h('button.np-repeat', { type: 'button', on: { click: () => player.cycleRepeat().catch(errorToast) } });
-  const vol = h('input.np-volume', { type: 'range', min: 0, max: 100, 'aria-label': 'Volume' });
-  const volWrap = h('label.np-volume-wrap', 'Volume ', vol);
-  const devBtn = h('button.btn.np-device', { type: 'button', on: { click: () => openDevicePicker() } });
-  const queueBtn = h('button.btn.np-queue', { type: 'button', on: { click: openQueue } }, 'Up next');
-  const extras = h('div.np-extras');
-  const idle = h('div.state.np-idle', h('p', 'Nothing is playing. Pick something from your library, or choose a device.'), h('a.btn', { href: '#/' }, 'Browse library'));
-  const note = h('p.note.np-premium', 'Playback control needs Spotify Premium.');
-  const main = h('div.np-main', artEl, h('div.np-meta', titleEl, artistsEl, albumEl),
-    h('div.np-progress', cur, seek, dur),
-    h('div.np-controls', shuffleBtn, prevBtn, playBtn, nextBtn, repeatBtn),
-    volWrap, extras);
-  add(el, idle, main, h('div.actions', devBtn, queueBtn), note);
-
-  let seeking = false;
-  seek.addEventListener('input', () => { seeking = true; cur.textContent = time(Number(seek.value)); });
-  seek.addEventListener('change', () => { seeking = false; player.seek(Number(seek.value)).catch(errorToast); });
-  let volTimer = 0;
-  vol.addEventListener('input', () => { clearTimeout(volTimer); volTimer = setTimeout(() => player.setVolume(Number(vol.value)).catch(errorToast), 300); });
-
-  let lastId = '';
-  function paint(s = player.state()) {
-    const it = s?.item;
-    idle.hidden = !!it;
-    main.hidden = !it;
-    devBtn.textContent = s?.device ? `Playing on ${s.device.isThisBrowser ? 'this browser' : s.device.name}` : 'Choose a device';
-    if (!it) return;
-    if (it.id !== lastId) {
-      lastId = it.id;
-      fill(artEl, art(it.album?.imgL || it.album?.img, it.name, 'xl'));
-      titleEl.textContent = it.name;
-      fill(artistsEl, ...it.artists.flatMap((a, i) => [i ? ', ' : '', a.id ? h('a', { href: `#/artist/${a.id}` }, a.name) : a.name]));
-      fill(albumEl, it.album?.id ? h('a', { href: `#/album/${it.album.id}` }, it.album.name) : '');
-      fill(extras, 
-        it.type !== 'episode' && it.id ? saveButton({ isSaved: () => library.isLiked(it.id), save: (on) => library.setTrackLiked(trackForLibrary(it), on), labels: ['Like', 'Liked'] }) : '',
-        it.uri ? openInSpotify(it.uri) : '',
-        attribution());
-    }
-    playBtn.textContent = s.isPlaying ? '⏸' : '▶';
-    playBtn.setAttribute('aria-label', s.isPlaying ? 'Pause' : 'Play');
-    shuffleBtn.setAttribute('aria-pressed', String(!!s.shuffle));
-    repeatBtn.textContent = s.repeat === 'track' ? 'Repeat one' : 'Repeat';
-    repeatBtn.setAttribute('aria-pressed', String(s.repeat !== 'off'));
-    const d = s.disallows || {};
-    prevBtn.disabled = !!d.skipping_prev;
-    nextBtn.disabled = !!d.skipping_next;
-    seek.disabled = !!d.seeking;
-    volWrap.hidden = !s.device?.supportsVolume;
-    if (document.activeElement !== vol && s.device?.volume != null) vol.value = s.device.volume;
-    tick();
-  }
-  function tick() {
-    const s = player.state();
-    if (!s?.item || seeking) return;
-    seek.max = s.item.dur || 1;
-    seek.value = player.position();
-    cur.textContent = time(player.position());
-    dur.textContent = time(s.item.dur);
-  }
-  paint();
-  const off = bus.on('player:state', paint);
-  const iv = setInterval(() => { if (!document.hidden && player.state()?.isPlaying) tick(); }, 500);
-  if (!player.state()) player.refresh();
-  return () => { off(); clearInterval(iv); clearTimeout(volTimer); };
-}
+export { time };
