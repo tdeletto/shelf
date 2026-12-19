@@ -77,7 +77,13 @@
  },
  "phone-light NOW": {
   "axe": [],
-  "small": [],
+  "small": [
+   {
+    "w": 180,
+    "h": 30,
+    "d": "Blue Echo Velvet"
+   }
+  ],
   "unlabeled": []
  },
  "phone-light QUEUE": {
@@ -96,6 +102,42 @@
   "unlabeled": []
  },
  "phone-light GENRE_EDIT": {
+  "axe": [],
+  "small": [],
+  "unlabeled": []
+ },
+ "phone-light PROARTIST": {
+  "axe": [],
+  "small": [],
+  "unlabeled": []
+ },
+ "phone-light POPULAR": {
+  "axe": [],
+  "small": [],
+  "unlabeled": []
+ },
+ "phone-light RELEASES": {
+  "axe": [],
+  "small": [],
+  "unlabeled": []
+ },
+ "phone-light RELEASES_APPEARS": {
+  "axe": [],
+  "small": [],
+  "unlabeled": []
+ },
+ "phone-light SONG": {
+  "axe": [],
+  "small": [
+   {
+    "w": 40,
+    "h": 44,
+    "d": "Gold 1"
+   }
+  ],
+  "unlabeled": []
+ },
+ "phone-light SONG404": {
   "axe": [],
   "small": [],
   "unlabeled": []
@@ -178,7 +220,13 @@
  },
  "phone-dark NOW": {
   "axe": [],
-  "small": [],
+  "small": [
+   {
+    "w": 180,
+    "h": 30,
+    "d": "Blue Echo Velvet"
+   }
+  ],
   "unlabeled": []
  },
  "phone-dark QUEUE": {
@@ -201,9 +249,50 @@
   "small": [],
   "unlabeled": []
  },
+ "phone-dark PROARTIST": {
+  "axe": [],
+  "small": [],
+  "unlabeled": []
+ },
+ "phone-dark POPULAR": {
+  "axe": [],
+  "small": [],
+  "unlabeled": []
+ },
+ "phone-dark RELEASES": {
+  "axe": [],
+  "small": [],
+  "unlabeled": []
+ },
+ "phone-dark RELEASES_APPEARS": {
+  "axe": [],
+  "small": [],
+  "unlabeled": []
+ },
+ "phone-dark SONG": {
+  "axe": [],
+  "small": [
+   {
+    "w": 40,
+    "h": 44,
+    "d": "Gold 1"
+   }
+  ],
+  "unlabeled": []
+ },
+ "phone-dark SONG404": {
+  "axe": [],
+  "small": [],
+  "unlabeled": []
+ },
  "desktop-light #/": {
   "axe": [],
   "small": [
+   {
+    "w": 180,
+    "h": 30,
+    "d": "Blue Echo Velvet"
+   },
    {
     "w": 40,
     "h": 40,
@@ -365,6 +454,11 @@
   "axe": [],
   "small": [
    {
+    "w": 180,
+    "h": 30,
+    "d": "Blue Echo Velvet"
+   },
+   {
     "w": 40,
     "h": 40,
     "d": "Pause"
@@ -401,6 +495,11 @@
   "axe": [],
   "small": [
    {
+    "w": 180,
+    "h": 30,
+    "d": "Blue Echo Velvet"
+   },
+   {
     "w": 40,
     "h": 40,
     "d": "Pause"
@@ -436,6 +535,11 @@
  "desktop-light #/genre/Folk": {
   "axe": [],
   "small": [
+   {
+    "w": 180,
+    "h": 30,
+    "d": "Blue Echo Velvet"
+   },
    {
     "w": 40,
     "h": 40,
@@ -535,6 +639,11 @@
   "axe": [],
   "small": [
    {
+    "w": 180,
+    "h": 30,
+    "d": "Blue Echo Velvet"
+   },
+   {
     "w": 40,
     "h": 40,
     "d": "Pause"
@@ -570,6 +679,11 @@
  "desktop-light SEARCHQ": {
   "axe": [],
   "small": [
+   {
+    "w": 180,
+    "h": 30,
+    "d": "Blue Echo Velvet"
+   },
    {
     "w": 40,
     "h": 40,
@@ -622,6 +736,11 @@
     "d": "Copy"
    },
    {
+    "w": 180,
+    "h": 30,
+    "d": "Blue Echo Velvet"
+   },
+   {
     "w": 40,
     "h": 40,
     "d": "Pause"
@@ -657,6 +776,11 @@
  "desktop-light NOW": {
   "axe": [],
   "small": [
+   {
+    "w": 180,
+    "h": 30,
+    "d": "Blue Echo Velvet"
+   },
    {
     "w": 40,
     "h": 40,
@@ -787,6 +911,11 @@
   "axe": [],
   "small": [
    {
+    "w": 180,
+    "h": 30,
+    "d": "Blue Echo Velvet"
+   },
+   {
     "w": 40,
     "h": 40,
     "d": "Pause"
@@ -819,9 +948,205 @@
   ],
   "unlabeled": []
  },
+ "desktop-light PROARTIST": {
+  "axe": [],
+  "small": [
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-light POPULAR": {
+  "axe": [],
+  "small": [
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-light RELEASES": {
+  "axe": [],
+  "small": [
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-light RELEASES_APPEARS": {
+  "axe": [],
+  "small": [
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-light SONG": {
+  "axe": [],
+  "small": [
+   {
+    "w": 40,
+    "h": 44,
+    "d": "Gold 1"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-light SONG404": {
+  "axe": [],
+  "small": [
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   }
+  ],
+  "unlabeled": []
+ },
  "desktop-dark #/": {
   "axe": [],
   "small": [
+   {
+    "w": 180,
+    "h": 30,
+    "d": "Blue Echo Velvet"
+   },
    {
     "w": 40,
     "h": 40,
@@ -983,6 +1308,11 @@
   "axe": [],
   "small": [
    {
+    "w": 180,
+    "h": 30,
+    "d": "Blue Echo Velvet"
+   },
+   {
     "w": 40,
     "h": 40,
     "d": "Pause"
@@ -1019,6 +1349,11 @@
   "axe": [],
   "small": [
    {
+    "w": 180,
+    "h": 30,
+    "d": "Blue Echo Velvet"
+   },
+   {
     "w": 40,
     "h": 40,
     "d": "Pause"
@@ -1054,6 +1389,11 @@
  "desktop-dark #/genre/Folk": {
   "axe": [],
   "small": [
+   {
+    "w": 180,
+    "h": 30,
+    "d": "Blue Echo Velvet"
+   },
    {
     "w": 40,
     "h": 40,
@@ -1153,6 +1493,11 @@
   "axe": [],
   "small": [
    {
+    "w": 180,
+    "h": 30,
+    "d": "Blue Echo Velvet"
+   },
+   {
     "w": 40,
     "h": 40,
     "d": "Pause"
@@ -1188,6 +1533,11 @@
  "desktop-dark SEARCHQ": {
   "axe": [],
   "small": [
+   {
+    "w": 180,
+    "h": 30,
+    "d": "Blue Echo Velvet"
+   },
    {
     "w": 40,
     "h": 40,
@@ -1240,6 +1590,11 @@
     "d": "Copy"
    },
    {
+    "w": 180,
+    "h": 30,
+    "d": "Blue Echo Velvet"
+   },
+   {
     "w": 40,
     "h": 40,
     "d": "Pause"
@@ -1275,6 +1630,11 @@
  "desktop-dark NOW": {
   "axe": [],
   "small": [
+   {
+    "w": 180,
+    "h": 30,
+    "d": "Blue Echo Velvet"
+   },
    {
     "w": 40,
     "h": 40,
@@ -1405,10 +1765,206 @@
   "axe": [],
   "small": [
    {
+    "w": 180,
+    "h": 30,
+    "d": "Blue Echo Velvet"
+   },
+   {
     "w": 40,
     "h": 40,
     "d": "Pause"
    },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-dark PROARTIST": {
+  "axe": [],
+  "small": [
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-dark POPULAR": {
+  "axe": [],
+  "small": [
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-dark RELEASES": {
+  "axe": [],
+  "small": [
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-dark RELEASES_APPEARS": {
+  "axe": [],
+  "small": [
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-dark SONG": {
+  "axe": [],
+  "small": [
+   {
+    "w": 40,
+    "h": 44,
+    "d": "Gold 1"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Shuffle"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Previous"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Pause"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Next"
+   },
+   {
+    "w": 40,
+    "h": 40,
+    "d": "Repeat: off"
+   }
+  ],
+  "unlabeled": []
+ },
+ "desktop-dark SONG404": {
+  "axe": [],
+  "small": [
    {
     "w": 40,
     "h": 40,

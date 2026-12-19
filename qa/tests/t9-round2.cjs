@@ -258,12 +258,13 @@ const APP = path.join(__dirname, '..', '..', 'app');
 
   await test('B-17 / B-19 / B-12 / B-13 / B-15 / B-11 code checks', async () => {
     const rd = (f) => fs.readFileSync(path.join(APP, f), 'utf8');
-    const liner = rd('js/views/liner.js'), auth = rd('js/auth.js'), rows = rd('js/ui/rows.js'), more = rd('js/views/artist-more.js'), home = rd('js/views/home.js');
+    const liner = rd('js/views/liner.js'), auth = rd('js/auth.js'), rows = rd('js/ui/rows.js'), more = rd('js/views/artist-releases.js'), home = rd('js/views/home.js');
     const res = {
       'B-17 singular minute': /minute\b[^s]|=== 1 \? 'minute'|minutes?\(|'minute'/.test(liner),
       'B-19 rejection sampling': /b < 248/.test(auth),
       'B-12 queue burst capped': !/for\s*\(.*of.*\)\s*await\s+.*queue/.test(rows) || /slice\(0,\s*\d+\)|MAX_QUEUE|cap/i.test(rows),
-      'B-13 refetch or message': /already in your library|while\s*\(/i.test(more),
+      // v1.4 replaced More on Spotify with All releases: saved albums stay in the list (marked), so a page can't come back empty
+      'B-13 superseded (no client-side filtering of saved albums)': !/filter\([^)]*isSaved/.test(more) && /In your library/.test(more),
       'B-15 progress shown': /library:progress|progress/.test(home),
       'B-11 404 calm copy': /status === 404 && next === 0/.test(rd('js/views/playlist.js')),
     };

@@ -1,6 +1,102 @@
-**Verdict (round 5): RELEASABLE. No open findings at any severity. Every finding from rounds 1–4 is resolved, and nothing has regressed.**
+**Verdict (round 6): NOT RELEASABLE. There is one major regression (R6-1: on phone, the back label now overlaps the screen title) and two minor issues (R6-2 tab focus, R6-3 Popular de-duplication). The new features otherwise work and pass axe.**
 
-# Round 5
+# Round 6 (feature round)
+
+Tested on 2026-12-19 against `main` @ 41b5192 (DESIGN v1.4 @ 3285f87; lead 8a77c0a; Builder dc9017a, 339f866, 41b5192), in mock mode. The mock includes the deep-catalogue artist "The Endless Harbours", who isn't in the library. The Builder selfcheck passes 27/27.
+
+| Suite | Round 6 |
+|---|---|
+| t1 | 8/8 |
+| t2 | 10/10 |
+| t3 | 9/9 |
+| t5 | 17/17 |
+| t6 | 9/9 (first sync still 115 requests) |
+| t7 | 15/15 |
+| t8 | 6/6 |
+| t9 | 20/20 |
+| t10 | 20/20 |
+| t4 axe: 24 screens (6 new) × phone/desktop × light/dark = 96 runs | **0 violations** |
+| **t11-round6** (new, 29 checks) | 25/29. The failures are R6-1, R6-2, R6-3 and R6-4. |
+| Screenshots, 5 viewports × 2 themes | 0 console errors |
+
+Logs are in `qa/results/r6-*.log`.
+
+**Test updates:**
+- **t7, genre page:** each section now fires 3 parallel requests (offsets 0/10/20), and "Show more songs" fetches offsets 30/40/50. Show more artists is hidden when there are 21 artists, and no rows are duplicated.
+- **t7, Search Albums tab:** the tab loads offsets 0/10/20 and Show more fetches 30/40/50. The rows equal the API pages concatenated in offset order (merge order checked), with no duplicates.
+- **t9:** the B-13 check now reads `artist-releases.js`; `artist-more.js` was removed in v1.4.
+- **t4:** now also covers the artist page for an artist not in the library, Popular, All releases (Albums and Appears on), the Song page and the unavailable-song state.
+
+## Verified working
+
+- **30 per page.** `searchPage` fires offsets n, n+10 and n+20 in parallel. It respects the offset ceiling: 980 fetches 980 and 990, 990 fetches only 990, and `next` is null at the ceiling. If a later page fails, paging stops without leaving a gap.
+- **Artist page for any artist.**
+  - Not in library: "Not in your library", Play and Shuffle, and "Follow <name>" with `aria-pressed`. No library section. Popular shows 5 ranked rows (named "1, Title, from Album, year", each with an Add toggle), the honest scope note and "See all popular songs". Discography leads to All releases.
+  - In library: In your library (albums plus All songs), then Popular and Discography.
+  - Play on a non-library artist plays the Popular list.
+  - Cost: the first visit is GET /artists/{id} plus 3 searches; a revisit in the same session makes no requests. Nowhere does the UI say "top tracks" or show popularity.
+- **Popular page.**
+  - 30 unique rows; opening it fetched 3 more searches to fill 30 after de-duplication.
+  - Show more continues the ranks from 31. It stops when a page adds nothing; for the mock artist that was 370 rows at a maximum offset of 410, well under 1000.
+  - Tapping a row plays from that row. The ⋯ menu has Song details.
+- **All releases.**
+  - Tabs are a proper tablist. Albums shows "36 albums · newest first", 30 rows in non-increasing year order with Add toggles; Show more brings it to 36 and then hides.
+  - Appears on rows read "Year · Album artist". Saved albums show "· In your library" and are pressed.
+  - The deep link `?tab=single` is restored.
+- **Song page (frame 24).**
+  - Layout: SONG kicker, title, underlined artist links, "From <Album> · year" link, "Track 1 of 10 · 5:06", Play, Add to queue, the toggle "Add <title> to library", ⋯, On this record and attribution.
+  - Play plays the album from this track, and Next follows the record. Add to queue sends one POST.
+  - Tab reaches the artist link and then the album link, and Enter follows.
+  - An unknown id shows "This song isn't available…", and an unknown artist shows a calm 404 on all three screens.
+  - Song details works from library Songs (Shift+F10), album tracks, Popular and Up next. The Now Playing title opens the Song page on desktop and phone; on phone the back label reads "Now Playing".
+- **Sub-path `/shelf/`:** Song, Popular and All releases deep links survive a reload.
+- **Visuals:** match frames 07 and 21–24, apart from R6-1.
+
+## Round 6 findings
+
+**R6-1 · major · Builder · On phone, the back label overlaps the title.**
+- 339f866 made the back label the previous screen's name, but `.back` is `max-width: 100%`, so long names run under the centred title.
+- Measured overlaps: Popular −49 px ("The Endless Harbours" over "Popular"), Discography −69 px, and an artist page reached from the album "Blue Shadow (Complete Sessions)" −182 px.
+- Screenshots: `qa/shots/phone-light-r6-popular.png`, `phone-light-r6-releases.png`, `phone-light-r6-back-overlap.png`.
+- This brings back B-6 in a worse form, on any deep path. Frame 23 wraps the label onto two lines. Fix: either cap and ellipsize it, as B-6 did (for example `max-width: min(140px, 38%)`), or wrap it as in the frame.
+
+**R6-2 · minor · Builder · Arrow keys on the All releases tabs lose focus** (WCAG 2.4.3). ←, →, Home and End switch the tab, but the async repaint replaces the focused tab button, so focus falls to `<body>` and further arrow presses do nothing.
+
+Separately, the existing Search tabs don't respond to arrow keys at all (polish, pre-existing).
+
+**R6-3 · minor · Builder, with the spec for the Designer · Popular de-duplication.**
+
+My judgement: **title-only is the right basis for users.** The spec's "title + duration within 2 s" rule would keep "(Live)" versions, which are +25 s in the mock and usually differ in reality, and users don't want those as separate popular songs.
+
+But `normTitle` is too greedy. It strips any " - …" suffix and any bracket containing take, session, mix and similar words, so genuinely different songs merge. Measured:
+- "Movement - Part I" and "Movement - Part II" → merged.
+- "Take Five (Take 2)" → merged.
+- Identical generic titles from different records ("Intro", "Untitled") → merged.
+
+Fix:
+1. Strip a " - " suffix only when it contains a version keyword: Remaster, Live, Edit, Mix, Version, Mono, Stereo, Demo, Acoustic, Single.
+2. Keep "Part …" and numbered suffixes.
+3. For generic titles, key on title + album.
+4. Designer: update §2.3 to describe that rule.
+
+**R6-4 · polish · Builder · Two targets under 44 px:**
+- The Song page album link's hit area is **40 px** (the artist link is 44). §9.20 asks for ≥44.
+- The phone Now Playing title button (new in v1.4) is drawn and hit at 30 px. That passes AA's 24 px.
+
+**R6-5 · polish · Builder (quota judgement)**
+- All releases opens with 6 requests: Albums 3 × 10, plus offset-0 probes for Singles, Compilations and Appears on. I accept the probes: three requests, made once, to avoid dead tabs is reasonable for a personal quota. They could use `limit=1` to cut the payload; the count stays the same.
+- `parallelPage` ignores a known `total`. With 36 albums, Show more fetches offsets 30, 40 and 50, and 50 is wasted. Cap the offsets at `total` when it's known.
+- A search tab or genre section with ≤10 results still costs 3 requests. That's inherent in the parallel design, and acceptable.
+
+## Earlier findings
+
+Everything from rounds 1–5 is still resolved, apart from B-6, which R6-1 brings back.
+
+---
+
+# Round 5 (2026-12-19, `main` @ be9e69a)
+
+**Round-5 verdict: RELEASABLE.**
 
 Tested on 2026-12-19 against `main` @ be9e69a, with the same setup as before.
 

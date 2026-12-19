@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium, signedIn, go } = require('./lib.cjs');
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-const ROUTES = ['#/', '#/artists', 'ARTIST', '#/albums', 'ALBUM', '#/songs', '#/genres', '#/genre/Folk', '#/playlists', 'PLAYLIST', '#/search', 'SEARCHQ', '#/settings', 'NOW', 'QUEUE', 'PICKER', 'SHORTCUTS', 'GENRE_EDIT'];
+const ROUTES = ['#/', '#/artists', 'ARTIST', '#/albums', 'ALBUM', '#/songs', '#/genres', '#/genre/Folk', '#/playlists', 'PLAYLIST', '#/search', 'SEARCHQ', '#/settings', 'NOW', 'QUEUE', 'PICKER', 'SHORTCUTS', 'GENRE_EDIT', 'PROARTIST', 'POPULAR', 'RELEASES', 'RELEASES_APPEARS', 'SONG', 'SONG404'];
 (async () => {
   const browser = await chromium.launch();
   const out = {};
@@ -37,6 +37,12 @@ const ROUTES = ['#/', '#/artists', 'ARTIST', '#/albums', 'ALBUM', '#/songs', '#/
       else if (r === 'QUEUE') { if (vp === 'desktop') { await page.keyboard.press('Shift+Q'); await page.waitForTimeout(900); } else await go(page, '#/queue', 900); }
       else if (r === 'PICKER') { await go(page, '#/', 400); await page.keyboard.press('Shift+O'); await page.waitForTimeout(1000); }
       else if (r === 'SHORTCUTS') { await go(page, '#/', 400); await page.keyboard.press('?'); await page.waitForTimeout(600); }
+      else if (r === 'PROARTIST') { const I = await page.evaluate(() => window.__shelfMock.ids); await go(page, `#/artist/${I.proArtist}`, 1800); }
+      else if (r === 'POPULAR') { const I = await page.evaluate(() => window.__shelfMock.ids); await go(page, `#/artist/${I.proArtist}/popular`, 1800); }
+      else if (r === 'RELEASES') { const I = await page.evaluate(() => window.__shelfMock.ids); await go(page, `#/artist/${I.proArtist}/releases`, 1800); }
+      else if (r === 'RELEASES_APPEARS') { const I = await page.evaluate(() => window.__shelfMock.ids); await go(page, `#/artist/${I.proArtist}/releases?tab=appears_on`, 1800); }
+      else if (r === 'SONG') { const I = await page.evaluate(() => window.__shelfMock.ids); await go(page, `#/track/${I.proTrack}`, 1800); }
+      else if (r === 'SONG404') { const I = await page.evaluate(() => window.__shelfMock.ids); await go(page, `#/track/${I.unknown}`, 1500); }
       else if (r === 'GENRE_EDIT') { await go(page, '#/genres', 600); await page.click('button:has-text("Edit")').catch(() => {}); await page.waitForTimeout(500); }
       await page.evaluate((src) => { if (!window.axe) (0, eval)(src); }, AXE);
       const res = await page.evaluate(async () => {

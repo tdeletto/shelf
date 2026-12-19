@@ -1,0 +1,15 @@
+
+SMALL TARGETS:
+  Change 80x36 → 4 phone-light #/settings, phone-dark #/settings
+  Copy 85x36 → 4 phone-light #/settings, phone-dark #/settings
+  Blue Echo Velvet 180x30 → 20 phone-light NOW, phone-dark NOW
+  Gold 1 40x44 → 4 phone-light SONG, phone-dark SONG
+  Pause 40x40 → 66 desktop-light #/, desktop-light #/
+  Shuffle 40x40 → 48 desktop-light #/, desktop-light #/artists
+  Previous 40x40 → 48 desktop-light #/, desktop-light #/artists
+  Next 40x40 → 48 desktop-light #/, desktop-light #/artists
+  Repeat: off 40x40 → 48 desktop-light #/, desktop-light #/artists
+  Play in this browser 22x22 → 2 desktop-light #/settings, desktop-dark #/settings
+
+UNLABELED: []
+console: []

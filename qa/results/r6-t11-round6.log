@@ -1,0 +1,31 @@
+PASS searchPage: offsets n, n+10, n+20 in parallel; ceiling 1000 (980 → 980,990; 990 → 990 only); next null at ceiling {"0":{"offs":[0,10,20],"n":30,"next":30},"980":{"offs":[980,990],"n":20,"next":null},"990":{"offs":[],"n":10,"next":null}}
+PASS searchPage: a failing later page keeps earlier results and stops paging (no gap) {"n":0,"next":null,"fetched":0}
+PASS Artist (not in library): meta, Play/Shuffle, follow toggle, no "In your library", Popular top 5 + scope note + See all, Discography row 
+PASS Artist (not in library): first visit costs GET /artists/{id} + 3 searches; revisit within the session costs no searches first: 4 requests (3 search); revisit: 0
+PASS Popular ranked rows: "1, Title, from Album, year" names, Add toggle per row, no re-release duplicates in the top 5 1, Shadow Velvet Orbit, from The Orbit Mirror ·, 1972 | 2, Road Blue, from Glass Sky ·, 2017 | 3, Thunder Letter, from Orbit ·, 1996 | 4, Summer Summer Dream, from Blue River (Deluxe Edition) ·, 1982 | 5, Summer Parade, from Sky Orbit ·, 1989
+PASS Artist Play (not in library) plays the Popular list Shadow Velvet Orbit207 Machines, The Endless HarboursThis browser
+PASS Popular page: title "Popular", scope note, 30 ranked rows from the cached first page (no new search), unique normalised titles ["1,\nShadow Velvet Orbit\n, from\nThe Orbit Mirror · \n,\n1972\n, now playing","2,\nRoad Blue\n, from\nGlass Sky · \n,\n2017","3,\nThunder Letter\n, from\nOrbit · \n,\n1996","30,\nRain\n, from\nMorning 2 · \n,\n2024"]; searches on open: 3
+PASS Popular "Show more": next 3 pages (30/40/50), ranks continue 31…, no duplicates; stops before offset 1000 or when a page adds nothing first Show more offsets 60,70,80; stopped after 11 more taps at 370 rows, max offset 410
+FAIL De-dup rule (judgement): normTitle collapses re-releases but also merges genuinely different songs :: Harbour Lights | Harbour Lights - Remastered 2011 → MERGED; Harbour Lights | Harbour Lights (Live) → MERGED; Movement - Part I | Movement - Part II → MERGED; Paranoid Android | Paranoid Android - Single Edit → MERGED; Intro | Intro → MERGED; Take Five | Take Five (Take 2) → MERGED; Blue Monday | Blue Monday (1988 Mix) → MERGED; Song for X | Song for Y → kept; Untitled | Untitled → MERGED; One | One - Acoustic → MERGED
+PASS Popular row tap plays from that row with the rest as the queue; ⋯ menu has Song details 
+PASS All releases: tabs (tablist, selected Albums), "N albums · newest first", 30 rows newest first, Add toggles, back "‹ The Endless Harbours" ["Albums:true","Singles & EPs:false","Compilations:false","Appears on:false"]
+PASS All releases request cost on open (quota judgement): Albums 3 × 10 plus offset-0 probes for the other tabs 6 requests: album@0 album@10 album@20 single@0 compilation@0 appears_on@0
+PASS All releases: Show more (30/40 for 36 albums), then Show more hidden; switching tabs; Appears on subtitle "Year · Album artist" 
+FAIL All releases tabs keyboard: ←/→ move between tabs (tablist pattern), Tab enters the panel :: {"a":"Appears on","b":{"t":"Skip to now playing\nShelf\nArtists\n160\nAlbums\n400\nSongs\n5,000\nPlaylists\n7\nGenres\n20\nSearch\nNow Playing\nThunder Letter · The Gentle Tigers, The Endless Harbours\n, now playing\n\nLibrary updated just now · Refresh\n\nDiscography\n\nThe Endless Harbours\n\nAlbums\nSingles & EPs\nCompilations\nAppears on\n\n3 compilations · newest first\n\nHarbour Lights: The Best Of\n2020\nLive at the Lantern\n2016\nRarities\n2012\nOpen in Spotify\nThunder Letter\nThe Gentle Tigers, The Endless Harbours · Orbit\n0:08\n4:46\nThis browser\nNow playing: Thunder Letter by The Gentle Tigers, The Endless Harbours","sel":null,"role":null}}
+PASS Library artist: "In your library" section with albums + "All songs", Popular and Discography; releases mark saved albums "· In your library" 
+PASS Song page: SONG kicker, title, artist links, "From <Album> · year" link, "Track n of m · m:ss", Play / Add to queue / Add toggle / ⋯, On this record, attribution From Gold 1 · 2025; Track 1 of 10 · 5:06; requests 1: /tracks/zjCSeJFiQjVwNSpr2AufNg
+PASS Song page Play plays the album from this track (context album, offset at the track); Add to queue posts once 
+FAIL Song page links: underline always visible; artist and album link hit areas ≥44px tall (§9.20) :: [{"name":"The Endless Harbours","drawnH":46,"hitH":44},{"name":"Gold 1","drawnH":44,"hitH":40}]
+PASS Song page keyboard: Tab reaches artist then album links in reading order; Enter follows the artist link 
+PASS Song page for an unknown id: "This song isn't available"-style state, no crash, no toast storm This song isn’t available / Spotify can’t play it in your country, or it was removed.
+PASS Unknown artist id: calm error state on artist, Popular and releases (no crash) ZZZZZZZZZZZZZZZZZZZZZZ: Not available / Spotify couldn’t find this. It may have been removed or isn’t available in your country. / Error 404 ; popular: Popular / Ranked by Spotify search, which favours the most-played songs. Tap a song to play from there. / Not available ; releases: Discography / Albums / Singles & EPs
+PASS Song details from library Songs (Shift+F10 menu) opens #/track/<id> 
+PASS Song details from an album track ⋯ (right-click) and from Up next 
+PASS Desktop Now Playing: title is a button to the Song page; artist and album are underlined links NP link hit heights: The Endless Harbours:44, Gold 1:44
+PASS Album page: artist name links underlined; hit area ≥44 (§9.20) 
+PASS Phone: artist → Popular → back; Discography tabs scroll horizontally without page overflow; Song page stacked {"ov":{"doc":false,"tabs":"auto"},"back":"Songs"}
+FAIL Phone: back label (now the previous screen's name) never overlaps the title (B-6 regression check) :: [{"tag":"popular","back":"The Endless Harbours","title":"Popular","gap":-49},{"tag":"releases","back":"The Endless Harbours","title":"Discography","gap":-69},{"tag":"artist from long album","back":"Blue Shadow (Complete Sessions)","title":"Northern Waves","gap":-182}]
+PASS Phone Now Playing: tapping the title opens the Song page with back "Now Playing" 
+PASS Sub-path /shelf/: deep links reload to Song, Popular and All releases track:SONG | artist:Popular | artist:Discography | tab=Singles & EPs
+
+25/29 passed

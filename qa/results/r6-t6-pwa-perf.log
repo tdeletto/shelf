@@ -1,0 +1,15 @@
+PASS Manifest: fields, relative start_url/scope, icons exist with right sizes, maskable 512 {"icons/icon-192.png":"192x192","icons/icon-512.png":"512x512","icons/icon-512-maskable.png":"512x512"}; maskable 192: false
+PASS Installability (CDP Page.getInstallabilityErrors) and SW controls page manifest errors: []
+PASS Offline after first load: app shell + cached library work (mock), deep link too album offline shows tracks: true :: Albums | Blue Fire Dust | Offline. Your saved library is still here. | Blue Fire Dust |  | 589 Saints |  | 1966 · 9 songs, 32 min |  | Pla
+PASS Offline first visit to a non-cached navigation → offline.html 
+PASS SW update flow: new version → "A new version of Shelf is ready" toast → Reload swaps cleanly caches after update: shelf-shell-qa-test-1; console: 0
+PASS Weight: JS/CSS/fonts transferred on cold load; load time requests 39, {"js":"171.2KB","css":"60.4KB","font":"116.4KB","img":"4.4KB","other":"13.3KB"}, load 95ms, setup ready 169ms, {"dcl":85,"fcp":152}; mock modules loaded in real mode: 0
+PASS Request counts: first sync, idle minute, resync (incremental stops at known items) first sync 115 req {"POST /api/token":1,"GET /me":1,"GET /me/player":1,"GET /me/albums":8,"GET /albums/{id}/tracks":1,"GET /me/tracks":100,"GET /me/following":2,"GET /me/playlists":1}
+   resync(no changes) 5 {"GET /me/albums":1,"GET /me/tracks":1,"GET /me/following":2,"GET /me/playlists":1}
+   resync after external change 13 {"GET /me/albums":9,"GET /me/tracks":1,"GET /me/following":2,"GET /me/playlists":1}; home: Shelf Artists 160 Albums 399 Songs 5,003 Playlists 7 Genres 20 Search Now Playin
+   idle 65s: 1 {"GET /me/player":1}
+PASS Polling: 5s while playing, none while hidden playing 16s: 3 (GET /me/player)
+PASS Rapid tapping: 10× next + 6× play/pause quickly; state consistent, no errors server index 10 playing true; UI "Now Playing" Pause; error responses PUT /me/player/play 404
+console: []
+
+9/9 passed

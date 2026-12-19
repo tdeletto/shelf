@@ -38,14 +38,27 @@ const S = '.screen:last-child';
     return `added@${idx}; moved by Alt+↑: ${moved}; removed: ${!g3.includes('Shoegaze')}; after reload n=${g4.length}; edit labels: ${labels.join(', ')}`;
   });
 
-  await test('Genre page: "Show more artists" fetches next 10 (offset 10, limit 10), songs play', async () => {
-    await go(page, '#/genre/Rock', 1200);
+  await test('Genre page (v1.4, 30 per page): 3 parallel requests per section; Show more songs fetches 30/40/50; ends hide Show more; no duplicate rows', async () => {
+    const n0 = await L();
+    await go(page, '#/genre/Rock', 1500);
+    const lg = await logSince(n0);
+    const offs = (re) => lg.filter((c) => re.test(c)).map((c) => +(c.match(/offset=(\d+)/) || [])[1]).sort((a, b) => a - b);
+    const a0 = offs(/type=artist/), t0 = offs(/type=track/);
+    const artistRows = await page.locator(`#menu ${S} section:first-of-type [role="listitem"]`).count();
+    const moreArtists = await page.locator(`#menu ${S} button:has-text("Show more artists"):visible`).count();
+    const songSec = page.locator(`#menu ${S} section`).nth(1);
+    const songs0 = await songSec.locator('[role="listitem"]').count();
     const n = await L();
-    await page.click(`#menu ${S} button:has-text("Show more artists")`); await page.waitForTimeout(800);
-    const calls = await logSince(n);
-    assert(calls.some((c) => /type=artist&limit=10&offset=10/.test(c)), calls.join(' '));
-    const rows = await page.locator(`#menu ${S} section:first-of-type [role="listitem"]`).count();
-    assert(rows >= 11, `artist rows ${rows}`);
+    await page.click(`#menu ${S} button:has-text("Show more songs")`); await page.waitForTimeout(1000);
+    const t1 = (await logSince(n)).filter((c) => /type=track/.test(c)).map((c) => +(c.match(/offset=(\d+)/) || [])[1]).sort((a, b) => a - b);
+    const ids = await songSec.locator('[role="listitem"] [data-primary]').evaluateAll((e) => e.map((x) => x.innerText.replace(/\s+/g, ' ')));
+    assert(JSON.stringify(a0) === '[0,10,20]' && JSON.stringify(t0) === '[0,10,20]' && JSON.stringify(t1) === '[30,40,50]', JSON.stringify({ a0, t0, t1 }));
+    assert(artistRows < 30 ? moreArtists === 0 : true, `artists ${artistRows} but Show more artists visible`);
+    assert(songs0 === 30 && ids.length > 30 && new Set(ids).size === ids.length, `songs ${songs0} → ${ids.length}, unique ${new Set(ids).size}`);
+    return `artists ${artistRows} (no Show more), songs 30 → ${ids.length}`;
+  });
+
+  await test('Genre: Add an artist from genre updates the library index, with Undo', async () => {
     // Add an artist from genre, check library index + Undo
     const before = (await M()).followed;
     const btn = page.locator(`#menu ${S} button[aria-label^="Add "][aria-pressed="false"]`).first();
@@ -57,17 +70,25 @@ const S = '.screen:last-child';
     assert(after === before + 1 && undone === before && /Added to your library/.test(t), `followed ${before}→${after}→${undone} toast ${t}`);
   });
 
-  await test('Search: type, debounce (one request after typing), tabs, Show more (offset 10), add album → appears in Albums', async () => {
+  await test('Search: type, debounce (one request after typing), tabs, Show more (30 per page), add album → appears in Albums', async () => {
     await go(page, '#/search', 600);
     const n = await L();
     await page.type('#search-input', 'harbour', { delay: 60 }); await page.waitForTimeout(900);
     const calls = (await logSince(n)).filter((c) => c.includes('/search'));
     assert(calls.length === 1, `search requests while typing: ${calls.length}`);
-    await page.click('[role="tab"]:has-text("Albums")'); await page.waitForTimeout(700);
+    const n1 = await L();
+    await page.click('[role="tab"]:has-text("Albums")'); await page.waitForTimeout(900);
+    const o1 = (await logSince(n1)).filter((c) => /type=album&/.test(c)).map((c) => +(c.match(/offset=(\d+)/) || [])[1]).sort((a, b) => a - b);
     const n2 = await L();
-    await page.click('button.more-btn:has-text("Show more")'); await page.waitForTimeout(700);
-    const c2 = await logSince(n2);
-    assert(c2.some((c) => /type=album&limit=10&offset=10/.test(c)), c2.join(' '));
+    await page.click('button.more-btn:has-text("Show more")'); await page.waitForTimeout(900);
+    const o2 = (await logSince(n2)).filter((c) => /type=album&/.test(c)).map((c) => +(c.match(/offset=(\d+)/) || [])[1]).sort((a, b) => a - b);
+    // merge order: rows equal the API pages concatenated in offset order (same cached responses)
+    const expect = await page.evaluate(async () => { const sp = await import(new URL('js/spotify.js', location.href).href); const out = []; for (const o of [0, 10, 20, 30, 40, 50]) { const r = await sp.search('harbour', 'album', o); out.push(...(r.albums.items || []).map((a) => a.name)); } return out; });
+    const shown = await page.$$eval(`#menu ${S} [role="listitem"] [data-primary]`, (e) => e.map((x) => x.innerText.split('\n')[0]));
+    const ids = await page.$$eval(`#menu ${S} [role="listitem"] [data-primary]`, (e) => e.map((x) => x.getAttribute('href') || x.dataset.href || x.innerText));
+    assert(JSON.stringify(o1) === '[0,10,20]' && JSON.stringify(o2) === '[30,40,50]', JSON.stringify({ o1, o2 }));
+    assert(JSON.stringify(shown) === JSON.stringify(expect.slice(0, shown.length)) && shown.length === Math.min(60, expect.length), `merge order/size: shown ${shown.length} vs api ${expect.length}; first diff at ${shown.findIndex((x, i) => x !== expect[i])}`);
+    assert(new Set(ids).size === ids.length, 'duplicate rows');
     // add first unsaved album
     const addBtn = page.locator(`#menu ${S} button[aria-label^="Add "][aria-pressed="false"]`).first();
     const name = (await addBtn.getAttribute('aria-label')).replace(/^Add (.*) to library$/, '$1');
