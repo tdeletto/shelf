@@ -10,6 +10,11 @@ class Player {
     return new Promise((resolve) => {
       this.opts.getOAuthToken((token) => {
         if (!token) { this.emit('authentication_error', { message: 'No token' }); resolve(false); return; }
+        // Like the real SDK: the token must carry streaming, user-read-email and user-read-private.
+        const sc = server.tokenScopes(token);
+        if (!['streaming', 'user-read-email', 'user-read-private'].every((x) => sc.includes(x))) {
+          setTimeout(() => this.emit('authentication_error', { message: 'Invalid token scopes' }), 30); resolve(true); return;
+        }
         if (localStorage.getItem('shelf.mock.sdkNoPremium')) { setTimeout(() => this.emit('account_error', { message: 'Premium required' }), 30); resolve(true); return; }
         const reg = server.registerSdk(this.opts.name, (s) => this.emit('player_state_changed', s));
         this.reg = reg;

@@ -42,7 +42,8 @@ Open `http://127.0.0.1:8000/?mock=1`. Mock mode is remembered until you open `?m
 ## Spotify dashboard setup (one time)
 
 1. Open <https://developer.spotify.com/dashboard> and choose **Create app**. Any name and description will do.
-2. Under the APIs used, tick **Web API** and **Web Playback SDK**.
+2. Under the APIs used, tick **Web API** and **Web Playback SDK**. Without the Web Playback SDK ticked,
+   "Play in this browser" can't sign in. On an existing app, open its **Settings** and tick it there.
 3. Add the **Redirect URI** that Shelf's setup screen shows, then save. Use the screen's Copy button.
    It's the folder Shelf is served from, for example `https://tdeletto.github.io/shelf/` or `http://127.0.0.1:8000/`.
    It must match exactly, including the trailing slash.
@@ -67,10 +68,12 @@ non-commercial use. For wider use, apply at <https://developer.spotify.com/busin
 | `user-read-playback-state` | now playing, devices, queue |
 | `user-modify-playback-state` | play, pause, skip, seek, volume, shuffle, repeat, transfer, queue |
 | `streaming` | play in this browser (Web Playback SDK) |
+| `user-read-email`, `user-read-private` | required on the token by the Web Playback SDK; without them it refuses to sign in ("Invalid token scopes") |
 
-Shelf doesn't request `user-read-private` or `user-read-email`. Personal-tier profiles don't include
-country, subscription or email, and Shelf doesn't read them. Shelf only calls `/me` for the user
-id and display name, which need no scope.
+Shelf never reads, shows or stores the email or other profile details; Personal-tier profiles don't
+include country, subscription or email anyway. Shelf only calls `/me` for the user id and display name.
+If you signed in before these two scopes were added, Shelf asks once to **Reconnect Spotify** (also in
+Settings › Playback), and doesn't start the browser player until you do.
 
 ## How it behaves
 

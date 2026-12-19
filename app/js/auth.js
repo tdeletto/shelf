@@ -1,5 +1,5 @@
 // Authorization Code with PKCE. No client secret anywhere.
-import { ACCOUNTS, LS, SS, SCOPES, redirectUri } from './config.js';
+import { ACCOUNTS, LS, SS, SCOPES, SDK_SCOPES, redirectUri } from './config.js';
 import { transport } from './transport.js';
 import * as bus from './bus.js';
 
@@ -30,6 +30,13 @@ function saveTokens(json, refreshToken, sessionId, scope) {
 export const isSignedIn = () => !!readTokens();
 export function grantedScopes() { return (readTokens()?.scope || '').split(/\s+/).filter(Boolean); }
 /** Scopes Shelf needs that the stored token lacks (e.g. after an app update). */
+/** SDK scopes the stored token lacks (an older grant): the browser player can't sign in. */
+export function missingSdkScopes() {
+  const t = readTokens();
+  if (!t) return [];
+  const g = new Set(grantedScopes());
+  return SDK_SCOPES.filter((s) => !g.has(s));
+}
 export function missingScopes() {
   const t = readTokens();
   if (!t || !t.scope) return [];

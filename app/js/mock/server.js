@@ -142,6 +142,14 @@ function issue(scope) {
   localStorage.setItem(KEY_AUTH, JSON.stringify(a));
   return { access_token: a.at, token_type: 'Bearer', expires_in: ttl, refresh_token: a.rt, scope };
 }
+/** Scopes granted to an access token (the SDK checks these, like the real one). */
+export function tokenScopes(token) { const a = authState(); return a.at === token ? (a.scope || '').split(/\s+/).filter(Boolean) : []; }
+/** Simulate an older grant: drop scopes from the stored token (server side and Shelf's copy). */
+export function dropScopes(list, { serverOnly = false } = {}) {
+  const a = authState(); a.scope = (a.scope || '').split(/\s+/).filter((x) => x && !list.includes(x)).join(' ');
+  localStorage.setItem(KEY_AUTH, JSON.stringify(a));
+  if (!serverOnly) try { const t = JSON.parse(localStorage.getItem('shelf.tokens')); t.scope = a.scope; localStorage.setItem('shelf.tokens', JSON.stringify(t)); } catch { /* ignore */ }
+}
 export function expireAccessToken() { const a = authState(); a.atExp = 0; localStorage.setItem(KEY_AUTH, JSON.stringify(a)); }
 export function rememberCode(code, info) {
   const codes = JSON.parse(sessionStorage.getItem(KEY_CODES) || '{}');

@@ -22,6 +22,7 @@ export function install({ fault } = {}) {
     externalChange: server.externalChange,
     expireToken: server.expireAccessToken,
     resetLibrary: server.resetLibrary,
+    dropScopes: server.dropScopes,
     get ids() { return server.ids(); },
     get lastAuthorizeUrl() { return sessionStorage.getItem('shelf.mock.lastAuthorizeUrl'); },
   };

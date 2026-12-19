@@ -75,7 +75,17 @@ async function startSession() {
   await library.load().catch(() => false);
   library.syncIfStale()?.catch(errorToast);
   player.start();
-  sdk.start();
+  await sdk.start();
+  promptForSdkScopes();
+}
+// An older grant lacks the scopes the browser player needs: ask once (per missing set), calmly.
+// Settings keeps a Reconnect button for later.
+function promptForSdkScopes() {
+  if (!sdk.needsReconnect() || !auth.missingSdkScopes().length) return;
+  const key = auth.missingSdkScopes().join(' ');
+  if (localStorage.getItem('shelf.scopePrompt') === key) return;
+  localStorage.setItem('shelf.scopePrompt', key);
+  toast('Shelf needs one more permission to play in this browser.', { timeout: 0, action: { label: 'Reconnect Spotify', fn: () => auth.signIn(location.hash || '#/') } });
 }
 await startSession();
 

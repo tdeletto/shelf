@@ -65,12 +65,17 @@ export default async function settings(ctx) {
   const accountCard = h('div.card',
     h('div.row.static.account', avatar, h('div.txt', h('div.t', name), h('div.s', 'Signed in to Spotify'))),
     h('p.acct-note', 'Playback control needs Spotify Premium on this account. Browsing works without it.'),
-    auth.missingScopes().length ? row('Reconnect to grant new permissions', { cls: 'accent', onClick: () => auth.signIn('#/settings') }) : null,
+    auth.missingScopes().length && !(ctx.desktop && sdk.needsReconnect()) ? row('Reconnect to grant new permissions', { cls: 'accent', onClick: () => auth.signIn('#/settings') }) : null,
     row('Sign out', { trail: 'sign-out', cls: 'btn-signout', onClick: confirmSignOut }));
 
   // Playback (desktop browser player)
-  const sdkLine = h('div.s');
-  const paintSdk = () => { sdkLine.textContent = sdk.status() === 'ready' ? 'Ready: “This browser” is in the output list' : sdk.errorText() || (sdk.status() === 'loading' ? 'Starting…' : 'Off'); };
+  // Status and advice wrap in full: actionable copy is never truncated.
+  const sdkLine = h('div.s.wrap#sdk-status', { role: 'status' });
+  const sdkReconnect = row('Reconnect Spotify', { cls: 'accent btn-sdk-reconnect', onClick: () => auth.signIn('#/settings') });
+  const paintSdk = () => {
+    sdkLine.textContent = sdk.status() === 'ready' ? 'Ready: “This browser” is in the output list' : sdk.errorText() || (sdk.status() === 'loading' ? 'Starting…' : 'Off');
+    sdkReconnect.hidden = !sdk.needsReconnect();
+  };
   paintSdk();
   const sdkToggle = h('input', { type: 'checkbox', checked: prefs().useBrowserPlayer, 'aria-label': 'Play in this browser' });
   sdkToggle.addEventListener('change', () => {
@@ -78,7 +83,7 @@ export default async function settings(ctx) {
     if (sdkToggle.checked) { localStorage.removeItem(LS.sdkBlocked); sdk.start(); } else sdk.stop();
     setTimeout(paintSdk, 50);
   });
-  const playbackCard = ctx.desktop ? [h('h2.sect', 'Playback'), h('div.card', h('label.row', h('div.txt', h('div.t', 'Play in this browser'), sdkLine), sdkToggle))] : [];
+  const playbackCard = ctx.desktop ? [h('h2.sect', 'Playback'), h('div.card', h('label.row.wrap-row', h('div.txt', h('div.t', 'Play in this browser'), sdkLine), sdkToggle), sdkReconnect)] : [];
 
   // Keyboard: single-key (character) shortcuts can be turned off (WCAG 2.1.4).
   const keysOn = () => prefs().shortcuts !== false;

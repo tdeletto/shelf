@@ -15,7 +15,13 @@ export const SCOPES = [
   'user-read-playback-state',   // player state, devices, queue
   'user-modify-playback-state', // play, pause, skip, seek, volume, transfer, queue
   'streaming',                  // Web Playback SDK ("this browser")
+  // The Web Playback SDK rejects a token without these two ("Invalid token scopes"). Shelf never
+  // reads, shows or stores the email or profile details; Personal-tier profiles don't include them.
+  'user-read-email',
+  'user-read-private',
 ];
+/** Scopes the Web Playback SDK needs on the token. */
+export const SDK_SCOPES = ['streaming', 'user-read-email', 'user-read-private'];
 
 export const LS = {
   clientId: 'shelf.clientId',

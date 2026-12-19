@@ -13,10 +13,12 @@ let loader = () => new Promise((resolve, reject) => {
 });
 export function setLoader(fn) { loader = fn; }
 
-const st = { player: null, deviceId: null, status: 'off', error: '' };
+const st = { player: null, deviceId: null, status: 'off', error: '', reconnect: false };
 export const deviceId = () => st.deviceId;
 export const status = () => st.status; // off | loading | ready | unavailable
 export const errorText = () => st.error;
+/** True when reconnecting Spotify (a fresh grant) is the fix. */
+export const needsReconnect = () => st.reconnect;
 export const player = () => st.player;
 
 export function eligibility() {
@@ -28,9 +30,13 @@ export function eligibility() {
   return '';
 }
 
-function fail(msg, block) {
+const RECONNECT_HELP = 'Reconnect Spotify, and check that Web Playback SDK is ticked under APIs used in your Spotify app’s settings.';
+const withMsg = (text, message) => (message ? `${text} (${message})` : text);
+
+function fail(msg, block, reconnect = false) {
   st.status = 'unavailable';
   st.error = msg;
+  st.reconnect = reconnect;
   st.deviceId = null;
   if (block) localStorage.setItem(LS.sdkBlocked, block);
   try { st.player?.disconnect(); } catch { /* ignore */ }
@@ -41,8 +47,15 @@ function fail(msg, block) {
 export async function start() {
   if (st.player || st.status === 'loading') return;
   const why = eligibility();
+  // An older grant lacks the SDK's scopes: don't start it (it would fail to sign in); ask to reconnect.
+  if (!why && auth.missingSdkScopes().length) {
+    st.status = 'unavailable'; st.reconnect = true;
+    st.error = 'Shelf needs one more permission to play in this browser. Reconnect Spotify to grant it.';
+    bus.emit('sdk:status', { status: st.status, error: st.error, reconnect: true });
+    return;
+  }
   if (why) { st.status = 'unavailable'; st.error = why; bus.emit('sdk:status', { status: st.status, error: why }); return; }
-  st.status = 'loading';
+  st.status = 'loading'; st.reconnect = false;
   bus.emit('sdk:status', { status: st.status });
   try {
     await Promise.race([loader(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 15000))]);
@@ -58,10 +71,12 @@ export async function start() {
     });
     p.addListener('not_ready', () => { st.status = 'loading'; bus.emit('sdk:status', { status: 'loading' }); });
     p.addListener('player_state_changed', (state) => bus.emit('sdk:state', state));
-    p.addListener('initialization_error', ({ message }) => fail(`This browser can’t play Spotify (${message}).`));
-    p.addListener('authentication_error', () => fail('Couldn’t sign the browser player in. Try signing out and in again.'));
-    p.addListener('account_error', () => fail('Playing in this browser needs Spotify Premium. Shelf will control your other devices.', 'premium'));
-    p.addListener('playback_error', ({ message }) => bus.emit('toast', { message: `Playback error in this browser: ${message}`, kind: 'error' }));
+    // Pass the SDK's own message through: it names the cause (e.g. "Invalid token scopes").
+    const warn = (ev, message) => console.warn(`Spotify Web Playback SDK ${ev}: ${message || '(no message)'}`);
+    p.addListener('initialization_error', ({ message } = {}) => { warn('initialization_error', message); fail(`${withMsg('This browser can’t play Spotify', message)}.`); });
+    p.addListener('authentication_error', ({ message } = {}) => { warn('authentication_error', message); fail(`${withMsg('Couldn’t sign the browser player in', message)}. ${RECONNECT_HELP}`, null, true); });
+    p.addListener('account_error', ({ message } = {}) => { warn('account_error', message); fail(`${withMsg('Playing in this browser needs Spotify Premium', message)}. Shelf will control your other devices.`, 'premium'); });
+    p.addListener('playback_error', ({ message } = {}) => { warn('playback_error', message); bus.emit('toast', { message: `Playback error in this browser${message ? `: ${message}` : ''}.`, kind: 'error' }); });
     const ok = await p.connect();
     if (!ok) fail('Couldn’t start the browser player.');
   } catch (e) {
@@ -71,7 +86,7 @@ export async function start() {
 
 export function stop() {
   try { st.player?.disconnect(); } catch { /* ignore */ }
-  st.player = null; st.deviceId = null; st.status = 'off';
+  st.player = null; st.deviceId = null; st.status = 'off'; st.reconnect = false;
   bus.emit('sdk:status', { status: 'off' });
 }
 
