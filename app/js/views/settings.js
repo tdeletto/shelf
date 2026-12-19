@@ -39,7 +39,7 @@ export default async function settings(ctx) {
   const libCard = h('div.card',
     h('div.row.static', h('div.txt', h('div.t', 'Last updated')), lastVal),
     row('Refresh library', { cls: 'accent btn-sync', onClick: () => library.sync().then(() => toast('Library updated')).catch(errorToast) }),
-    row('Clear cached library', { onClick: async () => { await library.clear(); api.clearMemoryCache(); toast('Cached library cleared'); library.sync({ full: true }).catch(errorToast); } }));
+    row('Clear cached library', { onClick: async () => { await library.clear(); api.clearMemoryCache(); (await import('../catalog.js')).clearCatalogCache(); toast('Cached library cleared'); library.sync({ full: true }).catch(errorToast); } }));
 
   // Quota (only while a request-limit stop is active; never retried automatically)
   const blocks = api.anyQuotaBlock();

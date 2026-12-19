@@ -22,7 +22,7 @@ const B62 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 export function colorArt(seedStr) {
   let h = 0;
   for (const c of seedStr) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  const hex = `hsl(${h % 360} ${35 + (h >> 9) % 40}% ${30 + (h >> 17) % 35}%)`;
+  const hex = `hsl(${h % 360} ${35 + (h >>> 9) % 40}% ${30 + (h >>> 17) % 35}%)`;
   const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'><rect width='1' height='1' fill='${hex}'/></svg>`;
   const url = `data:image/svg+xml,${encodeURIComponent(svg)}`;
   return [640, 300, 64].map((s) => ({ url, width: s, height: s }));
@@ -123,5 +123,47 @@ export function generate(seed = 20261218) {
   playlists[1].description = 'Quiet, steady music for reading, writing and thinking. Mostly instrumental, mostly slow, with the odd vocal track where it helps the mood rather than breaking it. Updated whenever something new fits.';
   for (const p of playlists) p.images = colorArt(p.id);
 
-  return { artists, albums, tracks, A: byId(artists), AL: A, T, savedAlbums, liked, followed, playlists };
+  // v1.4: a prolific catalogue artist who isn't in the library, so Popular and All releases need
+  // "Show more" after 30, with re-releases ("- Remastered", "(Live)", singles of album songs)
+  // to exercise de-duplication, and guest spots on other artists' records for "Appears on".
+  const pro = { id: id(), name: 'The Endless Harbours', genres: ['indie', 'folk'], albums: [] };
+  pro.images = colorArt(pro.id);
+  artists.push(pro);
+  const addAlbum = (type, name, year) => {
+    const al = { id: id(), name, type, year, date: `${year}-0${int(1, 9)}-1${int(0, 9)}`, artistIds: [pro.id], trackIds: [] };
+    al.images = colorArt(al.id);
+    albums.push(al); A.set(al.id, al); pro.albums.push(al.id);
+    return al;
+  };
+  const addTrack = (al, name, dur) => {
+    const tr = { id: id(), name, albumId: al.id, artistIds: [pro.id], no: al.trackIds.length + 1, disc: 1, dur, explicit: false };
+    tracks.push(tr); T.set(tr.id, tr); al.trackIds.push(tr.id);
+    return tr;
+  };
+  const comp = addAlbum('compilation', 'Harbour Lights: The Best Of', 2020);
+  const live = addAlbum('compilation', 'Live at the Lantern', 2016);
+  const songNames = new Set();
+  for (let y = 2025, n = 0; n < 36; n++, y--) {
+    const al = addAlbum('album', `${title(int(1, 2))} ${n + 1}`, y);
+    for (let k = 0; k < 10; k++) {
+      let nm = trackName();
+      for (let g = 0; songNames.has(nm.toLowerCase()) && g < 20; g++) nm = `${trackName()} ${n + 1}`;
+      if (songNames.has(nm.toLowerCase())) nm = `${nm} (${n + 1}.${k + 1})`;
+      songNames.add(nm.toLowerCase());
+      const tr = addTrack(al, nm, int(150, 330) * 1000);
+      // Re-releases right after the original, so the first search page holds duplicates.
+      if (k === 0 && n < 12) addTrack(comp, `${nm} - Remastered 2011`, tr.dur + 1000);
+      if (k === 1 && n < 12) addTrack(live, `${nm} (Live)`, tr.dur + 25000);
+      if (k === 2 && n < 14) addTrack(addAlbum('single', nm, y), nm, tr.dur);
+    }
+  }
+  addAlbum('compilation', 'Rarities', 2012).trackIds.length || addTrack(albums[albums.length - 1], 'Rarity', 200000);
+  // Guest spots on records by artists outside the library.
+  for (const other of artists.slice(200, 215)) {
+    const al = A.get(other.albums[0]);
+    const tr = T.get(al.trackIds[0]);
+    if (!tr.artistIds.includes(pro.id)) tr.artistIds.push(pro.id);
+  }
+
+  return { artists, albums, tracks, A: byId(artists), AL: A, T, savedAlbums, liked, followed, playlists, pro: pro.id };
 }

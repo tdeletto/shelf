@@ -25,32 +25,31 @@ export const removeFromLibrary = (uris) => libraryWrite('DELETE', uris);
 export const album = (id) => request(`/albums/${id}`, { ttl: 3 * DAY, persist: true });
 export const albumTracks = (id, offset = 0) => request(`/albums/${id}/tracks`, { query: { limit: 50, offset }, ttl: 3 * DAY, persist: true });
 export const artist = (id) => request(`/artists/${id}`, { ttl: 3 * DAY, persist: true });
+export const track = (id) => request(`/tracks/${id}`, { ttl: 3 * DAY, persist: true });
 export const artistAlbums = (id, offset = 0, groups = 'album,single,compilation') =>
   request(`/artists/${id}/albums`, { query: { include_groups: groups, limit: 10, offset }, ttl: DAY, persist: true });
 export const playlist = (id) => request(`/playlists/${id}`, { ttl: 10 * MIN });
 export const playlistItems = (id, offset = 0, limit = 50) => request(`/playlists/${id}/items`, { query: { limit, offset }, ttl: 10 * MIN });
 
-/** Search: limit is at most 10 per type in this tier. */
-export const search = (q, types, offset = 0) =>
-  request('/search', { query: { q, type: csv([].concat(types)), limit: 10, offset }, ttl: 10 * MIN });
+/** Search: limit is at most 10 per type in this tier. opts.long: cache for a day on-device (Popular). */
+export const search = (q, types, offset = 0, { long = false } = {}) =>
+  request('/search', { query: { q, type: csv([].concat(types)), limit: 10, offset }, ttl: long ? DAY : 10 * MIN, persist: long });
 
-/** Search pages per "Show more". The tier caps one request at 10, so a page is several requests in parallel. */
+/** Pages per "Show more". The tier caps one request at 10, so a page is several requests in parallel. */
 export const SEARCH_PAGES = 3;
 const SEARCH_MAX = 1000; // Spotify's offset ceiling for search
 
 /**
- * One type, up to SEARCH_PAGES × 10 results from `offset`, merged into one page:
+ * Up to SEARCH_PAGES × 10 items from `offset`, fetched in parallel and merged into one page:
  * { items, fetched, next, total }, where `fetched` is the raw count (for the next offset)
  * and `next` is the offset to ask for next, or null at the end.
+ * get(offset) returns a paging object ({ items, next, total }) for 10 items at that offset.
  */
-export async function searchPage(q, type, offset = 0) {
+async function parallelPage(get, offset, max = Infinity) {
   const offsets = [];
-  for (let i = 0; i < SEARCH_PAGES && offset + i * 10 < SEARCH_MAX; i++) offsets.push(offset + i * 10);
-  const [first, ...rest] = await Promise.all(offsets.map((o, i) =>
-    // A later page failing shouldn't throw away the first one's results.
-    i === 0 ? search(q, type, o) : search(q, type, o).catch(() => null)));
-  const key = `${type}s`;
-  const pages = [first, ...rest].map((r) => r?.[key]).filter(Boolean);
+  for (let i = 0; i < SEARCH_PAGES && offset + i * 10 < max; i++) offsets.push(offset + i * 10);
+  // A later page failing shouldn't throw away the first one's results.
+  const pages = (await Promise.all(offsets.map((o, i) => (i === 0 ? get(o) : get(o).catch(() => null))))).filter(Boolean);
   let items = [], fetched = 0, more = false;
   for (const pg of pages) {
     items = items.concat(pg.items || []);
@@ -59,9 +58,17 @@ export async function searchPage(q, type, offset = 0) {
     if (!pg.next) break; // nothing after this page
   }
   if (pages.length < offsets.length) more = false; // a later page failed: stop at what we have
-  const next = more && offset + fetched < SEARCH_MAX ? offset + fetched : null;
+  const next = more && offset + fetched < max ? offset + fetched : null;
   return { items: items.filter(Boolean), fetched, next, total: pages[0]?.total ?? 0 };
 }
+
+/** One search type, 30 per page (see parallelPage). */
+export const searchPage = (q, type, offset = 0, opts) =>
+  parallelPage((o) => search(q, type, o, opts).then((r) => r?.[`${type}s`]), offset, SEARCH_MAX);
+
+/** An artist's releases of one include_groups value, 30 per page, newest first (the API's order). */
+export const artistReleasesPage = (id, group, offset = 0) =>
+  parallelPage((o) => artistAlbums(id, o, group), offset);
 
 // Player
 const dev = (deviceId) => (deviceId ? { device_id: deviceId } : undefined);

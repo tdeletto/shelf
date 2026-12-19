@@ -4,6 +4,7 @@ import * as library from './library.js';
 import * as player from './player.js';
 import * as sdk from './sdk.js';
 import * as api from './api.js';
+import { clearCatalogCache } from './catalog.js';
 import { LS } from './config.js';
 
 export async function signOut() {
@@ -11,6 +12,7 @@ export async function signOut() {
   sdk.stop();
   auth.signOut();
   api.clearMemoryCache();
+  clearCatalogCache();
   localStorage.removeItem(LS.quota);
   localStorage.removeItem(LS.sdkBlocked);
   localStorage.removeItem('shelf.recentSearches');

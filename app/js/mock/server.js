@@ -53,6 +53,11 @@ export function init() {
     player: { deviceId: null, playing: false, list: [], index: 0, base: 0, startedAt: 0, shuffle: false, repeat: 'off', contextUri: null, queue: [], ts: Date.now() },
   };
 }
+/** Ids for tests: the prolific catalogue artist, a library artist and track, an unknown id. */
+export function ids() {
+  const libTrack = S.liked[0]?.[0];
+  return { proArtist: D.pro, libArtist: D.T.get(libTrack)?.artistIds[0], libTrack, proTrack: D.AL.get(D.A.get(D.pro).albums[2]).trackIds[0], unknown: 'ZZZZZZZZZZZZZZZZZZZZZZ' };
+}
 export function resetLibrary() { S.saved = D.savedAlbums.map((x) => [...x]); S.liked = D.liked.map((x) => [...x]); S.followed = [...D.followed]; persist(); }
 
 /** Simulate changes made in another Spotify app (tests incremental sync). */
@@ -343,8 +348,13 @@ async function route(method, url, body) {
     if (seg[2] === 'albums') {
       const limit = intParam(q, 'limit', 5, 10, 1); const offset = intParam(q, 'offset', 0, 100000);
       const groups = (q.get('include_groups') || 'album,single,compilation,appears_on').split(',');
-      const list = a.albums.filter((x) => groups.includes(D.AL.get(x).type)).sort((x, y) => D.AL.get(y).year - D.AL.get(x).year);
-      return ok(paging(url.toString(), list, offset, limit, (x) => ({ ...simpleAlbum(x), album_group: D.AL.get(x).type })));
+      if (groups.some((g) => !['album', 'single', 'compilation', 'appears_on'].includes(g))) throw err(400, 'Invalid include_groups');
+      const own = a.albums.filter((x) => groups.includes(D.AL.get(x).type)).map((x) => [x, D.AL.get(x).type]);
+      const guest = groups.includes('appears_on')
+        ? D.albums.filter((al) => !al.artistIds.includes(a.id) && al.trackIds.some((t) => D.T.get(t).artistIds.includes(a.id))).map((al) => [al.id, 'appears_on'])
+        : [];
+      const list = [...own, ...guest].sort((x, y) => D.AL.get(y[0]).date.localeCompare(D.AL.get(x[0]).date));
+      return ok(paging(url.toString(), list, offset, limit, ([x, g]) => ({ ...simpleAlbum(x), album_group: g })));
     }
   }
   if (method === 'GET' && seg[0] === 'playlists' && seg.length >= 2) {
@@ -356,6 +366,11 @@ async function route(method, url, body) {
       const limit = intParam(q, 'limit', 100, 100, 1); const offset = intParam(q, 'offset', 0, 100000);
       return ok(paging(url.toString(), p.trackIds, offset, limit, plItem));
     }
+  }
+  if (method === 'GET' && seg[0] === 'tracks' && seg.length === 2) {
+    if (!isId(seg[1])) throw err(400, 'Invalid base62 id');
+    if (!D.T.get(seg[1])) throw err(404, 'Resource not found');
+    return ok(fullTrack(seg[1]));
   }
   if (method === 'GET' && path === '/search') return ok(search(url, q));
 
