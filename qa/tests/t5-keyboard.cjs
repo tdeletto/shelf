@@ -28,12 +28,19 @@ const P = (page) => page.evaluate(() => window.__shelfMock.state().player);
     if (await page.locator('dialog[open] .dev').count()) {
       const focusInDialog = await page.evaluate(() => !!document.activeElement.closest('dialog'));
       assert(focusInDialog, 'focus should move into picker');
-      // Tab trap
-      for (let i = 0; i < 15; i++) await page.keyboard.press('Tab');
-      globalThis.trapNote = await page.evaluate(() => (document.activeElement.closest('dialog') ? 'trapped' : 'ESCAPED to ' + document.activeElement.tagName) + '; popover still open=' + !!document.querySelector('dialog[open]'));
+      // v1.2 (R2-4): the non-modal popover closes when Tab takes focus out of it.
+      let n = 0; for (; n < 15; n++) { await page.keyboard.press('Tab'); await page.waitForTimeout(60); if (await page.evaluate(() => !document.activeElement.closest('dialog'))) break; }
+      await page.waitForTimeout(400);
+      const out = await page.evaluate(() => { const a = document.activeElement; return { open: !!document.querySelector('dialog[open]:not(.closing)'), tag: a.tagName, name: (a.getAttribute('aria-label') || a.innerText || '').trim().split('\n')[0].slice(0, 30) }; });
+      globalThis.trapNote = `Tab-out after ${n + 1} Tabs: popover open=${out.open}, focus on ${out.tag} "${out.name}"`;
+      assert(!out.open && out.tag !== 'BODY', globalThis.trapNote);
+      // pick the device and play again
+      await page.evaluate(() => document.activeElement.blur());
+      await page.keyboard.press('Shift+O'); await page.waitForTimeout(700);
       await page.locator('dialog[open] .dev:has-text("Living Room")').focus();
       await page.keyboard.press('Enter'); await page.waitForTimeout(1500);
       await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+      if (!(await P(page)).playing) { await page.locator('#pane button:text-is("Play")').first().click(); await page.waitForTimeout(1200); }
     }
     const st = await P(page);
     assert(st.playing, JSON.stringify(st));

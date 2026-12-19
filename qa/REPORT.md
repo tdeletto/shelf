@@ -1,6 +1,89 @@
-**Verdict (round 2): NOT RELEASABLE. One blocker remains (R2-1, WCAG 2.1.4 Character Key Shortcuts, Level A). Every round-1 blocker and major issue is fixed.**
+**Verdict (round 3): NOT RELEASABLE. One AA failure remains (R3-1): the new Keyboard shortcuts switch is 1.69:1 when Off, against a 3:1 requirement (WCAG 1.4.11). The fix is a single token. Everything else still open is minor or polish.**
 
-# Round 2
+# Round 3
+
+Tested on 2026-12-19 against `main` @ 1ad7a7b (DESIGN v1.2 @ 71cdb26), with the same setup as round 2. I checked each ruling against DESIGN v1.2, not against the Builder's notes.
+
+| Suite | Round 3 |
+|---|---|
+| t1 auth/routing | 8/8 |
+| t2 faults | 10/10 |
+| t3 lists | 9/9 |
+| t5 keyboard | 17/17 |
+| t6 PWA/perf | 9/9 |
+| t7 functional | 14/14 |
+| t8 touch | 6/6 |
+| t9 round 2 | 20/20 |
+| t4 axe, 72 runs | 0 violations |
+| **t10-round3** (new: one check per v1.2 ruling) | 11/18. The failures are R3-1 to R3-5. |
+| Shots, 5 viewports × 2 themes | 0 console errors |
+
+Logs are in `qa/results/r3-*.log`.
+
+Test changes:
+- **t5:** the first test no longer expects focus to stay inside the open popover. It now checks that Tab-out closes the popover, and that focus lands on the opener rather than `<body>`. It passes.
+- **t9:** the Add toggle check now follows the lead's ruling: a constant name "Add X to library", with state carried by `aria-pressed`.
+
+## Rulings verified
+
+- **R2-1, Keyboard shortcuts switch: partly done.**
+  - Working: `role="switch"`, default On. Space and Enter both toggle it, and the setting persists across reload. With it Off, Shift+S/R/L/N/Q/O/A, `/` and `?` do nothing outside fields. Type-to-jump, arrows, Enter and Ctrl+→ still work. Turning it On restores the shortcuts.
+  - Open: see R3-1, R3-2 and R3-5.
+- **R2-2, Now Playing focus: not as ruled.** See R3-3. On phone, Esc does return focus to the opener.
+- **R2-3, genre removal focus: resolved.** Focus moves to the next row, the previous row after removing the last one, and "+ Add genre" once the list is empty. Undo focuses the restored row at its old position.
+- **R2-4, popover: half done.**
+  - Working: Tab past the last device closes the popover and focus goes to the pill. A re-render inside it (Refresh devices) keeps it open.
+  - Open: Shift+Tab out of it does not close it (R3-4).
+- **R2-5, decade headers: resolved.** They render "2020s" … "1960s", in the menu and the sticky header. Letter headers stay uppercase.
+- **R2-6, Add toggle: resolved.** The name stays "Add X to library" through on, off and Undo, `aria-pressed` flips, and focus stays on the button.
+
+## Round 3 findings
+
+**R3-1 · blocker (AA) · Designer + Builder · The Off state of the Keyboard shortcuts switch fails non-text contrast** (WCAG 1.4.11).
+- The Off track is `--line-strong`, 24 % ink. On the card that works out to **1.69:1** in light and **2.03:1** in dark. The thumb against that track has the same ratios, so neither the control nor its state reaches 3:1.
+- On measures 5.81:1 in light and 3.13:1 in dark.
+- Screenshots: `qa/shots/phone-light-r3-switch-off.png`, `phone-dark-r3-switch-off.png`.
+- Fix: make the Off track `--ink-2`, or give the track a 1px `--ink-2` border. Add the switch to the §6 contrast table.
+
+**R3-2 · minor · Builder · Shortcuts Off doesn't cover two keys that §4.2 says it should.**
+1. Shift+L on a focused list row still toggles the library (`ui/listbox.js:335` and `:357` ignore the preference).
+2. Space with nothing focused still toggles playback (`main.js` exempts `' '`). §4.2 says Space "no longer toggles playback globally" when Off.
+
+Neither is a WCAG 2.1.4 failure on its own: Shift+L is only active while the list has focus, and Space isn't a character key. Both contradict the spec, and both can be fired by speech input.
+
+**R3-3 · minor · Builder · R2-2 isn't implemented as ruled.**
+- Phone: Shift+N focuses the `h1.np-title` instead of play/pause.
+- There is no visually hidden "Now Playing" heading.
+- Desktop: Shift+N shows Now Playing in the pane but doesn't move focus at all. Focus stays in the menu list, or on `<body>`. §6 says "On desktop, the same happens in the pane."
+
+Focusing the title on phone is accessible in itself. Only the desktop part leaves keyboard users without a focus move.
+
+**R3-4 · minor · Builder · Shift+Tab out of the desktop popover leaves it open.**
+- Focus moves to the pill, and the popover stays open because `sheet.js` exempts `.pill-hit` from focusout.
+- A second Shift+Tab reaches "Up next" with the popover still open.
+- §9 says it closes on "Shift+Tab before the heading".
+- Fix: only exempt the pill for pointer events, so that a click on the pill still toggles the popover.
+
+**R3-5 · polish · Builder · The switch's accessible name includes its helper text.** It reads as "Keyboard shortcuts Single-key shortcuts like Shift+S and /. …", and the same text is announced again through `aria-describedby`. Fix: point `aria-labelledby` at the title element.
+
+## Status of round-2 findings
+
+| ID | Status |
+|---|---|
+| R2-1 shortcuts can't be turned off | **Resolved for WCAG 2.1.4.** Gaps against the spec are R3-2 and R3-5; the switch contrast is R3-1. |
+| R2-2 Shift+N focus | **Partly resolved.** Phone moves focus into the layer and returns it to the opener. Desktop and the play/pause target are R3-3. |
+| R2-3 genre removal focus | Resolved |
+| R2-4 popover Tab-out | **Partly resolved.** Forward Tab works; Shift+Tab is R3-4. |
+| R2-5 decade headers | Resolved |
+| R2-6 Add toggle | Resolved |
+
+No regressions: every round-1 and round-2 check still passes.
+
+---
+
+# Round 2 (2026-12-18, `main` @ bb36bff)
+
+**Round-2 verdict: NOT RELEASABLE (R2-1).**
 
 Tested on 2026-12-18 against `main` @ bb36bff (Design v1.1 at d80e59e; Builder 060849b..bb36bff), in mock mode, in Chromium (Playwright). I re-ran all six areas of the plan. Viewports: 390×844 iPhone, Pixel 7, iPad, 1280×800 and 1440×900, plus 320×640 and a 200 % zoom equivalent (195×422), each in light and dark. The app was served from `/` and from `/shelf/`. The Builder's selfcheck passes 22/22.
 

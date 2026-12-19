@@ -1,0 +1,13 @@
+
+SMALL TARGETS:
+  Change 80x36 → 4 phone-light #/settings, phone-dark #/settings
+  Copy 85x36 → 4 phone-light #/settings, phone-dark #/settings
+  Shuffle 40x40 → 36 desktop-light #/, desktop-light #/artists
+  Previous 40x40 → 36 desktop-light #/, desktop-light #/artists
+  Pause 40x40 → 36 desktop-light #/, desktop-light #/artists
+  Next 40x40 → 36 desktop-light #/, desktop-light #/artists
+  Repeat: off 40x40 → 36 desktop-light #/, desktop-light #/artists
+  Play in this browser 22x22 → 2 desktop-light #/settings, desktop-dark #/settings
+
+UNLABELED: []
+console: []

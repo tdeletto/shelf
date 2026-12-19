@@ -171,12 +171,12 @@ const APP = path.join(__dirname, '..', '..', 'app');
   });
 
   // ---------- Add toggle semantics ----------
-  await test('Add toggle: state conveyed once (aria-pressed with a fixed name, or a changing name without aria-pressed)', async () => {
+  await test('Add toggle (v1.2 ruling): constant name "Add <name> to library", state only in aria-pressed', async () => {
     await go(page, '#/search', 400);
     await page.fill('#search-input', 'harbour'); await page.waitForTimeout(1500);
-    const b = await page.$$eval('button.iconbtn.add', (x) => x.slice(0, 4).map((e) => ({ l: e.getAttribute('aria-label'), p: e.getAttribute('aria-pressed') })));
-    const bad = b.filter((x) => x.p !== null && /^(Add|Remove) /.test(x.l));
-    assert(b.length && !bad.length, JSON.stringify(b));
+    const b = await page.$$eval('button.iconbtn.add', (x) => x.slice(0, 6).map((e) => ({ l: e.getAttribute('aria-label'), p: e.getAttribute('aria-pressed') })));
+    const bad = b.filter((x) => !/^Add .+ to library$/.test(x.l || '') || !['true', 'false'].includes(x.p));
+    assert(b.length && !bad.length && b.some((x) => x.p === 'true'), JSON.stringify(b));
   });
 
   // ---------- Song rows role ----------

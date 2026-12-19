@@ -1,0 +1,20 @@
+FAIL R2-1 switch: role=switch, name "Keyboard shortcuts", default On, helper text as description, ≥44px :: {"n":0,"info":{"checked":"true","desc":"Single-key shortcuts like Shift+S and /. Turn off if you use speech input or they get in your way.","h":102,"label":null,"labelledby":null},"snap":"- switch \"Keyboard shortcuts Single-key shortcuts like Shift+S and /. Turn off if you use speech input or they get in your way.\" [checked]"}
+FAIL R2-1 switch contrast: off-state track/thumb ≥3:1 against the card (WCAG 1.4.11), light and dark :: light-off: track/card 1.69, thumb/track 1.69; dark-off: track/card 2.03, thumb/track 2.03
+PASS R2-1 switch toggles with Space and Enter from the keyboard and persists across reload 
+PASS R2-1 Off: Shift+S/R/L/N/Q/O/A, / and ? do nothing outside fields 
+FAIL R2-1 Off: Space with nothing focused no longer toggles playback (spec §4.2) :: Space sent PUT /me/player/play 404
+FAIL R2-1 Off: Shift+L on a focused list row does not change the library :: followed 70→69; toast "Removed from your library | Undo"
+PASS R2-1 Off: type-to-jump, arrows, Enter, Backspace, Ctrl+arrows still work 
+PASS R2-1 On again: Shift+S works 
+FAIL R2-2 desktop: Shift+N focuses play/pause; hidden "Now Playing" heading; Esc/back returns focus to opener :: {"opener":{"tag":"DIV","cls":"lb art-list vl","name":"Albums","inLayer":false,"inDlg":false,"inPane":false},"a":{"tag":"DIV","cls":"lb art-list vl","name":"Albums","inLayer":false,"inDlg":false,"inPane":false},"head":[]}
+PASS R2-4 popover: Tab past last device closes it; focus lands on a real element (not body) focus on BUTTON "Output: This browser. Change"
+FAIL R2-4 popover: Shift+Tab before the first control closes it; focus stays where moved :: {"n":0,"open":true,"a":{"tag":"BUTTON","cls":"pill-hit","name":"Output: This browser. Change","inLayer":false,"inDlg":false,"inPane":false}}
+PASS R2-4 popover: a re-render inside (Refresh devices) does not close it 
+PASS R2-5 decade headers render "2020s" (menu headers and sticky header) 2020s,2010s,2000s,1990s,1980s,1970s,1960s
+PASS R2-6 Add toggle: name constant across a toggle; aria-pressed flips; Undo flips back 
+FAIL R2-2 phone: Shift+N focuses play/pause in the layer; close returns focus to opener :: {"a":{"tag":"H1","cls":"np-title","name":"Fire Signal","inLayer":true,"inDlg":false,"inPane":false},"head":[]}
+PASS R2-2 phone: closing Now Playing (Esc) returns focus to the opener 
+PASS R2-2 phone: opening by tapping the bar still moves focus into the layer H1 "Fire Signal"
+PASS R2-3 genre removal: next row → previous row (last) → "+ Add genre" (empty); Undo focuses restored row 
+
+11/18 passed
