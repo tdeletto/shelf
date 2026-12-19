@@ -1,4 +1,4 @@
-# Shelf design spec v1.4: "Menu with Liner pages"
+# Shelf design spec v1.4.1: "Menu with Liner pages"
 
 Files in `/home/user/shelf/design/`:
 
@@ -15,6 +15,11 @@ Files in `/home/user/shelf/design/`:
 Artwork in the reference is placeholder. The dashed "Spotify logo" box marks where the official logo asset goes.
 
 ---
+
+## Changes in v1.4.1
+
+- Popular de-duplication now matches by title after stripping version suffixes only. It no longer uses duration (§2.3).
+- Phone back-label cap restated (§7).
 
 ## Changes in v1.4 (navigation round)
 
@@ -152,7 +157,15 @@ Every artist gets this page, whether in the library or not. It is reached from t
   3. **Discography.** A card with one row: "All releases", subtitle "Albums, singles, compilations, appearances", chevron → §2.3.1.
 - **Footer:** attribution row (§9.12).
 
-**How "Popular" is computed:** the Personal tier has no top-tracks endpoint and no `popularity` field. Search `type=track` with `q=artist:"<name>"`, and keep only tracks whose `artists[]` includes this artist's id. Remove duplicates by normalised title plus duration within 2 s, keeping the first, so re-releases collapse. Keep the search order. For the artist page, fetch 3 × 10 and cache it with the library cache. Don't call it "top tracks" anywhere.
+**How "Popular" is computed:** the Personal tier has no top-tracks endpoint and no `popularity` field. Search `type=track` with `q=artist:"<name>"`, and keep only tracks whose `artists[]` includes this artist's id. **Removing duplicates (v1.4.1):** collapse tracks whose titles match after normalising, keeping the first in search order, so re-releases collapse. To normalise:
+1. Lowercase and trim.
+2. Strip **only** version-keyword suffixes in brackets, or after " - ", that contain any of these words: Remaster/Remastered (with or without a year), Live, Mono, Stereo, Demo, Version, Edit, Mix/Remix, Acoustic, Single, Deluxe, Anniversary, Bonus, Re-recorded.
+
+**Never merge:**
+- part or take markers ("Part I" / "Part II", "Pt. 2", "Take 2");
+- generic titles such as "Intro", "Outro", "Interlude" or "Untitled" when they come from different albums.
+
+Duration is not used. Keep the search order. For the artist page, fetch 3 × 10 and cache it with the library cache. Don't call it "top tracks" anywhere.
 
 #### 2.3.1 All releases (Discography)
 
@@ -568,7 +581,7 @@ Every text colour is checked against **both** the ground and the surfaces it can
 - **Focus:** `:focus-visible` gives a 2px `--focus` outline with 2px offset. Never remove outlines without this replacement.
 - **Skip link:** "Skip to now playing", visible on focus, at `--z-skip`.
 - **Reduced motion and transparency:** honoured. The interface has no transparency effects anyway.
-- **Back button (B-6):** the back label is capped at `(bar width − title width) / 2 − 8px` and ellipsizes. If it would be shorter than 48px, show the chevron alone with `aria-label` "Back to …". The back label and title never touch.
+- **Back button (B-6, restated v1.4.1):** on phone the back label never meets the title. Its accessible name is always the full destination, "Back to Ida Brennan", even when the visible label is cut. The label is capped at `(bar width − title width) / 2 − 8px` and ellipsizes. If it would be shorter than 48px, show the chevron alone with `aria-label` "Back to …". The back label and title never touch.
 - **Text** resizes to 200% without loss. Rows grow in height (`min-height`, not `height`), and titles ellipsize to one line but the full name goes in `title` and `aria-label`.
 
 ---
