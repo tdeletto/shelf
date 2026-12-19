@@ -150,7 +150,7 @@ const typing = (el) => el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$
 const openNow = () => router.openNowPlaying();
 const SHORTCUTS = [
   ['↑ ↓', 'Move the selection'], ['Page Up / Down, Home / End', 'Jump a screen, or to the first or last item'],
-  ['Enter or →', 'Open, or play a song'], ['Backspace, Esc or ←', 'Back'], ['Space', 'Press the focused button'],
+  ['Enter or →', 'Open, or play a song'], ['Backspace, Esc or ←', 'Back'], ['Space', 'Play / pause'],
   ['Ctrl/⌘ + → / ←', 'Next or previous track'], ['Ctrl/⌘ + ↑ / ↓', 'Volume up or down'],
   ['Shift + → / ←', 'Seek 10 seconds'], ['/', 'Search'], ['Letters', 'Jump to an item in a list'], ['Shift + O', 'Output picker'],
   ['Shift + N', 'Now Playing'], ['Shift + Q', 'Up next'], ['Shift + S / R', 'Shuffle / repeat'], ['Shift + L', 'Add or remove from library'],
@@ -191,8 +191,9 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   // Character-key shortcuts (Shift+letters, /, ?) can be switched off in Settings (WCAG 2.1.4).
-  // Arrows, Enter, Esc, Backspace and Space stay; type-to-jump lives in the lists themselves.
-  if (e.key.length === 1 && e.key !== ' ' && prefs().shortcuts === false) return;
+  // Arrows, Enter, Esc, Backspace and Space on a focused control stay; type-to-jump lives in the
+  // lists themselves. Global Space play/pause is a shortcut too, so it goes off with them.
+  if (e.key.length === 1 && prefs().shortcuts === false) return;
   const signedIn = ready();
   const inPane = !!t.closest?.('#pane');
   const layerOpen = document.getElementById('np-layer').classList.contains('open');
@@ -201,6 +202,10 @@ document.addEventListener('keydown', (e) => {
       if (router.current().menu.startsWith('#/search')) document.getElementById('search-input')?.focus();
       else router.navigate('#/search');
       return;
+    case ' ':
+      // On a focused control Space activates it natively; elsewhere it plays or pauses.
+      if (!signedIn || t.closest?.('button, a[href], summary, input, select, [role="slider"], [role="switch"], [role="button"], [role="link"], [role="checkbox"], [role="menuitem"], [role="tab"]')) return;
+      e.preventDefault(); player.toggle().catch(errorToast); return;
     // Single-key actions are Shift + letter (plain letters are type-to-jump in lists).
     case 'O': if (signedIn && e.shiftKey) { e.preventDefault(); openDevicePicker(); } return;
     case 'N': if (signedIn && e.shiftKey) { e.preventDefault(); openNow(); } return;
