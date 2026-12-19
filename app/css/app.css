@@ -151,8 +151,9 @@ button.link::after, .btn.sm::after { content: ""; position: absolute; left: 0; r
 .alink { color: var(--accent-text); text-decoration: underline 1px currentColor; text-underline-offset: 3px; display: inline-block; padding: 12px 0; margin: -12px 0; }
 .song-album .alink { line-height: 20px; padding: 12px 0; margin: -12px 0; }
 .np-title:has(.np-title-btn) { overflow: visible; }
-/* 44px target: 30px line + 7px padding above and below, pulled back with negative margins (R6-4) */
-.np-title-btn { display: block; font: inherit; color: inherit; letter-spacing: inherit; text-align: inherit; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 7px 0; margin: -7px 0; }
+/* 44px target (R6-4, R7-1): 30px line + 14px above (into the space under the art), pulled back with a
+   negative margin; nothing below, so it never meets the artist links' padded hit areas. */
+.np-title-btn { position: relative; z-index: 2; display: block; font: inherit; color: inherit; letter-spacing: inherit; text-align: inherit; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 14px 0 0; margin: -14px 0 0; }
 .np-title-btn:hover, .np-title-btn:focus-visible { text-decoration: underline 1px; text-underline-offset: 4px; }
 
 /* A–Z index: 28px visible strip, 44px hit area */
@@ -284,7 +285,7 @@ button.link::after, .btn.sm::after { content: ""; position: absolute; left: 0; r
 .np-head .txt { flex: 1; min-width: 0; }
 .np-head .lib { margin: -4px -10px 0 0; }
 .np-title { font: 400 var(--fs-np-title)/var(--lh-np-title) var(--font-serif); letter-spacing: var(--tracking-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.np-artist { font: italic 400 18px/24px var(--font-serif); margin: -8px 0 -10px; padding: 10px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.np-artist { font: italic 400 18px/24px var(--font-serif); margin: 0 0 -10px; padding: 10px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .np-album { font-size: var(--fs-meta); line-height: var(--lh-meta); color: var(--ink-2); margin: -10px 0 -12px; padding: 12px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .np-album a { color: var(--accent-text); }
 .np-idle { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
@@ -611,7 +612,8 @@ body:has(#np-layer.open) .toast-host { bottom: calc(env(safe-area-inset-bottom) 
 .sync-line { text-align: center; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--ink-2); padding: 8px 16px 0; font-variant-numeric: tabular-nums; }
 .row input[type="checkbox"] { width: 22px; height: 22px; margin: 11px; accent-color: var(--accent); flex: none; }
 .sect.nocaps { text-transform: none; }
-.row .s.wrap { white-space: normal; }
+.row .s.wrap { white-space: normal; overflow: visible; text-overflow: clip; }
+.row.wrap-row { padding-top: 10px; padding-bottom: 10px; }
 .switch-row { padding-top: 10px; padding-bottom: 10px; }
 .switch { flex: none; width: 44px; height: 26px; border-radius: 13px; background: var(--ink-2); /* Off track ≥3:1 on ground and surface (WCAG 1.4.11) */ position: relative; transition: background var(--dur-quick) var(--ease-out); }
 .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--surface); box-shadow: var(--shadow-card); transition: transform var(--dur-quick) var(--ease-out); }

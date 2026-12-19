@@ -43,11 +43,23 @@ export default function search(ctx) {
   ctx.onSave(() => router.setMemo(ctx.hash, { q, tab }));
 
   function paintTabs() {
+    const hadFocus = tabs.contains(document.activeElement);
     tabs.replaceChildren(...TABS.map(([k, l]) => h('button', {
-      type: 'button', role: 'tab', 'aria-selected': String(k === tab), 'aria-controls': 'search-results',
+      type: 'button', role: 'tab', id: `search-tab-${k}`, 'aria-selected': String(k === tab), 'aria-controls': 'search-results', tabindex: k === tab ? '0' : '-1',
       on: { click: () => { tab = k; paintTabs(); run(); } },
     }, l)));
+    results.setAttribute('role', 'tabpanel');
+    results.setAttribute('aria-labelledby', `search-tab-${tab}`);
+    if (hadFocus) tabs.querySelector('[aria-selected="true"]')?.focus({ preventScroll: true });
   }
+  // Tablist keys (R7-3): ←/→ wrap, Home/End; the selected tab keeps focus (roving tabindex).
+  tabs.addEventListener('keydown', (e) => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key) || e.altKey || e.ctrlKey || e.metaKey) return;
+    const i = TABS.findIndex(([k]) => k === tab);
+    const j = e.key === 'Home' ? 0 : e.key === 'End' ? TABS.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + TABS.length) % TABS.length;
+    e.preventDefault(); e.stopPropagation();
+    tab = TABS[j][0]; paintTabs(); run();
+  });
   paintTabs();
   input.addEventListener('input', () => { clearBtn.hidden = !input.value; clearTimeout(timer); timer = setTimeout(run, 300); });
   input.addEventListener('keydown', (e) => {

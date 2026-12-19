@@ -32,9 +32,20 @@ export function screen(ctx, opts = {}) {
     ctx.el.append(bar);
     // Back label: ellipsize inside its grid cell; below 48px of label room show the chevron alone.
     if (backBtn && showLabel) {
-      // Label room = cell width minus the chevron (20 + 2) and the button padding (4 + 12).
-      const fit = () => backBtn.classList.toggle('icon-only', left.clientWidth - 38 < 48);
-      new ResizeObserver(fit).observe(left);
+      // Room for the label = the left grid column minus the chevron (20 + 2) and the button padding
+      // (4 + 12). The column's width doesn't depend on the label, so this can't oscillate. A label
+      // that fits is shown whole; one that would be cut to under 48px shows the chevron alone
+      // (R7-2), never a clipped "Alb…". The accessible name is always "Back to <full name>".
+      const label = backBtn.querySelector('span');
+      let natural = 0;
+      const fit = () => {
+        const col = parseFloat(getComputedStyle(bar).gridTemplateColumns) || left.clientWidth;
+        const room = col - 38;
+        if (!backBtn.classList.contains('icon-only') && label.scrollWidth) natural = label.scrollWidth; // hidden when icon-only
+        backBtn.classList.toggle('icon-only', natural > room && room < 48);
+      };
+      const ro = new ResizeObserver(() => requestAnimationFrame(fit));
+      ro.observe(bar); ro.observe(titleEl);
     }
   }
   if (!inPane) ctx.el.append(h('div.banner', icon('offline'), h('span', 'Offline. Your saved library is still here.')));
