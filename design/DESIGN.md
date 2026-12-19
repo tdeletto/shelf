@@ -783,7 +783,7 @@ Error codes appear only as small ink-2 text under the actions, for example "Erro
 4. On phones, never offer "This browser". Show the Spotify-app note only when no phone device is listed.
 5. Artwork is never cropped, overlaid or rounded beyond 4px. The Spotify logo slot and "Open in Spotify" appear on liner footers, Now Playing, setup and About.
 6. Genres browse the whole catalogue (`genre:"…"` search, artists and songs only, 10 per page, "Show more"), and the copy says so.
-7. Search and catalogue lists page 10 at a time with "Show more". There is no infinite scroll against the API.
+7. Search and genre lists load 30 at a time (three requests of 10 in parallel, the tier's per-request cap); an artist's catalogue albums page 10 at a time. Both use "Show more". There is no infinite scroll against the API.
 8. Plain letters in lists only do type-to-jump. Action keys are Shift + letter.
 9. On QUOTA_EXCEEDED, show the calm state and never retry automatically. On other 429s, wait for Retry-After and retry at most 3 times.
 10. The redirect URI (the app's directory URL) is shown in full (wrapping, never truncated) with Copy.

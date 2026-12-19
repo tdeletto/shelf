@@ -34,6 +34,35 @@ export const playlistItems = (id, offset = 0, limit = 50) => request(`/playlists
 export const search = (q, types, offset = 0) =>
   request('/search', { query: { q, type: csv([].concat(types)), limit: 10, offset }, ttl: 10 * MIN });
 
+/** Search pages per "Show more". The tier caps one request at 10, so a page is several requests in parallel. */
+export const SEARCH_PAGES = 3;
+const SEARCH_MAX = 1000; // Spotify's offset ceiling for search
+
+/**
+ * One type, up to SEARCH_PAGES × 10 results from `offset`, merged into one page:
+ * { items, fetched, next, total }, where `fetched` is the raw count (for the next offset)
+ * and `next` is the offset to ask for next, or null at the end.
+ */
+export async function searchPage(q, type, offset = 0) {
+  const offsets = [];
+  for (let i = 0; i < SEARCH_PAGES && offset + i * 10 < SEARCH_MAX; i++) offsets.push(offset + i * 10);
+  const [first, ...rest] = await Promise.all(offsets.map((o, i) =>
+    // A later page failing shouldn't throw away the first one's results.
+    i === 0 ? search(q, type, o) : search(q, type, o).catch(() => null)));
+  const key = `${type}s`;
+  const pages = [first, ...rest].map((r) => r?.[key]).filter(Boolean);
+  let items = [], fetched = 0, more = false;
+  for (const pg of pages) {
+    items = items.concat(pg.items || []);
+    fetched += (pg.items || []).length;
+    more = !!pg.next;
+    if (!pg.next) break; // nothing after this page
+  }
+  if (pages.length < offsets.length) more = false; // a later page failed: stop at what we have
+  const next = more && offset + fetched < SEARCH_MAX ? offset + fetched : null;
+  return { items: items.filter(Boolean), fetched, next, total: pages[0]?.total ?? 0 };
+}
+
 // Player
 const dev = (deviceId) => (deviceId ? { device_id: deviceId } : undefined);
 export const playerState = () => request('/me/player');

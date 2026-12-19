@@ -38,10 +38,9 @@ export function moveTo(name, index) {
   return save(cur);
 }
 
-/** One page (10) of catalog results for a genre. type: 'artist' | 'track'. Max offset 990. */
+/** One page (up to 30, see sp.searchPage) of catalog results for a genre. type: 'artist' | 'track'. */
 export async function browse(name, type, offset = 0) {
   const q = `genre:"${name.toLowerCase().replace(/"/g, '')}"`;
-  const res = await sp.search(q, type, offset);
-  const page = res?.[`${type}s`] || { items: [], total: 0, next: null };
-  return { items: page.items.filter(Boolean), next: page.next && offset + 10 < 1000 ? offset + 10 : null, total: page.total };
+  const { items, next, total } = await sp.searchPage(q, type, offset);
+  return { items, next, total };
 }

@@ -104,9 +104,10 @@ export default function search(ctx) {
     results.replaceChildren(skeleton({ rows: 3, groups: tab === 'all' ? 3 : 1, letter: tab === 'all' }));
     const types = tab === 'all' ? ['artist', 'album', 'track', 'playlist'] : [tab];
     try {
-      const res = await sp.search(q, types, 0);
+      const res = tab === 'all' ? await sp.search(q, types, 0) : null;
+      const one = tab === 'all' ? null : await sp.searchPage(q, tab, 0);
       if (mine !== seq || !alive) return;
-      const pages = Object.fromEntries(types.map((t) => [t, res?.[`${t}s`] || { items: [], next: null }]));
+      const pages = one ? { [tab]: one } : Object.fromEntries(types.map((t) => [t, res?.[`${t}s`] || { items: [], next: null }]));
       const anyHits = types.some((t) => pages[t].items.filter(Boolean).length);
       if (!anyHits) { centered(s.scroll, emptyState({ icon: 'search', title: `Nothing found for “${q}”`, body: 'Check the spelling, or try fewer words.' })); return; }
       if (tab === 'all') {
@@ -120,17 +121,16 @@ export default function search(ctx) {
       } else {
         const items = pages[tab].items.filter(Boolean);
         const list = makeList(tab, items);
-        let offset = items.length;
-        const more = h('button.more-btn', { type: 'button', hidden: !pages[tab].next || offset >= 1000, on: { click: async () => {
+        let next = one.next;
+        const more = h('button.more-btn', { type: 'button', hidden: next == null, on: { click: async () => {
           more.disabled = true;
           try {
-            const r = await sp.search(q, tab, offset);
+            const p = await sp.searchPage(q, tab, next);
             if (mine !== seq) return;
-            const p = r[`${tab}s`];
-            items.push(...p.items.filter(Boolean));
-            offset += p.items.length;
+            items.push(...p.items);
+            next = p.next;
             list.setItems([...items]);
-            more.hidden = !p.next || offset >= 1000;
+            more.hidden = next == null;
           } catch (e) { errorToast(e); }
           more.disabled = false;
         } } }, 'Show more');
