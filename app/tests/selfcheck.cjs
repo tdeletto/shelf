@@ -240,6 +240,100 @@ const toastText = (page) => page.locator('#toasts').innerText();
     assert(/Albums\s*401/.test(await menuText()), 'album count 401');
   });
 
+  // ---------- v1.4 navigation round ----------
+  const scr = '#menu .screen:last-child';
+  const norm = (t) => t.toLowerCase().replace(/\s+-\s+.*$/, '').replace(/\s*\((live|remaster)[^)]*\)/g, '').trim();
+  const rankedTitles = () => page.$$eval(`${scr} .row.ranked .t`, (els) => els.map((e) => e.lastChild.textContent.trim()));
+  let mockIds = null;
+
+  await test('artist page for any artist: Popular top 5 de-duplicated + See all, Discography; unknown id → 404 state', async () => {
+    mockIds = await page.evaluate(() => window.__shelfMock.ids);
+    const s0 = await count(page, /\/search\?q=artist/);
+    await go(page, `#/artist/${mockIds.proArtist}`);
+    await page.waitForFunction((sel) => document.querySelectorAll(`${sel} .row.ranked`).length === 5, scr, { timeout: 8000 });
+    const text = await page.innerText(scr);
+    assert(/The Endless Harbours/.test(text) && /Not in your library/.test(text), 'name + meta');
+    assert(/Ranked by Spotify search/.test(text) && /See all popular songs/.test(text) && /All releases/.test(text), 'sections');
+    assert(!/top tracks/i.test(text), 'never "top tracks"');
+    const t5 = await rankedTitles();
+    assert(new Set(t5.map(norm)).size === 5 && !t5.some((t) => /Remastered|\(Live\)/.test(t)), `dedupe ${t5}`);
+    assert(await page.locator(`${scr} button[aria-label="Follow The Endless Harbours"][aria-pressed="false"]`).count() === 1, 'follow toggle name');
+    assert(await count(page, /\/search\?q=artist/) - s0 === 3, 'one 30-item page of search for Popular');
+    await go(page, `#/artist/${mockIds.unknown}`);
+    await page.waitForFunction((sel) => /Not available/.test(document.querySelector(sel)?.innerText || ''), scr);
+  });
+
+  await test('Popular songs: 30 ranked rows, Show more adds new rows, no duplicate titles', async () => {
+    await go(page, `#/artist/${mockIds.proArtist}`);
+    await page.waitForSelector(`${scr} .row.ranked`);
+    await page.click(`${scr} [role="listitem"]:has-text("See all popular songs") [data-primary]`);
+    await page.waitForFunction((sel) => document.querySelectorAll(`${sel} .row.ranked`).length === 30, scr, { timeout: 8000 });
+    assert(/Back to The Endless Harbours/.test(await page.getAttribute(`${scr} .back`, 'aria-label')), 'back label is the screen it came from');
+    await page.click(`${scr} .more-btn`);
+    await page.waitForFunction((sel) => document.querySelectorAll(`${sel} .row.ranked`).length > 30, scr, { timeout: 8000 });
+    const all = await rankedTitles();
+    assert(new Set(all.map(norm)).size === all.length, 'no duplicates');
+    const name = await page.locator(`${scr} .row.ranked [data-primary]`).first().innerText();
+    assert(/^1,/.test(name.trim()) && /from/.test(name), `row name ${name}`);
+  });
+
+  await test('All releases: tabs, 30 per page + Show more, Add saves, Appears on; old /more hash works', async () => {
+    await go(page, `#/artist/${mockIds.proArtist}/more`);
+    await page.waitForFunction((sel) => document.querySelectorAll(`${sel} [role="listitem"]`).length === 30, scr, { timeout: 8000 });
+    assert(/36 albums · newest first/.test(await page.innerText(scr)), 'count line');
+    await page.click(`${scr} .more-btn`);
+    await page.waitForFunction((sel) => document.querySelectorAll(`${sel} [role="listitem"]`).length === 36, scr);
+    assert(await page.locator(`${scr} .more-btn:visible`).count() === 0, 'no Show more at the end');
+    const a0 = await count(page, /PUT \/me\/library/);
+    const addBtn = page.locator(`${scr} [role="listitem"] button[aria-pressed]`).first();
+    await addBtn.click();
+    await page.waitForTimeout(500);
+    assert(await count(page, /PUT \/me\/library/) === a0 + 1 && await addBtn.getAttribute('aria-pressed') === 'true', 'Add saved the release');
+    await addBtn.click(); await page.waitForTimeout(500); // put the library back
+    await page.click(`${scr} [role="tab"]:has-text("Singles")`);
+    await page.waitForFunction((sel) => /14 singles and EPs/.test(document.querySelector(sel)?.innerText || ''), scr);
+    await page.click(`${scr} [role="tab"]:has-text("Appears on")`);
+    await page.waitForFunction((sel) => document.querySelectorAll(`${sel} [role="listitem"]`).length === 15, scr);
+  });
+
+  await test('Song page: ⋯ Song details; underlined 44px links to artist and album; Play album from track; Add; 404', async () => {
+    await go(page, '#/songs');
+    await page.waitForSelector('#menu [role="option"]');
+    await page.locator('#menu [role="option"]').nth(2).click({ button: 'right' });
+    await page.click('dialog[open] a.act:has-text("Song details")');
+    await page.waitForSelector(`${scr} .l-kicker`);
+    const links = await page.$$eval(`${scr} a.tlink, ${scr} a.alink`, (els) => els.map((e) => ({ h: e.getBoundingClientRect().height, u: getComputedStyle(e).textDecorationLine })));
+    assert(links.length >= 2 && links.every((l) => l.h >= 44 && /underline/.test(l.u)), `links ${JSON.stringify(links)}`);
+    assert(/Back to Songs/.test(await page.getAttribute(`${scr} .back`, 'aria-label')), 'back label');
+    const tog = page.locator(`${scr} .l-actions button[aria-pressed]`);
+    const p0 = await tog.getAttribute('aria-pressed');
+    await tog.click(); await page.waitForTimeout(400);
+    assert(await tog.getAttribute('aria-pressed') !== p0, 'Add toggles');
+    await tog.click(); await page.waitForTimeout(400); // put the library back
+    await page.click(`${scr} .l-actions .btn.solid`);
+    await page.waitForTimeout(800);
+    const st = await page.evaluate(() => window.__shelfMock.state().player);
+    assert(/^spotify:album:/.test(st.contextUri || ''), `plays the album ${JSON.stringify(st.contextUri)}`);
+    await page.click(`${scr} a.alink`);
+    await page.waitForSelector(`${scr} .l-artist a.tlink`);
+    await page.click(`${scr} .l-artist a.tlink`);
+    await page.waitForFunction((sel) => /Popular|In your library/i.test(document.querySelector(sel)?.innerText || ''), scr);
+    await go(page, `#/track/${mockIds.unknown}`);
+    await page.waitForFunction((sel) => /This song isn’t available/.test(document.querySelector(sel)?.innerText || ''), scr);
+  });
+
+  await test('Now Playing title opens the Song page', async () => {
+    await go(page, '#/');
+    await page.click('.npbar-in');
+    await page.waitForSelector('#np-layer .np-title-btn');
+    await page.click('#np-layer .np-title-btn');
+    await page.waitForSelector(`${scr} .l-kicker`);
+    assert(/#\/track\//.test(page.url()), page.url());
+    assert(/Back to Now Playing/.test(await page.getAttribute(`${scr} .back`, 'aria-label')), 'back label Now Playing');
+    await go(page, '#/');
+    await page.waitForTimeout(400);
+  });
+
   await test('incremental sync picks up changes made elsewhere (adds + removal via total check)', async () => {
     await page.evaluate(() => window.__shelfMock.externalChange());
     const before = await count(page, /GET \/me\/tracks/);
