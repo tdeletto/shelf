@@ -32,7 +32,8 @@ export function screen(ctx, opts = {}) {
     ctx.el.append(bar);
     // Back label: ellipsize inside its grid cell; below 48px of label room show the chevron alone.
     if (backBtn && showLabel) {
-      const fit = () => backBtn.classList.toggle('icon-only', left.clientWidth - 30 < 48);
+      // Label room = cell width minus the chevron (20 + 2) and the button padding (4 + 12).
+      const fit = () => backBtn.classList.toggle('icon-only', left.clientWidth - 38 < 48);
       new ResizeObserver(fit).observe(left);
     }
   }

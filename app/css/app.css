@@ -56,7 +56,7 @@ img { display: block; }
 /* top bar */
 .topbar { flex: none; height: var(--bar-h); display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); column-gap: 8px; align-items: center; padding: 0 4px; position: relative; z-index: var(--z-bar); }
 @media (display-mode: standalone) { .topbar { height: calc(var(--bar-h) + env(safe-area-inset-top)); padding-top: env(safe-area-inset-top); } }
-.tb-l { justify-self: start; display: flex; min-width: 0; }
+.tb-l { justify-self: start; display: flex; min-width: 0; max-width: 100%; }
 .tb-r { justify-self: end; display: flex; align-items: center; }
 .tb-t { min-width: 0; font-weight: var(--w-semi); font-size: var(--fs-bar); line-height: var(--lh-bar); text-align: center; max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
@@ -64,7 +64,8 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 .tb-t.fade.on { opacity: 1; }
 .back { display: inline-flex; align-items: center; height: 44px; padding: 0 12px 0 4px; font-size: var(--fs-bar); color: var(--ink); max-width: 100%; min-width: 0; }
 .back.icon-only span { display: none; }
-.back span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.back span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; } /* B-6: shrink and ellipsize, never run under the title */
+.tb-l .back { overflow: hidden; }
 .back .i { margin-right: 2px; }
 .iconbtn { width: 44px; height: 44px; display: inline-grid; place-items: center; border-radius: var(--r-pill); color: var(--ink); position: relative; flex: none; }
 .iconbtn.secondary { color: var(--ink-2); }
@@ -143,11 +144,15 @@ button.link::after, .btn.sm::after { content: ""; position: absolute; left: 0; r
 .l-artist a, .np-artist a { display: inline-block; padding: 10px 0; margin: -10px 0; }
 .np-album a { display: inline-block; padding: 12px 0; margin: -12px 0; }
 /* Text links (§9.20): underline always visible; hit area padded to ≥44 without changing line height */
+/* Above the neighbouring lines, so the padded hit area isn't covered by the next block */
+.tlink, .alink { position: relative; z-index: 1; }
 .tlink { color: var(--ink); text-decoration: underline 1px var(--line-strong); text-underline-offset: 3px; }
 .tlink:hover, .tlink:focus-visible { color: var(--accent-text); text-decoration-color: var(--accent-text); }
 .alink { color: var(--accent-text); text-decoration: underline 1px currentColor; text-underline-offset: 3px; display: inline-block; padding: 12px 0; margin: -12px 0; }
-.song-album .alink { padding: 12px 0; margin: -12px 0; }
-.np-title-btn { font: inherit; color: inherit; letter-spacing: inherit; text-align: inherit; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0; }
+.song-album .alink { line-height: 20px; padding: 12px 0; margin: -12px 0; }
+.np-title:has(.np-title-btn) { overflow: visible; }
+/* 44px target: 30px line + 7px padding above and below, pulled back with negative margins (R6-4) */
+.np-title-btn { display: block; font: inherit; color: inherit; letter-spacing: inherit; text-align: inherit; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 7px 0; margin: -7px 0; }
 .np-title-btn:hover, .np-title-btn:focus-visible { text-decoration: underline 1px; text-underline-offset: 4px; }
 
 /* A–Z index: 28px visible strip, 44px hit area */
