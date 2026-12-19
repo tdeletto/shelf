@@ -62,7 +62,8 @@ img { display: block; }
 h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 .tb-t.fade { opacity: 0; transition: opacity var(--dur-quick) var(--ease-out); }
 .tb-t.fade.on { opacity: 1; }
-.back { display: inline-flex; align-items: center; height: 44px; padding: 0 12px 0 4px; font-size: var(--fs-bar); color: var(--ink); max-width: 100%; min-width: 0; }
+.back { display: inline-flex; align-items: center; height: 44px; padding: 0 8px 0 4px; font-size: var(--fs-bar); color: var(--ink); max-width: 100%; min-width: 0; }
+.back.icon-only { min-width: 44px; justify-content: center; padding: 0; }
 .back.icon-only span { display: none; }
 .back span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; } /* B-6: shrink and ellipsize, never run under the title */
 .tb-l .back { overflow: hidden; }
