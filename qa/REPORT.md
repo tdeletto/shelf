@@ -1,6 +1,67 @@
-**Verdict (round 3): NOT RELEASABLE. One AA failure remains (R3-1): the new Keyboard shortcuts switch is 1.69:1 when Off, against a 3:1 requirement (WCAG 1.4.11). The fix is a single token. Everything else still open is minor or polish.**
+**Verdict (round 4): NOT RELEASABLE. One major regression (R4-1): the Builder removed the global Space play/pause shortcut even with shortcuts On, which contradicts v1.3 and the lead's ruling. Every other round-3 finding is resolved and no AA failures remain.**
 
-# Round 3
+# Round 4
+
+Tested on 2026-12-19 against `main` @ 20360ec (DESIGN v1.3 @ 363b64d), with the same setup as before.
+
+| Suite | Round 4 |
+|---|---|
+| t1 auth/routing | 8/8 |
+| t2 faults | 10/10 |
+| t3 lists | 9/9 |
+| t6 PWA/perf | 9/9 |
+| t7 functional | 14/14 |
+| t8 touch | 6/6 |
+| t9 round 2 | 20/20 |
+| t4 axe, 72 runs | 0 violations |
+| **t5 keyboard** | 16/17. The failure is "Space toggles play/pause" (R4-1). |
+| **t10 round 3** | 19/20. The failure is "Space ruling (On)" (R4-1). |
+| Shots, 5 viewports × 2 themes | 0 console errors |
+
+Logs are in `qa/results/r4-*.log`.
+
+**Test change (t10).** The Shift+N/Q "did nothing when Off" check no longer reads the pane's text. That text now contains the hidden "Now Playing" h1, and the desktop pane shows Now Playing by default, so the old check misread it. The new check looks for real effects from Settings: no route change, no Up next screen, and focus left where it was.
+
+I also added two Space tests that follow the lead's ruling:
+- **On:** Space with focus on no control toggles playback.
+- **On a focused control:** Space activates only that control (it flips the switch and sends no play request), and in a text field it types a space.
+
+## R4-1 · major · Builder · With shortcuts On, Space no longer toggles playback
+
+Commit 3a59027 removed `case ' '` from the global key handler in `main.js`. The `?` sheet now says "Space: Press the focused button".
+
+Repro: start playback, click an empty area so nothing is focused, and press Space. Nothing happens and no play/pause request is sent (t5, t10).
+
+This contradicts DESIGN v1.3 §4.2 ("Space | Play / pause, when focus is not in a text field") and the lead's ruling. It removes a primary documented control for keyboard users.
+
+What still works correctly:
+- With shortcuts Off, Space only activates the focused control.
+- With shortcuts On, Space on a focused button activates that button.
+
+Fix: restore the global case, gated as follows:
+- `shortcutsOn()` is true;
+- focus is not in a text field;
+- focus is not on a button, link, summary, slider or switch.
+
+Also restore the `?` sheet entry "Space: Play or pause".
+
+## Round-3 findings
+
+| ID | Status | Evidence |
+|---|---|---|
+| R3-1 switch Off contrast | **Resolved** | The Off track is `--ink-2`. Contrast is 6.93:1 Off and 5.81:1 On in light, and 6.78:1 Off and 3.13:1 On in dark. See `qa/shots/desktop-light-r4-switch-off.png`. |
+| R3-2 shortcuts Off gaps | **Resolved** | With shortcuts Off, Shift+L on a row does nothing, and Space with nothing focused does nothing. |
+| R3-3 Now Playing focus | **Resolved** | Shift+N focuses play/pause on phone, and on desktop through the new pane button. The hidden h1 "Now Playing" is in place and the track title is now an h2. Esc returns focus to the opener on both, and tapping the bar also focuses play/pause. A hidden heading left over from the outgoing screen is `aria-hidden`. |
+| R3-4 popover Shift+Tab | **Resolved** | Both Tab and Shift+Tab out close the popover, and focus stays on the pill. A re-render inside it doesn't close it. |
+| R3-5 switch name | **Resolved** | The accessible name is "Keyboard shortcuts", with the helper text as its description. |
+
+No other regressions: every round-1, round-2 and round-3 check still passes.
+
+---
+
+# Round 3 (2026-12-19, `main` @ 1ad7a7b)
+
+**Round-3 verdict: NOT RELEASABLE (R3-1).**
 
 Tested on 2026-12-19 against `main` @ 1ad7a7b (DESIGN v1.2 @ 71cdb26), with the same setup as round 2. I checked each ruling against DESIGN v1.2, not against the Builder's notes.
 

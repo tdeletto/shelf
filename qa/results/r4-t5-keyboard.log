@@ -1,0 +1,20 @@
+PASS Keyboard-only: open Albums, drill in, → into pane, Tab to Play, Enter plays (picker if no device) pane starts: Blue
+PASS Enter on a track in the pane plays the album from that track Tab-out after 7 Tabs: popover open=false, focus on DIV "Tracks of Blue"
+FAIL Space toggles play/pause (not when a button has focus) :: space: true true
+PASS Ctrl+→ next, Ctrl+← previous 
+PASS Ctrl+↑/↓ volume ±5 
+PASS Shift+→ seeks +10s 
+PASS S toggles shuffle, R cycles repeat (outside a list) Repeat: off
+PASS O opens picker as popover with focus on heading; Esc closes and restores focus focus on open: H2 "Play on"
+PASS / opens Search with field focused; Esc in field clears, then blurs 
+PASS N shows Now Playing in pane; Q shows Up next; ? opens shortcut sheet 
+PASS L toggles library for the current track (outside lists) with Undo toast 
+PASS Tab order: menu → pane → bar (regions reachable) pane > bar > BODY > A > menu > pane > bar
+PASS Skip link is first Tab stop, visible on focus, jumps to player 
+PASS Live region announces track change (debounced) Now playing: Road Song by The Bright Strangers
+PASS Reduced motion: no transition/animation durations on screens, sheets, bars icon 
+PASS Focus-visible ring on buttons (2px outline) BUTTON.pill-hit[Output: This browser. Change] solid 2px rgb(31, 95, 209) offset 2px shadow none
+PASS Tabbing into a list shows a visible focus indicator (selection) immediately 
+console: []
+
+16/17 passed

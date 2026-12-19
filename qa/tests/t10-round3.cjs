@@ -76,8 +76,13 @@ async function startPlayback(page) {
     await page.keyboard.press('Shift+A'); await page.waitForTimeout(400);
     const dlg = await page.evaluate(() => [...document.querySelectorAll('dialog[open]:not(.closing)')].map((d) => d.innerText.split('\n')[0]));
     const sent = await logSince(page, n0, /shuffle|repeat|library|following|tracks\?ids|albums\?ids|\/me\/player\/devices/);
-    const pane = await page.evaluate(() => document.getElementById('pane').innerText.split('\n')[0]);
-    assert(!sent.length && !dlg.length && !/Up next|Now playing/i.test(pane), JSON.stringify({ u0, url: page.url(), sent, dlg, pane }));
+    assert(!sent.length && !dlg.length, JSON.stringify({ sent, dlg }));
+    // Shift+N / Shift+Q: detect real effects (route change, Up next screen, focus move), not heading text
+    await go(page, '#/settings', 600); await page.evaluate(() => document.activeElement.blur());
+    const before = { url: page.url(), queue: await page.evaluate(() => !!document.querySelector('#pane h1.l-title, #np-layer h1') && /Up next/.test([...document.querySelectorAll('#pane h1, #np-layer h1')].map((h) => h.textContent).join('|'))) };
+    for (const k of ['Shift+N', 'Shift+Q']) { await page.keyboard.press(k); await page.waitForTimeout(500); }
+    const after = { url: page.url(), queue: await page.evaluate(() => /Up next/.test([...document.querySelectorAll('#pane h1, #np-layer h1')].map((h) => h.textContent).join('|'))), focus: await page.evaluate(() => document.activeElement.tagName) };
+    assert(after.url === before.url && after.queue === before.queue && after.focus === 'BODY', JSON.stringify({ before, after }));
   });
 
   await test('R2-1 Off: Space with nothing focused no longer toggles playback (spec §4.2)', async () => {
@@ -126,6 +131,32 @@ async function startPlayback(page) {
 
   // ---------------- R2-2 Now Playing focus (desktop pane) ----------------
   await startPlayback(page);
+  await test('Space ruling (On): Space with focus on no control toggles playback', async () => {
+    await go(page, '#/', 600); await page.evaluate(() => document.activeElement.blur());
+    const p0 = (await P(page)).playing; const n0 = await logLen(page);
+    await page.keyboard.press(' '); await page.waitForTimeout(700);
+    const p1 = (await P(page)).playing; const sent = await logSince(page, n0, /\/me\/player\/(play|pause)/);
+    if (p1 !== p0) { await page.keyboard.press(' '); await page.waitForTimeout(700); }
+    assert(p1 !== p0 && sent.length, `Space with shortcuts On did nothing: playing ${p0}→${p1}, requests ${sent.join(', ') || 'none'}`);
+  });
+
+  await test('Space ruling (On): Space on a focused button activates that button only; in a text field it types', async () => {
+    await go(page, '#/settings', 600);
+    const n0 = await logLen(page);
+    await page.locator('.sort-btn, button:text-is("Clear cached library"), [role="switch"]').first().focus().catch(() => {});
+    const sw = page.locator('[role="switch"]'); await sw.focus();
+    const c0 = await sw.getAttribute('aria-checked');
+    await page.keyboard.press(' '); await page.waitForTimeout(400);
+    const c1 = await sw.getAttribute('aria-checked');
+    await page.keyboard.press(' '); await page.waitForTimeout(400);
+    const play = await logSince(page, n0, /\/me\/player\/(play|pause)/);
+    await go(page, '#/search', 500); await page.locator('#search-input').focus(); await page.keyboard.type('a b'); await page.waitForTimeout(300);
+    const v = await page.inputValue('#search-input');
+    const play2 = await logSince(page, n0, /\/me\/player\/(play|pause)/);
+    await page.fill('#search-input', '');
+    assert(c0 !== c1 && !play.length && v === 'a b' && !play2.length, JSON.stringify({ c0, c1, play, v, play2 }));
+  });
+
   await test('R2-2 desktop: Shift+N focuses play/pause; hidden "Now Playing" heading; Esc/back returns focus to opener', async () => {
     await go(page, '#/albums', 600);
     await page.locator('#menu [role="listbox"]').focus(); await page.waitForTimeout(150);
