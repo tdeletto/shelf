@@ -30,22 +30,26 @@ export function screen(ctx, opts = {}) {
     const left = h('div.tb-l', backBtn);
     bar = h('header.topbar', left, titleEl, h('div.tb-r', extra));
     ctx.el.append(bar);
-    // Back label: ellipsize inside its grid cell; below 48px of label room show the chevron alone.
+    // Back label (R7-2): shown only when the whole label fits in its grid column; if it would be
+    // truncated at all, the button shows the chevron alone. Never a clipped "Alb…". The accessible
+    // name is always "Back to <full name>". The column's width doesn't depend on the label, so
+    // toggling can't oscillate.
     if (backBtn && showLabel) {
-      // Room for the label = the left grid column minus the chevron (20 + 2) and the button padding
-      // (4 + 12). The column's width doesn't depend on the label, so this can't oscillate. A label
-      // that fits is shown whole; one that would be cut to under 48px shows the chevron alone
-      // (R7-2), never a clipped "Alb…". The accessible name is always "Back to <full name>".
       const label = backBtn.querySelector('span');
-      let natural = 0;
+      let natural = 0;  // full label width, measured while it is shown
+      let chrome = 38;  // chevron + padding, measured while the label is shown
       const fit = () => {
+        if (!backBtn.isConnected) return;
+        if (!backBtn.classList.contains('icon-only') && label.scrollWidth) {
+          natural = label.scrollWidth;
+          chrome = backBtn.getBoundingClientRect().width - label.getBoundingClientRect().width;
+        }
         const col = parseFloat(getComputedStyle(bar).gridTemplateColumns) || left.clientWidth;
-        const room = col - 38;
-        if (!backBtn.classList.contains('icon-only') && label.scrollWidth) natural = label.scrollWidth; // hidden when icon-only
-        backBtn.classList.toggle('icon-only', natural > room && room < 48);
+        backBtn.classList.toggle('icon-only', Math.ceil(natural) + Math.ceil(chrome) + 1 > col);
       };
       const ro = new ResizeObserver(() => requestAnimationFrame(fit));
-      ro.observe(bar); ro.observe(titleEl);
+      ro.observe(bar); ro.observe(titleEl); ro.observe(label);
+      document.fonts?.ready.then(() => requestAnimationFrame(fit));
     }
   }
   if (!inPane) ctx.el.append(h('div.banner', icon('offline'), h('span', 'Offline. Your saved library is still here.')));
