@@ -190,12 +190,16 @@ const toastText = (page) => page.locator('#toasts').innerText();
     await page.waitForSelector('#menu [role="option"]');
     await go(page, '#/genres');
     await option('Rock').click();
-    await page.waitForSelector('#menu section [role="listitem"]');
-    const sec = page.locator('#menu section').first();
-    const n1 = await sec.locator('[role="listitem"]').count();
-    await sec.locator('button:has-text("Show more artists")').click();
-    await page.waitForFunction((n) => document.querySelector('#menu section').querySelectorAll('[role="listitem"]').length > n, n1);
-    assert(await count(page, /GET \/search\?q=genre%3A%22rock%22/) >= 2, 'genre search used');
+    await page.waitForSelector('#menu .screen:last-child section [role="listitem"]');
+    await page.waitForTimeout(500);
+    // Results load 30 per page: three parallel requests of 10 (offsets 0/10/20), merged.
+    const offs = await page.evaluate(() => window.__shelfMock.log.filter((l) => /\/search\?q=genre%3A%22rock%22.*type=track/.test(l[1])).map((l) => Number((/offset=(\d+)/.exec(l[1]) || [0, -1])[1])));
+    assert([0, 10, 20].every((o) => offs.includes(o)), `genre search pages 0/10/20: ${offs}`);
+    const songs = page.locator('#menu .screen:last-child section').filter({ has: page.locator('h2', { hasText: 'Songs' }) });
+    const n1 = await songs.locator('[role="listitem"]').count();
+    assert(n1 === 30, `first page shows 30 songs (got ${n1})`);
+    await songs.locator('button:has-text("Show more songs")').click();
+    await page.waitForFunction(() => [...document.querySelectorAll('#menu .screen:last-child section')].find((x) => /Songs/.test(x.querySelector('h2')?.textContent)).querySelectorAll('[role="listitem"]').length > 30);
     for (const name of ['Deep Focus', 'Someone Else']) {
       await go(page, '#/playlists');
       await option(name).click();
