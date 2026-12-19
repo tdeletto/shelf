@@ -142,6 +142,13 @@ button.link::after, .btn.sm::after { content: ""; position: absolute; left: 0; r
 .btn.sm { position: relative; }
 .l-artist a, .np-artist a { display: inline-block; padding: 10px 0; margin: -10px 0; }
 .np-album a { display: inline-block; padding: 12px 0; margin: -12px 0; }
+/* Text links (§9.20): underline always visible; hit area padded to ≥44 without changing line height */
+.tlink { color: var(--ink); text-decoration: underline 1px var(--line-strong); text-underline-offset: 3px; }
+.tlink:hover, .tlink:focus-visible { color: var(--accent-text); text-decoration-color: var(--accent-text); }
+.alink { color: var(--accent-text); text-decoration: underline 1px currentColor; text-underline-offset: 3px; display: inline-block; padding: 12px 0; margin: -12px 0; }
+.song-album .alink { padding: 12px 0; margin: -12px 0; }
+.np-title-btn { font: inherit; color: inherit; letter-spacing: inherit; text-align: inherit; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0; }
+.np-title-btn:hover, .np-title-btn:focus-visible { text-decoration: underline 1px; text-underline-offset: 4px; }
 
 /* A–Z index: 28px visible strip, 44px hit area */
 .az { position: absolute; right: 0; top: var(--bar-h); bottom: 0; width: 44px; display: flex; flex-direction: column; justify-content: center; align-items: flex-end; z-index: var(--z-sticky); touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
@@ -210,6 +217,19 @@ button.link::after, .btn.sm::after { content: ""; position: absolute; left: 0; r
 .l-desc.open .clamp { display: block; }
 .l-meta { font-size: var(--fs-meta); line-height: var(--lh-meta); color: var(--ink-2); margin-top: 8px; }
 .l-actions { display: flex; align-items: center; gap: 8px; margin-top: 20px; }
+.l-kicker { font: var(--w-semi) var(--fs-caps)/var(--lh-caps) var(--font-sans); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--ink-2); margin-top: 20px; }
+.l-kicker + .l-title { margin-top: 4px; }
+.song-cover { width: 200px; }
+.song-album { font-size: 14px; line-height: 20px; color: var(--ink-2); margin-top: 8px; }
+.song-note { font-size: var(--fs-meta); line-height: var(--lh-meta); color: var(--ink-2); margin-top: 12px; }
+.liner-in.song .l-meta, .d-liner.song .l-meta { font-variant-numeric: tabular-nums; }
+.sect-note { font-size: var(--fs-meta); line-height: 18px; color: var(--ink-2); padding: 0 16px 8px; margin-top: -4px; }
+.rel-count { font-size: var(--fs-meta); line-height: var(--lh-meta); color: var(--ink-2); padding: 12px 16px 8px; }
+/* Ranked song row (§9.21) */
+.row.ranked .rank { flex: none; width: 20px; text-align: right; font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.row.ranked + .row::before, .row + .row.ranked::before { left: 44px; }
+.row.ranked.playing .rank { color: var(--playing); }
+.row.sel .rank { color: var(--on-accent-2); }
 .l-actions .grow { flex: 1; }
 .d-head .l-actions .grow { flex: 0 0 8px; }
 .l-actions > .iconbtn:last-child { margin-right: -10px; }
@@ -503,6 +523,8 @@ body:has(#np-layer.open) .toast-host { bottom: calc(env(safe-area-inset-bottom) 
   .d-head .l-actions { margin-top: 20px; }
   .d-liner .tracks { margin-top: 32px; }
   .d-liner.artist .d-head { grid-template-columns: auto 1fr; }
+  .d-liner.song .d-head { grid-template-columns: 200px 1fr; }
+  .d-liner.song .l-kicker { margin-top: 0; }
   .bar { grid-column: 1 / -1; }
   .npbar { display: none; }
   .dbar { display: grid; height: var(--np-h-desktop); grid-template-columns: 1fr minmax(360px, 560px) 1fr; align-items: center; gap: 24px; padding: 0 16px; background: var(--surface); box-shadow: var(--shadow-bar); }

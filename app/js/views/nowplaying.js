@@ -1,7 +1,7 @@
 // Now Playing. Phone/tablet: full screen layer (chevron-down closes, swipe down dismisses).
 // Desktop: right pane with art 360 and the same text stack; transport lives in the bar.
 import { h, icon, setIcon } from '../ui/dom.js';
-import { art, libToggle, trackLib, attribution, emptyState, openInSpotify, spotifyLogo } from '../ui/rows.js';
+import { art, libToggle, trackLib, attribution, emptyState, openInSpotify, spotifyLogo, artistLinks, albumLink } from '../ui/rows.js';
 import { errorToast } from '../ui/toast.js';
 import { time } from '../ui/format.js';
 import { outputPill } from '../ui/pill.js';
@@ -82,11 +82,12 @@ export default function nowPlaying(ctx) {
     if (it.id !== lastId) {
       lastId = it.id;
       artEl.replaceChildren(it.album?.imgL || it.album?.img ? art(it.album.imgL || it.album.img, { cls: 'np-img', label: `Artwork: ${it.album?.name || it.name}` }) : '');
-      title.textContent = it.name;
+      // The title is a button to the Song page (§2.4.1).
+      title.replaceChildren(it.id ? h('button.np-title-btn', { type: 'button', on: { click: () => router.navigate(`#/track/${it.id}`) } }, it.name) : it.name);
       title.title = it.name;
-      artistEl.replaceChildren(...it.artists.flatMap((a, i) => [i ? ', ' : '', a.id ? h('a', { href: `#/artist/${a.id}` }, a.name) : a.name]));
+      artistEl.replaceChildren(...artistLinks(it.artists));
       const al = it.album?.id ? library.getAlbum(it.album.id) : null;
-      albumEl.replaceChildren(it.album?.id ? h('a', { href: `#/album/${it.album.id}` }, it.album.name) : it.album?.name || '', al?.year ? ` · ${al.year}` : '');
+      albumEl.replaceChildren(it.album?.id ? albumLink(it.album.id, it.album.name) : it.album?.name || '', al?.year ? ` · ${al.year}` : '');
       libSlot.replaceChildren(it.id ? libToggle({ ...trackLib(trackForLibrary(it)), name: it.name }) : '');
       openSp.replaceChildren(spotifyLogo(), openInSpotify(it.uri));
     }

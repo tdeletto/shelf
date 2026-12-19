@@ -1,6 +1,6 @@
 // Shared pieces: artwork, Spotify attribution, library toggles, row descriptors for lists,
 // ⋯ menus, and the empty / error states with the copy from the design spec (§10).
-import { h, icon } from './dom.js';
+import { h, icon, bars } from './dom.js';
 import { names, plural } from './format.js';
 import { actionSheet } from './sheet.js';
 import { toast, errorToast } from './toast.js';
@@ -59,14 +59,14 @@ export async function toggleWithToast(isOn, set, after) {
   } catch (e) { errorToast(e); after?.(); }
 }
 /** Icon toggle: add-circle (ink-2) ↔ in-library (accent-text). variant: 'add' (rows) | 'lib'. */
-export function libToggle({ isOn, set, variant = 'lib', name = '' }) {
+export function libToggle({ isOn, set, variant = 'lib', name = '', label = '' }) {
   const btn = h('button.iconbtn', { type: 'button', class: variant, tabindex: variant === 'add' ? '-1' : null });
   const paint = () => {
     const on = isOn();
     btn.classList.toggle('on', on);
     btn.setAttribute('aria-pressed', String(on));
     // Constant name; the state is carried by aria-pressed only (announced once).
-    btn.setAttribute('aria-label', `Add ${name || 'this'} to library`);
+    btn.setAttribute('aria-label', label || `Add ${name || 'this'} to library`);
     btn.replaceChildren(icon(on ? 'in-library' : 'add-circle'));
   };
   btn.addEventListener('click', (e) => { e.stopPropagation(); toggleWithToast(isOn, set, paint); });
@@ -89,6 +89,7 @@ export function trackMenu(i) {
   const liked = library.isLiked(i.id);
   const artist = i.artists.find((a) => a.id);
   actionSheet(i.name, [
+    i.id && { label: 'Song details', icon: 'song', href: `#/track/${i.id}` },
     i.albumId && { label: 'Go to album', icon: 'album', href: `#/album/${i.albumId}` },
     artist && { label: 'Go to artist', icon: 'artist', href: `#/artist/${artist.id}` },
     { label: 'Add to queue', icon: 'queue', fn: () => player.addToQueue(i.uri).then(() => toast('Added to queue')).catch(errorToast) },
@@ -96,6 +97,17 @@ export function trackMenu(i) {
     { label: 'Open in Spotify', icon: 'external', href: library.openUrl(i.uri), external: true },
   ]);
 }
+
+// ---------- text links (§9.20): always underlined, 44px tall hit area ----------
+/** Each artist its own link, separated by ", " and " & " before the last. */
+export function artistLinks(artists = []) {
+  const list = artists.filter((a) => a?.name);
+  return list.flatMap((a, i) => [
+    i === 0 ? null : i === list.length - 1 ? ' & ' : ', ',
+    a.id ? h('a.tlink', { href: `#/artist/${a.id}` }, a.name) : a.name,
+  ]);
+}
+export const albumLink = (id, label) => (id ? h('a.alink', { href: `#/album/${id}` }, label) : label);
 
 // ---------- row descriptors (for listbox) ----------
 export function songDesc(t, { play, sub, lib = false } = {}) {
@@ -108,6 +120,27 @@ export function songDesc(t, { play, sub, lib = false } = {}) {
     menu: () => trackMenu(i),
     lib: libKey(l),
     render: () => rowEl({ title: i.name, sub: sub ?? [names(i.artists), i.albumName].filter(Boolean).join(' · '), chevron: false, playing, extra: lib ? libToggle({ ...l, variant: 'add', name: i.name }) : null }),
+  };
+}
+/** Ranked song row (§9.21): rank, title, "Album · year", Add toggle. Name: "1, Title, from Album, 1979". */
+export function rankedDesc(t, rank, { play } = {}) {
+  const i = trackInfo(t);
+  const playing = isPlayingTrack(i.id);
+  const l = trackLib(i);
+  const year = (t.album?.release_date || '').slice(0, 4);
+  return {
+    play: () => play(i),
+    pane: i.albumId ? `#/album/${i.albumId}?track=${i.id}` : null,
+    menu: () => trackMenu(i),
+    lib: libKey(l),
+    render: () => h('div.row.ranked', { class: playing ? 'playing' : '' },
+      h('span.rank', { 'aria-hidden': 'true' }, String(rank)),
+      h('div.txt',
+        h('div.t', h('span.vh', `${rank}, `), i.name),
+        h('div.s', i.albumName ? [h('span.vh', ', from '), i.albumName] : null, year ? [h('span', { 'aria-hidden': 'true' }, ' · '), h('span.vh', ', '), year] : null),
+        playing ? h('span.vh', ', now playing') : null),
+      playing ? bars() : null,
+      libToggle({ ...l, variant: 'add', name: i.name })),
   };
 }
 export function albumDesc(a, { sub, lib = false } = {}) {

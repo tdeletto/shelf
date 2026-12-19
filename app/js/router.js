@@ -43,14 +43,17 @@ export const isPaneHref = (hash) => { const m = match(hash); return m.route.area
 export const current = () => ({ menu: slots.menu?.hash || '', pane: slots.pane?.hash || '', layer: slots.layer?.hash || '' });
 export const backOf = (hash) => { const m = match(hash); return m.route.back(m.params); };
 
-export function setTitle(text) { document.title = text ? `${text} · Shelf` : 'Shelf'; }
+let pageTitle = '';
+export function setTitle(text) { pageTitle = text || ''; document.title = text ? `${text} · Shelf` : 'Shelf'; }
+// Phone back label: the screen it came from (DESIGN §2.4.1), kept in the history entry.
+const fromHere = () => ({ label: pageTitle || 'Music', hash: location.hash || '#/' });
 
 // ---- navigation ----
 export function navigate(hash, { replace = false } = {}) {
   if (!hash.startsWith('#')) hash = `#${hash}`;
   if (hash === location.hash && !replace) return;
-  if (replace) history.replaceState({ d: depth }, '', hash);
-  else { depth += 1; history.pushState({ d: depth }, '', hash); }
+  if (replace) history.replaceState({ d: depth, from: history.state?.from }, '', hash);
+  else { const from = fromHere(); depth += 1; history.pushState({ d: depth, from }, '', hash); }
   render(replace ? null : 'fwd');
 }
 export const go = (hash) => navigate(hash);
@@ -145,7 +148,7 @@ async function show(slotName, m, dir) {
   const ctx = {
     el, slot: slotName, area: m.route.area, params: m.params, query: m.query, hash: m.hash, path: m.path,
     desktop: isDesktop(), isBack, memo: isBack || dir === null ? memoFor(m.hash) : {},
-    back: m.route.back(m.params),
+    back: (!isDesktop() && history.state?.from?.label && history.state.from.hash !== m.hash ? history.state.from : null) || m.route.back(m.params),
     onSave: (fn) => { slot.save = fn; },
     alive: () => slots[slotName] === slot,
   };
@@ -190,6 +193,7 @@ function openLayer(open) {
 async function render(dir = null) {
   const seq = ++renderSeq;
   const layerWasOpen = !!outlets.layer?.classList.contains('open');
+  const menuBefore = slots.menu?.hash;
   const focusedBefore = notBody(document.activeElement);
   let hash = location.hash || '#/';
   let m = match(hash);
@@ -250,7 +254,8 @@ async function render(dir = null) {
     return;
   }
   // Closing the phone layer returns focus to what opened it (once the app behind is no longer inert).
-  if (!desk && area !== 'np' && layerWasOpen && npOpener) {
+  if (!desk && area !== 'np' && layerWasOpen && m.hash !== menuBefore) npOpener = null; // left for a new screen
+  if (!desk && area !== 'np' && layerWasOpen && npOpener && m.hash === menuBefore) {
     const o = npOpener;
     npOpener = null;
     requestAnimationFrame(() => requestAnimationFrame(() => {

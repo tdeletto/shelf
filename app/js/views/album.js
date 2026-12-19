@@ -3,7 +3,7 @@
 import { h, icon } from '../ui/dom.js';
 import { names, plural, longTime } from '../ui/format.js';
 import { errorToast } from '../ui/toast.js';
-import { libToggle, albumLib, albumMenu, attribution, errorState, centered } from '../ui/rows.js';
+import { libToggle, albumLib, albumMenu, attribution, errorState, centered, artistLinks } from '../ui/rows.js';
 import { linerScreen, linerHead, coverEl, playButtons, trackList, skeletonTracks, fadeTitleOn, releasedLine, copyrightLines } from './liner.js';
 import { hintOf, shuffled, onPlayingChange } from './common.js';
 import * as library from '../library.js';
@@ -47,7 +47,7 @@ export default function album(ctx) {
     const head = linerHead(ctx, {
       cover: coverEl(a.imgL || a.img, a.name),
       title: a.name,
-      artistLine: h('p.l-artist', a.artists.flatMap((ar, i) => [i ? ', ' : '', ar.id ? h('a', { href: `#/artist/${ar.id}` }, ar.name) : ar.name])),
+      artistLine: h('p.l-artist', artistLinks(a.artists)),
       meta,
       actions: h('div.l-actions',
         playButtons({

@@ -55,7 +55,11 @@ router.route('/search', v('search'), { back: music });
 router.route('/settings', v('settings'), { back: music });
 router.route('/artist/:id', v('artist'), { area: 'pane', back: () => ({ label: 'Artists', hash: '#/artists' }) });
 router.route('/artist/:id/songs', v('artist-songs'), { area: 'pane', back: (p) => ({ label: library.getArtist(p.id)?.name || 'Artist', hash: `#/artist/${p.id}` }) });
-router.route('/artist/:id/more', v('artist-more'), { area: 'pane', back: (p) => ({ label: library.getArtist(p.id)?.name || 'Artist', hash: `#/artist/${p.id}` }) });
+const artistBack = (p) => ({ label: library.getArtist(p.id)?.name || 'Artist', hash: `#/artist/${p.id}` });
+router.route('/artist/:id/releases', v('artist-releases'), { area: 'pane', back: artistBack });
+router.route('/artist/:id/more', v('artist-releases'), { area: 'pane', back: artistBack }); // old hash (v1.3 "More on Spotify")
+router.route('/artist/:id/popular', v('artist-popular'), { area: 'pane', back: artistBack });
+router.route('/track/:id', v('song'), { area: 'pane', back: () => ({ label: 'Songs', hash: '#/songs' }) });
 router.route('/album/:id', v('album'), { area: 'pane', back: () => ({ label: 'Albums', hash: '#/albums' }) });
 router.route('/playlist/:id', v('playlist'), { area: 'pane', back: () => ({ label: 'Playlists', hash: '#/playlists' }) });
 router.route('/now', v('nowplaying'), { area: 'np', back: music });

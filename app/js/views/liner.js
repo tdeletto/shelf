@@ -31,9 +31,9 @@ export function fadeTitleOn(scroll, titleEl, h1) {
 }
 
 /** Liner header. desktop pane: grid cover 240 | text, bottom-aligned. */
-export function linerHead(ctx, { cover, title, artistLine, desc, meta, actions }) {
+export function linerHead(ctx, { cover, kicker, title, artistLine, desc, meta, actions }) {
   const h1 = h('h1.l-title', { tabindex: '-1', title }, title);
-  const text = [h1, artistLine, desc, meta ? h('p.l-meta', meta) : null, actions];
+  const text = [kicker ? h('p.l-kicker', kicker) : null, h1, artistLine, desc, meta ? h('p.l-meta', meta) : null, actions];
   if (ctx.desktop && ctx.slot === 'pane') return { el: h('div.d-head', cover, h('div.d-head-t', text)), h1 };
   return { el: h('div.l-headwrap', cover, text), h1 };
 }
