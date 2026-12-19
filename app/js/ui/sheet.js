@@ -6,6 +6,9 @@ import { h, icon } from './dom.js';
 let seq = 0;
 export const isDesktop = () => matchMedia('(min-width: 1024px)').matches;
 
+/** Time the desktop popover was last closed by pressing an output pill (see outside()). */
+export const lastPillClose = { at: -1e9 };
+
 export function openSheet({ title, content, onClose, className = '', popover = false, headExtra = null }) {
   const id = `sheet-h-${++seq}`;
   const opener = document.activeElement;
@@ -51,7 +54,8 @@ export function openSheet({ title, content, onClose, className = '', popover = f
     dlg.addEventListener('keydown', (e) => { tabbing = e.key === 'Tab'; setTimeout(() => { tabbing = false; }); });
     dlg.addEventListener('focusout', (e) => {
       const to = e.relatedTarget;
-      if (to) { if (!dlg.contains(to) && !to.closest?.('.pill-hit')) closeNoReturn(); return; }
+      // Tab or Shift+Tab out (including back to the pill) closes it, without moving focus again.
+      if (to) { if (!dlg.contains(to)) closeNoReturn(); return; }
       // Focus went nowhere: close only if Tab took it out (past the last control), not when the
       // content re-rendered under it.
       if (!tabbing) return;
@@ -65,8 +69,11 @@ export function openSheet({ title, content, onClose, className = '', popover = f
   }
   function closeNoReturn() { returnFocus = false; close(); }
   function outside(e) {
-    if (dlg.contains(e.target) || e.target.closest?.('.pill-hit')) return;
-    close();
+    if (dlg.contains(e.target)) return;
+    // A press on the pill closes the popover here; the pill's click then sees it was just closed
+    // and doesn't reopen it, so the pill toggles.
+    if (e.target.closest?.('.pill-hit')) lastPillClose.at = performance.now();
+    closeNoReturn();
   }
 
   // Swipe down to dismiss (sheet only).

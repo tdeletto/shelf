@@ -2,7 +2,7 @@
 // Spotify Connect devices plus "This browser" (desktop only, once the Web Playback SDK is ready).
 // Polls only while open. Tapping a row transfers playback; the sheet stays open meanwhile.
 import { h, icon } from '../ui/dom.js';
-import { openSheet } from '../ui/sheet.js';
+import { openSheet, lastPillClose } from '../ui/sheet.js';
 import { errorToast } from '../ui/toast.js';
 import { emptyState } from '../ui/rows.js';
 import { deviceIcon, setSwitching } from '../ui/pill.js';
@@ -32,7 +32,8 @@ export function typeLine(d) {
 
 /** pending: { run(deviceId), message } when a command is waiting for a device. */
 export function openDevicePicker(pending) {
-  if (open) { if (pending) open.pending = pending; return; }
+  if (open) { if (pending) open.pending = pending; else open.close?.(); return; } // pill toggles it closed
+  if (!pending && performance.now() - lastPillClose.at < 500) return; // just closed by pressing the pill
   const desktop = router.isDesktop();
   const note = h('p.note', { hidden: true }, 'Phones and tablets play through the Spotify app. Open it once and this device appears here. ', h('a.link', { href: 'spotify:', rel: 'noopener' }, 'Open Spotify'));
   const pendingNote = h('p.note', { hidden: !pending }, 'Choose where to play. Nothing is playing right now, so Shelf needs a device.');
@@ -46,6 +47,7 @@ export function openDevicePicker(pending) {
     content: [pendingNote, note, listEl, hint],
     onClose: () => { state.stop?.(); open = null; },
   });
+  state.close = sheet.close;
 
   async function pick(d, row) {
     if (state.busy) return;
