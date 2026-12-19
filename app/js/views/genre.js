@@ -25,10 +25,12 @@ export default function genre(ctx) {
     const more = h('button.more-btn', { type: 'button', hidden: true, on: { click: () => load() } }, moreLabel);
     const sec = h('section', { hidden: false }, h('h2.sect', title), list.el, status, more);
     let offset = 0;
+    let total = null;
     async function load() {
       more.disabled = true;
       try {
-        const page = await genres.browse(name, type, offset);
+        const page = await genres.browse(name, type, offset, total);
+        total = page.total;
         if (!alive) return;
         items.push(...page.items);
         list.setItems([...items]);

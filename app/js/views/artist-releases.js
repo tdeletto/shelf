@@ -50,6 +50,7 @@ export default function artistReleases(ctx) {
   };
 
   function paintTabs() {
+    const hadFocus = tabs.contains(document.activeElement);
     const visible = TABS.filter(([g]) => g === tab || state[g].total !== 0);
     tabs.replaceChildren(...visible.map(([g, label]) => {
       const b = h('button', {
@@ -59,6 +60,8 @@ export default function artistReleases(ctx) {
       return b;
     }));
     panel.setAttribute('aria-labelledby', `rel-tab-${tab}`);
+    // Repaints replace the buttons: keep focus on the selected tab (R6-2).
+    if (hadFocus) tabs.querySelector('[aria-selected="true"]')?.focus({ preventScroll: true });
     tabs.querySelector('[aria-selected="true"]')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
   }
   // Arrow keys move between tabs (automatic activation).
@@ -108,7 +111,7 @@ export default function artistReleases(ctx) {
     if (st.busy || st.next == null) return;
     st.busy = true; more.disabled = true;
     try {
-      const page = await sp.artistReleasesPage(id, g, st.next);
+      const page = await sp.artistReleasesPage(id, g, st.next, st.total);
       if (!alive) return;
       st.items.push(...page.items);
       st.next = page.next;

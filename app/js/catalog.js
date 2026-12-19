@@ -20,14 +20,30 @@ export function artistInfo(id) {
   };
 }
 
-/** Title without version tags, so re-releases collapse: "Song - Remastered 2011", "Song (Live)". */
+// Version keywords (R6-3): only segments naming a version of the same recording are stripped.
+const VERSION = /\b(re-?master(ed)?|live|mono|stereo|demo|version|edit|re-?mix|mix|acoustic|single|deluxe|anniversary|bonus|re-?recorded)\b/i;
+// Titles that many different records share; these only merge within one album.
+const GENERIC = new Set(['intro', 'outro', 'interlude', 'untitled', 'prelude', 'skit', 'reprise', 'overture', 'instrumental', 'hidden track', 'bonus track', 'introduction', 'coda', 'theme']);
+
+/**
+ * Title without version tags, so re-releases collapse: "Song - Remastered 2011", "Song (Live)",
+ * "Song [2019 Mix]", "Song (Taylor's Version)". Keeps "Part II", "(Take 2)" and any other suffix
+ * without a version keyword.
+ */
 export function normTitle(name = '') {
-  return name
-    .toLowerCase()
-    .replace(/\s+-\s+.*$/, '') // " - Remastered 2011", " - Live at …", " - Single Version"
-    .replace(/\s*[([][^)\]]*(remaster|live|version|edit|mix|mono|stereo|demo|acoustic|deluxe|session|take|re-?record)[^)\]]*[)\]]/g, '')
-    .replace(/[^\p{L}\p{N}]+/gu, ' ')
-    .trim();
+  let t = name.trim();
+  for (let k = 0; k < 4; k++) {
+    const before = t;
+    t = t.replace(/\s*[([]([^()[\]]*)[)\]]\s*$/, (m, inner) => (VERSION.test(inner) ? '' : m));
+    t = t.replace(/\s+[-–—]\s+([^-–—]*)$/, (m, tail) => (VERSION.test(tail) ? '' : m));
+    if (t === before) break;
+  }
+  return t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+}
+/** De-duplication key for Popular: the normalised title, plus the album for generic titles. */
+export function dedupeKey(track) {
+  const n = normTitle(track?.name || '');
+  return GENERIC.has(n.replace(/\s+\d+$/, '')) ? `${n}|${track?.album?.id || ''}` : n;
 }
 
 const POP_MAX = 1000; // search offset ceiling
@@ -41,7 +57,7 @@ const cache = new Map(); // artist id -> { items, keys, next }
  */
 export async function popular(artist, want = 30) {
   let st = cache.get(artist.id);
-  if (!st) { st = { items: [], keys: new Set(), next: 0, name: artist.name }; cache.set(artist.id, st); }
+  if (!st) { st = { items: [], keys: new Set(), next: 0, total: null, name: artist.name }; cache.set(artist.id, st); }
   if (st.items.length >= want || st.next == null) return st;
   if (st.pending) { await st.pending; return popular(artist, want); }
   const name = (artist.name || '').replace(/"/g, '');
@@ -49,11 +65,12 @@ export async function popular(artist, want = 30) {
     let rounds = 0;
     const before = st.items.length;
     while (st.next != null && st.items.length < want && rounds < ROUNDS) {
-      const page = await sp.searchPage(`artist:"${name}"`, 'track', st.next, { long: true });
+      const page = await sp.searchPage(`artist:"${name}"`, 'track', st.next, { long: true, total: st.total });
+      st.total = page.total;
       rounds += 1;
       for (const t of page.items) {
         if (!t?.id || !(t.artists || []).some((a) => a.id === artist.id)) continue;
-        const key = normTitle(t.name);
+        const key = dedupeKey(t);
         if (!key || st.keys.has(key)) continue;
         st.keys.add(key);
         st.items.push(t);

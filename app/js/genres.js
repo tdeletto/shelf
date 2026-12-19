@@ -39,8 +39,8 @@ export function moveTo(name, index) {
 }
 
 /** One page (up to 30, see sp.searchPage) of catalog results for a genre. type: 'artist' | 'track'. */
-export async function browse(name, type, offset = 0) {
+export async function browse(name, type, offset = 0, total = null) {
   const q = `genre:"${name.toLowerCase().replace(/"/g, '')}"`;
-  const { items, next, total } = await sp.searchPage(q, type, offset);
-  return { items, next, total };
+  const page = await sp.searchPage(q, type, offset, { total });
+  return { items: page.items, next: page.next, total: page.total };
 }

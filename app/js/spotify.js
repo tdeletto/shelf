@@ -45,9 +45,12 @@ const SEARCH_MAX = 1000; // Spotify's offset ceiling for search
  * and `next` is the offset to ask for next, or null at the end.
  * get(offset) returns a paging object ({ items, next, total }) for 10 items at that offset.
  */
-async function parallelPage(get, offset, max = Infinity) {
+async function parallelPage(get, offset, max = Infinity, total = null) {
+  // Never ask past the ceiling, or past a total the previous page already told us (R6-5).
+  const end = total != null ? Math.min(max, total) : max;
   const offsets = [];
-  for (let i = 0; i < SEARCH_PAGES && offset + i * 10 < max; i++) offsets.push(offset + i * 10);
+  for (let i = 0; i < SEARCH_PAGES && offset + i * 10 < end; i++) offsets.push(offset + i * 10);
+  if (!offsets.length) return { items: [], fetched: 0, next: null, total: total ?? 0 };
   // A later page failing shouldn't throw away the first one's results.
   const pages = (await Promise.all(offsets.map((o, i) => (i === 0 ? get(o) : get(o).catch(() => null))))).filter(Boolean);
   let items = [], fetched = 0, more = false;
@@ -58,17 +61,18 @@ async function parallelPage(get, offset, max = Infinity) {
     if (!pg.next) break; // nothing after this page
   }
   if (pages.length < offsets.length) more = false; // a later page failed: stop at what we have
-  const next = more && offset + fetched < max ? offset + fetched : null;
-  return { items: items.filter(Boolean), fetched, next, total: pages[0]?.total ?? 0 };
+  const tot = pages[0]?.total ?? total ?? 0;
+  const next = more && offset + fetched < Math.min(max, tot || Infinity) ? offset + fetched : null;
+  return { items: items.filter(Boolean), fetched, next, total: tot };
 }
 
 /** One search type, 30 per page (see parallelPage). */
-export const searchPage = (q, type, offset = 0, opts) =>
-  parallelPage((o) => search(q, type, o, opts).then((r) => r?.[`${type}s`]), offset, SEARCH_MAX);
+export const searchPage = (q, type, offset = 0, opts = {}) =>
+  parallelPage((o) => search(q, type, o, opts).then((r) => r?.[`${type}s`]), offset, SEARCH_MAX, opts.total ?? null);
 
 /** An artist's releases of one include_groups value, 30 per page, newest first (the API's order). */
-export const artistReleasesPage = (id, group, offset = 0) =>
-  parallelPage((o) => artistAlbums(id, o, group), offset);
+export const artistReleasesPage = (id, group, offset = 0, total = null) =>
+  parallelPage((o) => artistAlbums(id, o, group), offset, Infinity, total);
 
 // Player
 const dev = (deviceId) => (deviceId ? { device_id: deviceId } : undefined);

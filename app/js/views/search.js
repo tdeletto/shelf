@@ -122,13 +122,15 @@ export default function search(ctx) {
         const items = pages[tab].items.filter(Boolean);
         const list = makeList(tab, items);
         let next = one.next;
+        let total = one.total;
         const more = h('button.more-btn', { type: 'button', hidden: next == null, on: { click: async () => {
           more.disabled = true;
           try {
-            const p = await sp.searchPage(q, tab, next);
+            const p = await sp.searchPage(q, tab, next, { total });
             if (mine !== seq) return;
             items.push(...p.items);
             next = p.next;
+            total = p.total;
             list.setItems([...items]);
             more.hidden = next == null;
           } catch (e) { errorToast(e); }
