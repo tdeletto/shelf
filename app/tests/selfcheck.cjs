@@ -64,8 +64,10 @@ const toastText = (page) => page.locator('#toasts').innerText();
     assert(p.get('client_id') === 'abcdefabcdefabcdefabcdefabcdef12', 'client_id');
     assert(p.get('state')?.length >= 16, 'state');
     const scopes = p.get('scope').split(' ');
-    for (const s of ['user-library-read', 'user-library-modify', 'user-follow-read', 'user-follow-modify', 'playlist-read-private', 'user-read-playback-state', 'user-modify-playback-state', 'streaming']) assert(scopes.includes(s), `scope ${s}`);
-    assert(!scopes.includes('user-read-private') && !scopes.includes('user-read-email'), 'no unneeded user scopes');
+    // user-read-email and user-read-private: the Web Playback SDK rejects a token without them.
+    const want = ['user-library-read', 'user-library-modify', 'user-follow-read', 'user-follow-modify', 'playlist-read-private', 'playlist-read-collaborative', 'user-read-playback-state', 'user-modify-playback-state', 'streaming', 'user-read-email', 'user-read-private'];
+    for (const s of want) assert(scopes.includes(s), `scope ${s}`);
+    assert(scopes.length === want.length, `only the scopes Shelf needs: ${scopes}`);
     await ctx.close();
   });
 
@@ -231,6 +233,11 @@ const toastText = (page) => page.locator('#toasts').innerText();
     assert(await page.evaluate(() => document.activeElement?.id === 'search-input'), 'search focused');
     await page.keyboard.type('light');
     await page.waitForSelector('#menu section [role="listitem"]');
+    await page.locator('[role="tab"][aria-selected="true"]').focus();
+    await page.keyboard.press('ArrowRight'); await page.waitForTimeout(300);
+    assert(await page.evaluate(() => document.activeElement?.getAttribute('role') === 'tab' && document.activeElement.textContent === 'Artists' && document.activeElement.tabIndex === 0), 'search tabs: → selects and keeps focus');
+    await page.keyboard.press('End'); await page.keyboard.press('Home'); await page.waitForTimeout(300);
+    assert(await page.evaluate(() => document.activeElement?.textContent === 'All' && location.hash.startsWith('#/search')), 'Home → All, still on Search');
     await page.click('[role="tab"]:has-text("Albums")');
     await page.waitForSelector('#menu [role="listitem"] button[aria-pressed="false"]');
     await page.locator('#menu [role="listitem"] button[aria-pressed="false"]').first().click();
@@ -506,6 +513,37 @@ const toastText = (page) => page.locator('#toasts').innerText();
     const after = await count(dp, /GET \/me\/player$/);
     assert(after === before, `polling while SDK active (${before} -> ${after})`);
     assert(await dp.evaluate(() => navigator.mediaSession?.metadata?.title?.length > 0), 'media session metadata');
+  });
+  await test('desktop: browser-player sign-in error shows the SDK message in full with Reconnect', async () => {
+    await dp.evaluate(() => window.__shelfMock.dropScopes(['user-read-email', 'user-read-private'], { serverOnly: true }));
+    await go(dp, '#/settings');
+    const box = dp.locator('input[aria-label="Play in this browser"]');
+    await box.waitFor();
+    await box.uncheck(); await dp.waitForTimeout(200); await box.check();
+    await dp.waitForFunction(() => /Invalid token scopes/.test(document.getElementById('sdk-status')?.textContent || ''), null, { timeout: 5000 });
+    const st = await dp.$eval('#sdk-status', (e) => ({ t: e.textContent, ws: getComputedStyle(e).whiteSpace, cut: e.scrollWidth > e.clientWidth + 1 }));
+    assert(/Couldn’t sign the browser player in \(Invalid token scopes\)\. Reconnect Spotify, and check that Web Playback SDK is ticked/.test(st.t) && st.ws !== 'nowrap' && !st.cut, JSON.stringify(st));
+    assert(await dp.locator('.btn-sdk-reconnect:visible').count() === 1, 'Reconnect next to the status');
+  });
+
+  await test('desktop: an older grant without the SDK scopes → SDK not started, one-time prompt, Reconnect restores the player', async () => {
+    await dp.evaluate(() => window.__shelfMock.dropScopes(['user-read-email', 'user-read-private']));
+    await dp.reload();
+    await dp.waitForFunction(() => /one more permission/.test(document.getElementById('toasts')?.innerText || ''), null, { timeout: 8000 });
+    assert(await dp.locator('#toasts button:has-text("Reconnect Spotify")').count() === 1, 'prompt has Reconnect');
+    assert(await dp.evaluate(() => !/Shelf \(this browser\)/.test(JSON.stringify(window.__shelfMock.state().devices || ''))), 'SDK not started');
+    await dp.reload();
+    await dp.waitForTimeout(1500);
+    assert(!/one more permission/.test(await dp.innerText('#toasts').catch(() => '')), 'prompt shown once only');
+    await go(dp, '#/settings');
+    await dp.waitForSelector('.btn-sdk-reconnect:visible');
+    assert(/one more permission/.test(await dp.textContent('#sdk-status')), 'status explains');
+    await dp.click('.btn-sdk-reconnect');
+    await dp.waitForSelector('#mock-agree');
+    assert(/user-read-email/.test(await dp.innerText('.authorize-url')), 'authorize asks for the SDK scopes');
+    await dp.click('#mock-agree');
+    await dp.waitForURL(/#\/settings$/);
+    await dp.waitForFunction(() => /Ready/.test(document.getElementById('sdk-status')?.textContent || ''), null, { timeout: 8000 });
   });
   await dctx.close();
 
