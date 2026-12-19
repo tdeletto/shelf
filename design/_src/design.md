@@ -1,4 +1,4 @@
-# Shelf design spec v1.2: "Menu with Liner pages"
+# Shelf design spec v1.3: "Menu with Liner pages"
 
 Files in `/home/user/shelf/design/`:
 
@@ -15,6 +15,12 @@ Files in `/home/user/shelf/design/`:
 Artwork in the reference is placeholder. The dashed "Spotify logo" box marks where the official logo asset goes.
 
 ---
+
+## Changes in v1.3 (QA round 3)
+
+- The switch Off track is `--ink-2` (6.93:1 light, 6.78:1 dark); it was `--line-strong`, which failed 1.4.11. Spec in §9.19, ratios in §6.
+- Opening Now Playing by any route focuses play/pause.
+- The switch's name is "Keyboard shortcuts", with the helper text as its description.
 
 ## Changes in v1.2 (QA round 2)
 
@@ -190,7 +196,7 @@ The Personal tier has no artist genres, so genres cannot group the library. Inst
 
 **Phone: full screen.** It slides up from the bar and is closed by the chevron-down button or a swipe down.
 
-**Focus (R2-2):** opening Now Playing by the Shift+N shortcut or from the keyboard moves focus to the play/pause button. Its region has a visually hidden heading "Now Playing" that screen readers announce first. On close, focus returns to the element that opened it. On desktop, the same happens in the pane.
+**Focus (R2-2):** opening Now Playing by any route (Shift+N, Enter, or a tap on the bar or the Home row) moves focus to the play/pause button, on phone and desktop. Its region has a visually hidden heading "Now Playing" that screen readers announce first. On close, focus returns to the element that opened it. On desktop, the same happens in the pane.
 
 1. **Top bar:**
    - left: chevron-down button;
@@ -235,7 +241,7 @@ The picker is a **bottom sheet** on phone and tablet, and a **popover** on deskt
 A menu-style screen of cards:
 
 - **Appearance:** a 3-option segmented control, Match system · Light · Dark.
-- **Keyboard (R2-1):** a "Keyboard shortcuts" switch (`role="switch"`), **default On**. Helper text in 14 ink-2: "Single-key shortcuts like Shift+S and /. Turn off if you use speech input or they get in your way." Store it locally. See §4.2.
+- **Keyboard (R2-1):** a "Keyboard shortcuts" switch (`role="switch"`, `aria-checked`), **default On**. Its accessible name is "Keyboard shortcuts", and the helper text is linked as its description with `aria-describedby`. For its look, see §9.19. Helper text in 14 ink-2: "Single-key shortcuts like Shift+S and /. Turn off if you use speech input or they get in your way." Store it locally. See §4.2.
 - **Library:** the row "Last updated" with the value "2 hours ago", then "Refresh library" as an accent text row, then "Clear cached library" (text row, ink).
 - **Account (D-5):** Personal-tier `/me` gives no email or plan, and Shelf doesn't request `user-read-email` or `user-read-private`. The card holds:
   1. A row with a 40px circular avatar: the first profile image if present, unaltered with `object-fit: cover` (profile photos are not cover art). Otherwise the first letter of the name in ink-2 on `--tile`. Then `display_name` (17/500), falling back to "Spotify account", and the subtitle "Signed in to Spotify".
@@ -412,6 +418,8 @@ Every text colour is checked against **both** the ground and the surfaces it can
 | ink / ink-2 on tile #F1EEE8 | 15.76 / 5.98 | redirect URI, segmented control |
 | *Non-text:* ink-3 #8A847A chevrons, unavailable letters | 3.20 / 3.71 | ≥3 ✓ |
 | *Non-text:* focus ring #1F5FD1 | 5.02 / 5.81 | ≥3 ✓ |
+| *Non-text:* switch Off: ink-2 #5F5950 track on surface / white thumb on track | 6.93 / 6.93 | ≥3 ✓ |
+| *Non-text:* switch On: accent #1F5FD1 track on surface / white thumb on track | 5.81 / 5.81 | ≥3 ✓ |
 
 ### 6.2 Dark theme
 
@@ -430,6 +438,8 @@ Every text colour is checked against **both** the ground and the surfaces it can
 | ink / ink-2 on tile #2C2925 | 12.06 / 5.65 | |
 | *Non-text:* ink-3 #6F695F | 3.47 / 3.19 / *2.92* | ≥3 on ground and surface. **Don't use ink-3 on surface-2 (sheets);** use ink-2 there |
 | *Non-text:* focus #7FA6F5 | 7.80 / 7.17 / 6.56 | |
+| *Non-text:* switch Off: ink-2 #A8A196 track on surface / surface #1C1A17 thumb on track | 6.78 / 6.78 | ≥3 ✓ |
+| *Non-text:* switch On: accent #2A63CF track on surface / white thumb on track | 3.13 / 5.55 | ≥3 ✓ |
 
 ### 6.3 Slider and theme notes
 
@@ -629,6 +639,15 @@ Full width, 36 high, under the top bar, ink fill, on-ink 13/500, 16px icon. Used
 ### 9.17 Input (`.field`)
 
 48 high, radius 12, 1px `--line-strong`, surface fill, 16px text (prevents iOS zoom), placeholder in ink-2. The focus ring is the standard focus outline. The search variant is 44 high, borderless, with `--shadow-card`.
+
+### 9.19 Switch (`.switch`, v1.3)
+
+- **Size:** a 44 × 26 track (radius 13) and a 20px thumb inset 3px. The hit area is the whole row, ≥44 tall.
+- **Off:** track `--ink-2`; thumb white in light, `--surface` in dark.
+- **On:** track `--accent`; thumb white, moved right.
+- Never use `--line-strong` for the track; it fails 1.4.11 (1.69:1).
+- Thumb motion is `--dur-quick`. Focus-visible gives the standard focus ring around the track.
+- Contrast is in §6.
 
 ### 9.18 Tabs
 
