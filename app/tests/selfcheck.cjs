@@ -277,6 +277,29 @@ const toastText = (page) => page.locator('#toasts').innerText();
     assert(/^1,/.test(name.trim()) && /from/.test(name), `row name ${name}`);
   });
 
+  await test('Popular de-dup rule (unit): only version suffixes collapse; Part/Take/generic titles stay distinct', async () => {
+    const r = await page.evaluate(async () => {
+      const { normTitle, dedupeKey } = await import('./js/catalog.js');
+      const same = (a, b) => normTitle(a) === normTitle(b);
+      const key = (name, album) => dedupeKey({ name, album: { id: album } });
+      return {
+        merge: [
+          ['Harbour Lights', 'Harbour Lights - Remastered 2011'], ['Harbour Lights', 'Harbour Lights (Live)'],
+          ['Paranoid Android', 'Paranoid Android - Single Edit'], ['Blue Monday', 'Blue Monday (1988 Mix)'],
+          ['One', 'One - Acoustic'], ['All Too Well', 'All Too Well (Taylor\u2019s Version)'], ['Song', 'Song [Mono]'],
+          ['Song', 'Song - Live at the Lantern'], ['Song', 'Song (Deluxe Edition)'], ['Song', 'Song (2019 Remix)'],
+          ['Song', 'Song (Demo) - Remastered'], ['Song', 'Song (Re-recorded)'], ['Song', 'Song - Bonus Track'], ['Song', 'Song (25th Anniversary Edition)'],
+        ].filter(([a, b]) => !same(a, b)),
+        keep: [
+          ['Movement - Part I', 'Movement - Part II'], ['Take Five', 'Take Five (Take 2)'], ['Song for X', 'Song for Y'],
+          ['Love', 'Love (Reprise)'], ['Northern Sky', 'Northern Sky - For Nick'],
+        ].filter(([a, b]) => same(a, b)),
+        generic: [key('Intro', 'A') !== key('Intro', 'B'), key('Untitled', 'A') !== key('Untitled', 'B'), key('Intro', 'A') === key('Intro', 'A'), key('Rain', 'A') === key('Rain - Remastered', 'B')],
+      };
+    });
+    assert(!r.merge.length && !r.keep.length && r.generic.every(Boolean), JSON.stringify(r));
+  });
+
   await test('All releases: tabs, 30 per page + Show more, Add saves, Appears on; old /more hash works', async () => {
     await go(page, `#/artist/${mockIds.proArtist}/more`);
     await page.waitForFunction((sel) => document.querySelectorAll(`${sel} [role="listitem"]`).length === 30, scr, { timeout: 8000 });
@@ -284,6 +307,9 @@ const toastText = (page) => page.locator('#toasts').innerText();
     await page.click(`${scr} .more-btn`);
     await page.waitForFunction((sel) => document.querySelectorAll(`${sel} [role="listitem"]`).length === 36, scr);
     assert(await page.locator(`${scr} .more-btn:visible`).count() === 0, 'no Show more at the end');
+    assert(await count(page, /include_groups=album&limit=10&offset=40/) === 0, 'Show more stops at the known total (36: no offset 40)');
+    const gap = await page.evaluate((sel) => { const s = document.querySelector(sel); const b = s.querySelector('.back span'); const t = s.querySelector('.tb-t'); return b.closest('.back').classList.contains('icon-only') ? 99 : t.getBoundingClientRect().left - b.getBoundingClientRect().right; }, scr);
+    assert(gap >= 4, `back label clear of the title (${gap}px)`);
     const a0 = await count(page, /PUT \/me\/library/);
     const addBtn = page.locator(`${scr} [role="listitem"] button[aria-pressed]`).first();
     await addBtn.click();
@@ -292,6 +318,9 @@ const toastText = (page) => page.locator('#toasts').innerText();
     await addBtn.click(); await page.waitForTimeout(500); // put the library back
     await page.click(`${scr} [role="tab"]:has-text("Singles")`);
     await page.waitForFunction((sel) => /14 singles and EPs/.test(document.querySelector(sel)?.innerText || ''), scr);
+    await page.locator(`${scr} [role="tab"][aria-selected="true"]`).focus();
+    await page.keyboard.press('ArrowRight'); await page.waitForTimeout(700);
+    assert(await page.evaluate(() => document.activeElement?.getAttribute('role') === 'tab' && document.activeElement.getAttribute('aria-selected') === 'true'), 'arrow keeps focus on the selected tab');
     await page.click(`${scr} [role="tab"]:has-text("Appears on")`);
     await page.waitForFunction((sel) => document.querySelectorAll(`${sel} [role="listitem"]`).length === 15, scr);
   });
