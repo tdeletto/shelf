@@ -167,7 +167,7 @@ async function agree(page) { await page.waitForSelector('#mock-agree', { timeout
   }
 
   for (const w of [390, 320]) {
-    await test(`R7-2 back label at ${w}px: whole label, or ellipsized at ≥48px, or chevron alone — never a clipped word under 48px`, async () => {
+    await test(`R7-2 back label at ${w}px: whole label or chevron alone — no ellipsis at all (lead rule, R9)`, async () => {
       const { page: p } = await signedIn(browser, 'phone', { label: `r8-${w}` });
       await p.setViewportSize({ width: w, height: 760 });
       const I = await p.evaluate(() => window.__shelfMock.ids);
@@ -182,7 +182,7 @@ async function agree(page) { await page.waitForSelector('#mock-agree', { timeout
       await shot(p, `phone-${w}-light-r8-back`);
       await p.context().close();
       const real = out.filter(Boolean);
-      const bad = real.filter((o) => (o.cut && o.w < 48) || o.gap < 4 || !/^Back to /.test(o.name || ''));
+      const bad = real.filter((o) => o.cut || o.gap < 4 || !/^Back to /.test(o.name || '') || (o.label !== '‹' && o.name.replace(/^Back to /, '').toLowerCase() !== o.label.toLowerCase()));
       assert(!bad.length, JSON.stringify(bad));
       return real.map((o) => `${o.tag}: "${o.label}"${o.cut ? '…' : ''} ${o.w}px gap ${o.gap}`).join(' | ');
     });

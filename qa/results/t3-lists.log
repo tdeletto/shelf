@@ -1,0 +1,12 @@
+PASS Songs (5,000): scroll the whole list in 300px steps; no blank gaps; DOM bounded {"steps":1001,"gaps":[],"gapCount":0,"maxOpts":34,"maxNodes":313,"ms":33346,"p95":33,"height":300904,"last":"5000"}
+PASS Songs: fast fling (scrollTop jumps of 4000px) never leaves an empty viewport 
+PASS A–Z index: tap "M" jumps to M section; bubble shows; empty letter jumps to next first row: The Midnight Foxes; rail width 44
+PASS Type-ahead with "l" inside a word must not toggle the library (B: L shortcut conflict) 
+PASS Shift+L in a focused list toggles the selected item, with Undo (v1.1) 
+PASS Type-ahead "gl" within 700ms jumps to first G-l item; resets after 700ms 
+PASS Keyboard in list: ↓ ↑ Home End PageDown, Enter opens, Backspace back focus after back: listbox
+PASS Songs: Enter on a song plays it with following songs queued queued 100
+PASS Songs ⋯ menu via right-click: design items present focus after close: lb vl|listbox
+console: []
+
+9/9 passed

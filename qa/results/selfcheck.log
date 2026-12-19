@@ -1,0 +1,32 @@
+PASS setup: redirect URI shown in full with Copy; Client ID validated; PKCE authorize URL 1130ms 
+PASS mock boot shows sign-in; consent shows correct params; sign-in completes 234ms 
+PASS first library sync completes with expected counts 1310ms 
+PASS artists list: virtualized listbox, A–Z index clear of rows, type-ahead, back 728ms 
+PASS album page: liner + footer logo; Play with no device opens picker; never "This browser" on phone 2040ms 
+PASS now playing: next, pause/resume, shuffle, repeat; logo + Open in Spotify 2232ms 
+PASS device transfer: sleeping speaker is woken with one retry; sheet stays open 2905ms 
+PASS songs, genres (catalogue search + Show more), playlists (owned, followed, unlisted) 2205ms 
+PASS genres edit: add, reorder with Alt+↓, remove 600ms 
+PASS search: "/" focuses, results, Add updates the library index immediately 2759ms 
+PASS artist page for any artist: Popular top 5 de-duplicated + See all, Discography; unknown id → 404 state 533ms 
+PASS Popular songs: 30 ranked rows, Show more adds new rows, no duplicate titles 718ms 
+PASS Popular de-dup rule (unit): only version suffixes collapse; Part/Take/generic titles stay distinct 3ms 
+PASS All releases: tabs, 30 per page + Show more, Add saves, Appears on; old /more hash works 2242ms 
+PASS Song page: ⋯ Song details; underlined 44px links to artist and album; Play album from track; Add; 404 3313ms 
+PASS Now Playing title opens the Song page 1273ms 
+PASS incremental sync picks up changes made elsewhere (adds + removal via total check) 756ms 
+PASS 429 QUOTA_EXCEEDED: calm state, no retry button, endpoint not called again; manual retry lifts it 2329ms 
+PASS 429 rate limit waits Retry-After and retries 2063ms 
+PASS 403 lists likely causes; 5xx explains 2801ms 
+PASS 403 Premium required on playback shows Premium message 644ms 
+PASS 401 once: token refreshed transparently 265ms 
+PASS offline: banner shows, cached library still browsable 1092ms 
+PASS Settings: redirect URI with Copy, logo in About, theme switch 357ms 
+PASS refresh failure sends the user back to sign in 403ms 
+PASS sign out clears tokens and the on-device library 728ms 
+PASS desktop: 380px menu column, pane, 80px bar; selection drives the pane 1950ms 
+PASS desktop: popover picker lists "This browser"; Web Playback SDK takes over via events 1313ms 
+PASS desktop: browser-player sign-in error shows the SDK message in full with Reconnect 592ms 
+PASS desktop: an older grant without the SDK scopes → SDK not started, one-time prompt, Reconnect restores the player 2592ms 
+Console errors: 0
+30/30 passed

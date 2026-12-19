@@ -120,7 +120,7 @@ const barState = (page, tag) => page.evaluate((tag) => {
   for (const w of [390, 320]) {
     ({ page } = await signedIn(browser, 'phone', { label: `r7-${w}` }));
     await page.setViewportSize({ width: w, height: 760 });
-    await test(`R6-1 back label at ${w}px: never meets the title on any path; ellipsized; accessible name "Back to <full destination>"; chevron-only below 48px`, async () => {
+    await test(`R6-1 back label at ${w}px: never meets the title on any path; label whole or chevron only, never ellipsized (R7-2 rule); accessible name "Back to <full destination>"`, async () => {
       const out = [];
       await go(page, `#/artist/${I.proArtist}`, 1500); out.push(await barState(page, 'artist from deep link'));
       await page.click('text=See all popular songs'); await page.waitForTimeout(1300); out.push(await barState(page, 'popular'));
@@ -138,11 +138,9 @@ const barState = (page, tag) => page.evaluate((tag) => {
       await go(page, '#/search', 500); await page.fill('#search-input', 'harbour'); await page.waitForTimeout(1500);
       await page.locator('.screen:last-child [role="listitem"] [data-primary]').first().click(); await page.waitForTimeout(1300); out.push(await barState(page, 'artist from search'));
       const real = out.filter((o) => !o.none);
-      const bad = real.filter((o) => o.gap < 4 || !/^Back to .+/.test(o.name || ''));
-      const polish = real.filter((o) => !o.iconOnly && o.shownW < 48 && o.truncated);
+      const bad = real.filter((o) => o.gap < 4 || !/^Back to .+/.test(o.name || '') || (!o.iconOnly && (o.truncated || o.name.replace(/^Back to /, '').toLowerCase() !== o.back.toLowerCase())));
       assert(real.length >= 8 && !bad.length, JSON.stringify(bad.length ? bad : real));
-      if (polish.length) globalThis[`polish${w}`] = polish;
-      return (polish.length ? `POLISH (spec: chevron only below 48px): ${polish.map((o) => `${o.tag} "${o.back}" ${o.shownW}px`).join('; ')} || ` : '') + real.map((o) => `${o.tag}: "${o.iconOnly ? '‹' : o.back}"${o.truncated ? '…' : ''} gap ${o.gap} name "${o.name}"`).join(' | ');
+      return real.map((o) => `${o.tag}: "${o.iconOnly ? '‹' : o.back}"${o.truncated ? '…' : ''} gap ${o.gap} name "${o.name}"`).join(' | ');
     });
     await page.context().close();
   }

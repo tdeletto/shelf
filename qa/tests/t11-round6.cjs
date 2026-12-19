@@ -326,16 +326,17 @@ const hitBox = (page, sel) => page.evaluate((sel) => [...document.querySelectorA
     assert(!bad.length, JSON.stringify(bad));
   });
 
-  await test('Phone Now Playing: tapping the title opens the Song page with back "Now Playing"', async () => {
+  await test('Phone Now Playing: tapping the title opens the Song page; back named "Back to Now Playing", label whole or chevron only (R7-2 rule)', async () => {
     await go(page, '#/albums', 700); await page.locator('#menu [role="option"]').nth(1).click(); await page.waitForTimeout(900);
     await page.locator('button:text-is("Play"):visible').first().click(); await page.waitForTimeout(900);
     if (await page.locator('dialog[open] .dev').count()) { await page.locator('dialog[open] .dev').first().click(); await page.waitForTimeout(1500); }
     if (await page.locator('dialog[open]:not(.closing)').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(400); }
     await page.click('.npbar'); await page.waitForTimeout(1200);
     await page.click('#np-layer .np-title-btn, #np-layer .np-title button'); await page.waitForTimeout(1400);
-    const back = await page.evaluate(() => [...document.querySelectorAll('.screen')].filter((s) => s.offsetParent).pop()?.querySelector('.back')?.innerText.trim());
+    const back = await page.evaluate(() => { const bk = [...document.querySelectorAll('.screen')].filter((s) => s.offsetParent).pop()?.querySelector('.back'); const sp = bk?.querySelector('span'); const vis = !!sp && sp.offsetWidth > 0; return { name: bk?.getAttribute('aria-label'), visible: vis, text: vis ? sp.innerText.trim() : '', cut: vis && sp.scrollWidth > sp.clientWidth + 1 }; });
     await shot(page, 'phone-light-r6-song-from-np');
-    assert(/#\/track\//.test(page.url()) && /Now Playing/i.test(back || ''), JSON.stringify({ url: page.url(), back }));
+    assert(/#\/track\//.test(page.url()) && back.name === 'Back to Now Playing' && !back.cut && (!back.visible || /^Now Playing$/i.test(back.text)), JSON.stringify({ url: page.url(), back }));
+    return back.visible ? 'label "Now Playing" shown whole' : 'chevron only (label would not fit)';
   });
   await page.context().close();
 

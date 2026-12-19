@@ -102,7 +102,13 @@
  },
  "phone-light PROARTIST": {
   "axe": [],
-  "small": [],
+  "small": [
+   {
+    "w": 42,
+    "h": 44,
+    "d": "Back to Artists"
+   }
+  ],
   "unlabeled": []
  },
  "phone-light POPULAR": {
@@ -239,7 +245,13 @@
  },
  "phone-dark PROARTIST": {
   "axe": [],
-  "small": [],
+  "small": [
+   {
+    "w": 42,
+    "h": 44,
+    "d": "Back to Artists"
+   }
+  ],
   "unlabeled": []
  },
  "phone-dark POPULAR": {

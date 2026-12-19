@@ -1,6 +1,83 @@
-**Verdict (round 8): RELEASABLE. The browser-player sign-in fix is correct: the right scopes, a single reconnect prompt, the player starting after reconnect, and the full error message. No email is stored, and no regressions were found. R7-1 and R7-3 are fixed. R7-2 is still open (polish).**
+**Verdict (round 9): RELEASABLE. R7-2 is fixed. On every back-label path at 320 and 390, the label is either shown whole or replaced by the chevron alone; it is never cut off with "…". The accessible name is always "Back to <full name>", and the label never overlaps the title. There are no regressions. Two polish items remain, R9-1 and R9-2.**
 
-# Round 8
+# Round 9
+
+Tested on 2026-12-19 against `main` @ 1058745 (Builder: the back label shows only when the whole label fits), in mock mode.
+
+| Suite | Round 9 |
+|---|---|
+| t1 | 8/8 |
+| t2 | 10/10 |
+| t3 | 9/9 |
+| t5 | 17/17 |
+| t6 | 9/9 |
+| t7 | 15/15 |
+| t8 | 6/6 |
+| t9 | 20/20 |
+| t10 | 20/20 |
+| t11 | 29/29 (Now Playing check updated, see below) |
+| t12 | 8/8 (R6-1 check updated to the new rule) |
+| t13 | 15/15 (R7-2 check updated to the new rule) |
+| **t14-round9** (new) | 5/5 |
+| t4 axe, 96 runs | 0 violations |
+| Builder selfcheck | 30/30 |
+| Shots, 5 viewports × 2 themes | 0 console errors |
+
+Logs are in `qa/results/t*.log`, `qa/results/selfcheck.log` and `qa/results/r9-shots-*.log`.
+
+## R7-2 verified (lead rule: whole label or chevron only)
+
+- **Paths checked.** The ellipsis scan in t14 covers 11 paths at both 390 and 320, 22 screens in all:
+  - Popular
+  - releases
+  - album from releases
+  - song from album
+  - artist from song
+  - long album from Albums
+  - artist from long album
+  - song deep link
+  - artist from Artists
+  - playlist
+  - artist from search
+- **On every screen:**
+  - no visible label is clipped;
+  - the label is shown exactly when its full width plus the chevron fits the column, and is the full destination name when shown;
+  - the name is "Back to <full name>";
+  - the gap to the title is at least 4px.
+- **Shown whole:**
+  - at 390: "Discography", "Gold 1", "Songs", "Artists", "Playlists" and "Search";
+  - at 320: "Artists".
+  - Everything else is chevron only.
+- **Resize round trip (390→320→290→390→430→290→390).** "Playlists" drops to the chevron when it would be cut and comes back when there is room again. The label never flickers and is never cut off.
+- **Tests updated.**
+  - The t12 R6-1 and t13 R7-2 checks now fail on any clipped label, not only labels under 48px.
+  - The t11 "Song page from Now Playing" check now asserts the name "Back to Now Playing", and a label that is either the whole text "Now Playing" or the chevron alone.
+  - I agree with the Builder that the old assertion of visible "Now Playing" text no longer matches the rule.
+
+## Polish (not blocking)
+
+- **R9-1 The header leaves the label too little room. "Now Playing" should fit at 390.**
+  - On the phone Song page opened from Now Playing:
+    - "Now Playing" plus the chevron needs 143px;
+    - the left column is 140px at 390 and 105px at 320;
+    - so at 390 it misses by 3px and shows the chevron alone.
+  - Two things take the room:
+    - The bar is a `1fr auto 1fr` grid. The liner title is invisible (opacity 0 until you scroll), but it still reserves its auto column ("Fire Signal", 86px, and more for longer titles; on the long album page the left column is only 88px).
+    - The `.back` button's 12px right padding is counted in the 42px of chrome around the label.
+  - Several other labels miss by only a few pixels:
+    - at 320: "Songs" (94/89), "Gold 1" (92/89) and "Playlists" (109/108.9);
+    - at 390: "Albums" (103/88).
+  - Either of these would let "Now Playing" show at 390 and these labels show at 320:
+    - not reserving the hidden title's width until it fades in;
+    - trimming the back button's right padding.
+- **R9-2 The chevron-only back button is 42×44.** DESIGN §7 calls for every touch target to be at least 44×44 (the hit box is 4 + 24 icon + 2 + 12 padding). It passes WCAG 2.5.8 AA (24px). Chevron-only is now the usual state at 320, so the 2px shortfall comes up more often.
+
+The `app/` and `design/` trees were left unchanged.
+
+
+# Round 8 (2026-12-19, `main` @ 6e50c1f)
+
+**Round-8 verdict: RELEASABLE.**
 
 Tested on 2026-12-19 against `main` @ 6e50c1f (Builder 9af2dfd, de20c9c, 6e50c1f), in mock mode. The mock browser player now rejects a token without the required scopes, as the real Spotify player does, with an authentication_error of "Invalid token scopes".
 
