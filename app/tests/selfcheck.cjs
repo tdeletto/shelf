@@ -160,7 +160,11 @@ const toastText = (page) => page.locator('#toasts').innerText();
     await np.locator('.playbtn').click();
     await page.waitForFunction(() => document.querySelector('#np-layer .playbtn').getAttribute('aria-label') === 'Play');
     await page.locator('#np-layer .np-title').focus();
-    await page.keyboard.press('Space');
+    await page.keyboard.press('Space'); // not global any more (R3-2)
+    await page.waitForTimeout(500);
+    assert(await page.getAttribute('#np-layer .playbtn', 'aria-label') === 'Play', 'Space on a heading does nothing');
+    await page.locator('#np-layer .playbtn').focus();
+    await page.keyboard.press('Space'); // native button activation
     await page.waitForFunction(() => document.querySelector('#np-layer .playbtn').getAttribute('aria-label') === 'Pause');
     await np.locator('button[aria-label="Shuffle"]').click();
     await np.locator('button[aria-label^="Repeat"]').click();

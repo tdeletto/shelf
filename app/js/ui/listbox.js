@@ -4,6 +4,7 @@
 import { h, bars } from './dom.js';
 import * as router from '../router.js';
 import { sortKey } from '../library.js';
+import { shortcutsOn } from '../config.js';
 
 let uidSeq = 0;
 // Decade headers ("2020s") keep their lower-case "s": no caps transform.
@@ -332,7 +333,7 @@ export function listbox(opts) {
         e.preventDefault(); e.stopPropagation(); activate(i, 'key'); return;
       }
       if ((e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10'))) { const d = desc(i); if (d.menu) { e.preventDefault(); d.menu(); } return; }
-      if (e.shiftKey && (e.key === 'L' || e.key === 'l')) { const d = desc(i); if (d.lib) { e.preventDefault(); e.stopPropagation(); d.lib.toggle(); refresh(); primaryOf(i)?.focus({ preventScroll: true }); } }
+      if (e.shiftKey && shortcutsOn() && (e.key === 'L' || e.key === 'l')) { const d = desc(i); if (d.lib) { e.preventDefault(); e.stopPropagation(); d.lib.toggle(); refresh(); primaryOf(i)?.focus({ preventScroll: true }); } }
     });
   }
 
@@ -354,7 +355,7 @@ export function listbox(opts) {
       return;
     }
     // Shift+L toggles the selected item in the library; plain letters are only type-ahead.
-    if (e.shiftKey && !e.altKey && (e.key === 'L' || e.key === 'l') && sel >= 0) {
+    if (e.shiftKey && shortcutsOn() && !e.altKey && (e.key === 'L' || e.key === 'l') && sel >= 0) {
       const d = desc(sel);
       if (d.lib) { e.preventDefault(); e.stopPropagation(); d.lib.toggle(); refresh(); }
       return;

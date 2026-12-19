@@ -5,6 +5,7 @@ import { screen } from '../ui/screen.js';
 import { time } from '../ui/format.js';
 import { trackMenu, trackInfo, trackLib, toggleWithToast, isPlayingTrack } from '../ui/rows.js';
 import * as router from '../router.js';
+import { shortcutsOn } from '../config.js';
 
 let seq = 0;
 
@@ -121,7 +122,7 @@ export function trackList({ ctx, scroller, label, onPlay, twoLine = false, selec
     const page = Math.max(1, Math.floor(scroller.clientHeight / 52) - 1);
     const m = { ArrowDown: sel + 1, ArrowUp: Math.max(0, sel - 1), PageDown: sel + page, PageUp: Math.max(0, sel - page), Home: 0, End: rows.length - 1 };
     if (e.key in m && !e.altKey && !e.shiftKey) { e.preventDefault(); e.stopPropagation(); setSel(m[e.key]); return; }
-    if (e.shiftKey && !e.altKey && (e.key === 'L' || e.key === 'l') && sel >= 0) {
+    if (e.shiftKey && shortcutsOn() && !e.altKey && (e.key === 'L' || e.key === 'l') && sel >= 0) {
       e.preventDefault(); e.stopPropagation();
       const l = trackLib(trackInfo(rows[sel].t)); toggleWithToast(l.isOn, l.set);
       return;

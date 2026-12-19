@@ -78,7 +78,32 @@ export function select(hash, { focus = false } = {}) {
   if (menuHash) memo.set(menuHash, { ...(memo.get(menuHash) || {}), pane: hash });
   if (location.hash !== hash) history.replaceState({ d: depth }, '', hash);
   lastHash = hash;
-  show('pane', match(hash), 'fade').then(() => { if (focus) focusPane(); });
+  return show('pane', match(hash), 'fade').then(() => { if (focus) focusPane(); });
+}
+// ---- Now Playing opener (focus goes to play/pause on open, back to the opener on close) ----
+let npOpener = null;
+const shown = (x) => x && (x.offsetParent !== null || x.getClientRects().length > 0);
+const notBody = (a) => (a && a !== document.body && a !== document.documentElement ? a : null);
+/** Shift+N and the bar: open Now Playing and focus its play/pause button (phone and desktop). */
+export function openNowPlaying() {
+  if (!isDesktop()) { navigate('#/now'); return; }
+  const a = notBody(document.activeElement);
+  if (!a?.closest?.('#pane')) npOpener = a;
+  Promise.resolve(select('#/now')).then(() => requestAnimationFrame(() => {
+    const p = slots.pane?.el;
+    if (!p) return;
+    const f = [p.querySelector('.np-play'), ...p.querySelectorAll('.np a[href], .np button'), p.querySelector('h1[tabindex]')].find(shown);
+    f?.focus?.({ preventScroll: true });
+  }));
+}
+/** Desktop: Esc/back from the Now Playing pane returns focus to what opened it. */
+export function restoreNpOpener() {
+  if (!slots.pane?.hash?.startsWith('#/now')) return false;
+  const o = npOpener;
+  npOpener = null;
+  if (!o?.isConnected || !shown(o) || o.closest('[inert]')) return false;
+  o.focus({ preventScroll: true });
+  return true;
 }
 export function focusPane() {
   const s = slots.pane?.el;
@@ -164,6 +189,8 @@ function openLayer(open) {
 
 async function render(dir = null) {
   const seq = ++renderSeq;
+  const layerWasOpen = !!outlets.layer?.classList.contains('open');
+  const focusedBefore = notBody(document.activeElement);
   let hash = location.hash || '#/';
   let m = match(hash);
   const redirect = guard(m.path, m);
@@ -179,6 +206,7 @@ async function render(dir = null) {
   const desk = isDesktop();
   const area = m.route.area;
   const tasks = [];
+  if (!desk && area === 'np' && !layerWasOpen) npOpener = focusedBefore && !focusedBefore.closest('#np-layer') ? focusedBefore : null;
   if (m.route.bare) {
     clearSlot('pane'); if (slots.layer) openLayer(false);
     tasks.push(show('menu', m, slots.menu ? 'fade' : null));
@@ -215,9 +243,19 @@ async function render(dir = null) {
     requestAnimationFrame(() => requestAnimationFrame(() => {
       if (!layerEl.classList.contains('open') || layerEl.contains(document.activeElement)) return;
       const live = [...layerEl.querySelectorAll('.screen')].filter((x) => !x.inert).pop() || layerEl;
-      // Title when something plays; otherwise the first visible control (e.g. Close).
-      const cands = ['.np-title', 'h1[tabindex]', '[role="listbox"]', 'button, a[href]'].flatMap((q) => [...live.querySelectorAll(q)]);
+      // Play/pause when something plays; otherwise the first visible control (e.g. Close).
+      const cands = ['.playbtn', '.np-title', 'h1[tabindex]', '[role="listbox"]', 'button, a[href]'].flatMap((q) => [...live.querySelectorAll(q)]);
       cands.find((x) => x.offsetParent !== null || x.getClientRects().length)?.focus?.({ preventScroll: true });
+    }));
+    return;
+  }
+  // Closing the phone layer returns focus to what opened it (once the app behind is no longer inert).
+  if (!desk && area !== 'np' && layerWasOpen && npOpener) {
+    const o = npOpener;
+    npOpener = null;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (o.isConnected && shown(o) && !o.closest('[inert]')) o.focus({ preventScroll: true });
+      else (slots.menu?.el.querySelector('[role="listbox"], .lb-list [data-primary][tabindex="0"]') || slots.menu?.el.querySelector('h1'))?.focus?.({ preventScroll: true });
     }));
     return;
   }

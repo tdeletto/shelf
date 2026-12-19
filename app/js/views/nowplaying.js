@@ -35,23 +35,29 @@ export default function nowPlaying(ctx) {
       h('div.tb-r', h('a.iconbtn', { href: '#/queue', 'aria-label': 'Up next' }, icon('queue')))));
   }
   const body = h('div.np', { class: inPane ? 'np-pane' : '' });
+  // The region's heading, for screen readers; the track title below is a subheading.
+  body.append(h('h1.vh', { tabindex: '-1' }, 'Now Playing'));
   if (inPane) body.append(from);
   ctx.el.append(body);
 
   const artEl = h('div.np-art');
-  const title = h('h1.np-title', { tabindex: '-1' });
+  const title = h('h2.np-title', { tabindex: '-1' });
   const artistEl = h('p.np-artist');
   const albumEl = h('p.np-album');
   const libSlot = h('span');
   const scrub = scrubber();
   const transport = transportButtons();
+  // Desktop pane: transport lives in the bar, but the pane keeps its own play/pause so Shift+N
+  // can land focus on it inside the region.
+  const paneIcon = icon('play');
+  const panePlay = inPane ? h('button.playbtn.sm.np-play', { type: 'button', 'aria-label': 'Play', on: { click: () => player.toggle().catch(errorToast) } }, paneIcon) : null;
   const vol = volumeSlider();
   const pill = outputPill();
   const openSp = h('div.open-wrap');
   const foot = h('div.np-foot', inPane ? null : pill.el, openSp);
   const main = h('div.np-main',
     artEl,
-    h('div.np-head', h('div.txt', title, artistEl, albumEl), libSlot),
+    h('div.np-head', h('div.txt', title, artistEl, albumEl), libSlot, panePlay),
     inPane ? null : scrub.el,
     inPane ? null : transport.el,
     inPane ? null : vol.el);
@@ -65,6 +71,10 @@ export default function nowPlaying(ctx) {
     idle.hidden = !!it;
     main.hidden = !it;
     from.hidden = !it;
+    if (panePlay) {
+      setIcon(paneIcon, s?.isPlaying ? 'pause' : 'play');
+      panePlay.setAttribute('aria-label', s?.isPlaying ? 'Pause' : 'Play');
+    }
     if (!it) { openSp.replaceChildren(); lastId = null; return; }
     const c = contextLabel(s);
     fromCaps.textContent = c.caps;

@@ -24,7 +24,7 @@ export function mountBar(root) {
   const npIn = h('div.npbar-in', pArt, h('div.txt', pT, pS), pPill.el, pPlay);
   const npbar = h('div.npbar', { role: 'region', 'aria-label': 'Now playing', id: 'np-skip', tabindex: '-1' },
     h('div.np-progress', { 'aria-hidden': 'true' }, progress), npIn);
-  npIn.addEventListener('click', () => router.navigate('#/now'));
+  npIn.addEventListener('click', () => router.openNowPlaying());
 
   // ---- desktop ----
   const dArt = h('span');
@@ -36,7 +36,7 @@ export function mountBar(root) {
   const vol = volumeSlider({ small: true });
   const dPill = outputPill();
   const queueBtn = h('a.iconbtn', { href: '#/queue', 'aria-label': 'Up next' }, icon('queue'));
-  const openNp = () => router.select('#/now');
+  const openNp = () => router.openNowPlaying();
   const dbar = h('div.dbar', { role: 'region', 'aria-label': 'Player controls', id: 'np-skip-d', tabindex: '-1' },
     h('div.db-l', dArt, h('div.txt', { on: { click: openNp } }, dT, dS), dLib),
     h('div.db-c', transport.el, scrub.el),

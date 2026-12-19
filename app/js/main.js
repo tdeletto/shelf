@@ -147,10 +147,10 @@ document.getElementById('skip-link').addEventListener('click', (e) => {
 
 // ---- keyboard map (§4.2) ----
 const typing = (el) => el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) && !(el.type === 'range' || el.type === 'checkbox');
-const openNow = () => (router.isDesktop() ? router.select('#/now') : router.navigate('#/now'));
+const openNow = () => router.openNowPlaying();
 const SHORTCUTS = [
   ['↑ ↓', 'Move the selection'], ['Page Up / Down, Home / End', 'Jump a screen, or to the first or last item'],
-  ['Enter or →', 'Open, or play a song'], ['Backspace, Esc or ←', 'Back'], ['Space', 'Play or pause'],
+  ['Enter or →', 'Open, or play a song'], ['Backspace, Esc or ←', 'Back'], ['Space', 'Press the focused button'],
   ['Ctrl/⌘ + → / ←', 'Next or previous track'], ['Ctrl/⌘ + ↑ / ↓', 'Volume up or down'],
   ['Shift + → / ←', 'Seek 10 seconds'], ['/', 'Search'], ['Letters', 'Jump to an item in a list'], ['Shift + O', 'Output picker'],
   ['Shift + N', 'Now Playing'], ['Shift + Q', 'Up next'], ['Shift + S / R', 'Shuffle / repeat'], ['Shift + L', 'Add or remove from library'],
@@ -201,9 +201,6 @@ document.addEventListener('keydown', (e) => {
       if (router.current().menu.startsWith('#/search')) document.getElementById('search-input')?.focus();
       else router.navigate('#/search');
       return;
-    case ' ':
-      if (t.closest?.('button, a, summary, [role="slider"]') || !signedIn) return;
-      e.preventDefault(); player.toggle().catch(errorToast); return;
     // Single-key actions are Shift + letter (plain letters are type-to-jump in lists).
     case 'O': if (signedIn && e.shiftKey) { e.preventDefault(); openDevicePicker(); } return;
     case 'N': if (signedIn && e.shiftKey) { e.preventDefault(); openNow(); } return;
@@ -217,7 +214,7 @@ document.addEventListener('keydown', (e) => {
       if (!signedIn) return;
       if (e.key === 'ArrowLeft' && t.closest?.('input, [role="slider"]')) return;
       if (router.isDesktop()) {
-        if (inPane) { e.preventDefault(); router.focusMenu(); return; }
+        if (inPane) { e.preventDefault(); if (!router.restoreNpOpener()) router.focusMenu(); return; }
         if (router.current().menu && router.current().menu !== '#/') { e.preventDefault(); router.menuBack(); }
         return;
       }
