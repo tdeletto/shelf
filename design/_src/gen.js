@@ -252,7 +252,7 @@ const scrSetup = () => `
   <div class="attrib center">${logo()}<span>Content from Spotify</span></div>
 </main>`;
 
-const scrArtist = () => `
+const scrArtist = (o = {}) => o.notLib ? scrArtistNotLib() : `
 ${topbar(back('Artists'), '', iconbtn('more', 'More'))}
 <main class="scroll liner">
   ${art(2, 'artist-img')}
@@ -262,15 +262,113 @@ ${topbar(back('Artists'), '', iconbtn('more', 'More'))}
     <button class="btn solid">${ic('play')}Play</button>
     <button class="btn outline">${ic('shuffle')}Shuffle</button>
     <span class="grow"></span>
-    <button class="iconbtn lib on" aria-pressed="true" aria-label="Following. Unfollow">${ic('in-library')}</button>
+    <button class="iconbtn lib on" aria-pressed="true" aria-label="Follow Ida Brennan">${ic('in-library')}</button>
   </div>
   <h2 class="sect">In your library</h2>
   ${card([
     row({ t: 'Harbour Lights', s: '1979', artN: 0, playing: true }),
     row({ t: 'All the Quiet Rooms', s: '1981', artN: 2 }),
-    row({ t: 'Field Recordings', s: '1984', artN: 9 }),
+    row({ t: 'All songs', count: '48' }),
   ])}
-  ${card([row({ t: 'All songs', count: '48' }), row({ t: 'More on Spotify', s: 'Albums and singles not in your library' })])}
+  <h2 class="sect">Popular</h2>
+  <p class="scope tight">Ranked by Spotify search, which favours the most-played songs.</p>
+  ${card([
+    rank(1, 'Harbour Lights', 'Harbour Lights · 1979', true),
+    rank(2, 'Paper Boats', 'Harbour Lights · 1979', true),
+    rank(3, 'Winter Coat', 'Field Recordings · 1984', false),
+    row({ t: 'See all popular songs' }),
+  ])}
+  <h2 class="sect">Discography</h2>
+  ${card([row({ t: 'All releases', s: 'Albums, singles, compilations, appearances' })])}
+</main>
+${npbar()}`;
+
+const scrArtistNotLib = () => `
+${topbar(back('Search'), '', iconbtn('more', 'More'))}
+<main class="scroll liner">
+  ${art(7, 'artist-img')}
+  <h1 class="l-title">Ned Calloway</h1>
+  <p class="l-meta">Not in your library</p>
+  <div class="l-actions">
+    <button class="btn solid">${ic('play')}Play</button>
+    <button class="btn outline">${ic('shuffle')}Shuffle</button>
+    <span class="grow"></span>
+    <button class="iconbtn lib" aria-pressed="false" aria-label="Follow Ned Calloway">${ic('add-circle')}</button>
+  </div>
+  <h2 class="sect">Popular</h2>
+  <p class="scope tight">Ranked by Spotify search, which favours the most-played songs.</p>
+  ${card([
+    rank(1, 'Harbour Songs', 'Harbour Songs · 2004', false),
+    rank(2, 'Lantern Road', 'Lantern Road · 2009', false),
+    rank(3, 'Salt Wind', 'Harbour Songs · 2004', false),
+    rank(4, 'Blackwater', 'Lantern Road · 2009', false),
+    rank(5, 'The Crossing', 'Single · 2021', false),
+    row({ t: 'See all popular songs' }),
+  ])}
+  <h2 class="sect">Discography</h2>
+  ${card([row({ t: 'All releases', s: 'Albums, singles, compilations, appearances' })])}
+</main>
+${npbar()}`;
+
+const rank = (n, t, s, inlib, cls = '') => `<div class="row rank ${cls}" role="listitem"><span class="rk">${n}</span><div class="txt"><div class="t">${t}</div><div class="s">${s}</div></div><button class="iconbtn add${inlib ? ' on' : ''}" aria-pressed="${inlib}" aria-label="Add ${t} to library">${ic(inlib ? 'in-library' : 'add-circle')}</button></div>`;
+
+const scrPopular = () => `
+${topbar(back('Ida Brennan'), 'Popular', '')}
+<main class="scroll">
+  <p class="scope">${ic('search')}<span>Ranked by Spotify search, which favours the most-played songs. Tap a song to play from there.</span></p>
+  ${card([
+    rank(1, 'Harbour Lights', 'Harbour Lights · 1979', true),
+    rank(2, 'Paper Boats', 'Harbour Lights · 1979', true),
+    rank(3, 'Winter Coat', 'Field Recordings · 1984', false),
+    rank(4, 'The Long Way Round', 'Harbour Lights · 1979', true, 'playing'),
+    rank(5, 'Quiet Rooms', 'All the Quiet Rooms · 1981', false),
+    rank(6, 'Ferry at Nine', 'Harbour Lights · 1979', false),
+    rank(7, 'Telegraph Hill', 'Field Recordings · 1984', false),
+    rank(8, 'Low Tide', 'Harbour Lights · 1979', false),
+  ])}
+  <button class="more-btn">Show more</button>
+</main>
+${npbar()}`;
+
+const scrDiscog = () => `
+${topbar(back('Ida Brennan'), 'Discography', '')}
+<div class="tabs scrollx" role="tablist">${['Albums', 'Singles &amp; EPs', 'Compilations', 'Appears on'].map((t, i) => `<button role="tab" aria-selected="${i === 0}" class="${i === 0 ? 'on' : ''}">${t}</button>`).join('')}</div>
+<main class="scroll">
+  <p class="list-meta">9 albums · newest first</p>
+  ${card([
+    row({ t: 'Northern Songs', s: '2019', artN: 10, add: true, chev: false }),
+    row({ t: 'Lantern Year', s: '2011', artN: 5, add: true, chev: false }),
+    row({ t: 'Field Recordings', s: '1984 · In your library', artN: 9, inlib: true, chev: false }),
+    row({ t: 'All the Quiet Rooms', s: '1981 · In your library', artN: 2, inlib: true, chev: false }),
+    row({ t: 'Harbour Lights', s: '1979 · In your library', artN: 0, inlib: true, chev: false, playing: true }),
+    row({ t: 'First Light', s: '1977', artN: 3, add: true, chev: false }),
+  ])}
+  <button class="more-btn">Show more</button>
+</main>
+${npbar()}`;
+
+const scrSong = () => `
+${topbar(back('Search'), '', iconbtn('more', 'More'))}
+<main class="scroll liner">
+  ${art(0, 'cover song-cover')}
+  <p class="caps-k">Song</p>
+  <h1 class="l-title">The Long Way Round</h1>
+  <p class="l-artist"><a href="#">Ida Brennan</a> &amp; <a href="#">Ned Calloway</a></p>
+  <p class="l-album">From <a href="#">Harbour Lights</a> · 1979</p>
+  <p class="l-meta">Track 3 of 11 · 3:55</p>
+  <div class="l-actions">
+    <button class="btn solid">${ic('play')}Play</button>
+    <button class="btn outline">${ic('queue')}Add to queue</button>
+    <span class="grow"></span>
+    <button class="iconbtn lib on" aria-pressed="true" aria-label="Add The Long Way Round to library">${ic('in-library')}</button>
+  </div>
+  <h2 class="sect">On this record</h2>
+  ${card([
+    row({ t: 'Harbour Lights', s: 'Album · 1979', artN: 0 }),
+    row({ t: 'Ida Brennan', s: 'Artist', artN: 2 }),
+    row({ t: 'Ned Calloway', s: 'Artist', artN: 7 }),
+  ])}
+  <div class="attrib">${logo()}<a class="open-sp" href="#">Open in Spotify ${ic('external')}</a></div>
 </main>
 ${npbar()}`;
 
@@ -589,7 +687,7 @@ ${css}
   <h2 class="row-title">Phone · more screens</h2>
   <div class="strip">
     ${frame('6 · First run / setup', scrSetup())}
-    ${frame('7 · Artist page', scrArtist())}
+    ${frame('7 · Artist page, not in library (from Search)', scrArtist({ notLib: true }))}
     ${frame('8 · Album, scrolled (keyboard selection on 7)', scrAlbumScrolled())}
     ${frame('9 · Search, All tab', scrSearch())}
     ${frame('10 · Genre page (whole catalog)', scrGenre())}
@@ -603,6 +701,14 @@ ${css}
     ${frame('14 · Request limit reached', scrQuota())}
     ${frame('15 · Offline banner + rate-limit toast', scrOffline())}
     ${frame('16 · Session ended', scrExpired())}
+  </div>
+
+  <h2 class="row-title">Phone · artist, discography, popular, song (v1.4)</h2>
+  <div class="strip">
+    ${frame('21 · Artist page: library, Popular, Discography', scrArtist())}
+    ${frame('22 · Popular songs (search-ranked)', scrPopular())}
+    ${frame('23 · Discography: all releases', scrDiscog())}
+    ${frame('24 · Song page', scrSong())}
   </div>
 
   <h2 class="row-title">Phone · settings, sort, narrow (320 × 568)</h2>

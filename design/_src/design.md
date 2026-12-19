@@ -1,4 +1,4 @@
-# Shelf design spec v1.3: "Menu with Liner pages"
+# Shelf design spec v1.4: "Menu with Liner pages"
 
 Files in `/home/user/shelf/design/`:
 
@@ -15,6 +15,17 @@ Files in `/home/user/shelf/design/`:
 Artwork in the reference is placeholder. The dashed "Spotify logo" box marks where the official logo asset goes.
 
 ---
+
+## Changes in v1.4 (navigation round)
+
+- **Artist page, for every artist:** sections In your library (only if any), **Popular** (top 5 + "See all popular songs") and **Discography** (→ All releases). Discography replaces "More on Spotify". See §2.3.
+- **New screens:**
+  - **All releases** (§2.3.1): Albums / Singles & EPs / Compilations / Appears on.
+  - **Popular songs** (§2.3.2): ranked by search, because top-tracks and popularity are gone from the API.
+  - **Song page** (§2.4.1).
+- **Links:** artist and album references on album, song and Now Playing pages are visibly underlined links (§9.20). Every song row's ⋯ menu has **Song details**.
+- **Page size:** catalogue lists (Search tabs, Genre, Popular, All releases) now load **30 per page**, three requests of 10 each, so "Show more" appears a third as often.
+- Reference frames 07 and 21–24.
 
 ## Changes in v1.3 (QA round 3)
 
@@ -85,7 +96,10 @@ Home (menu)
  ├─ Artists ─────── A–Z list ──→ Artist page
  │                                ├─ In your library: albums → Album page
  │                                ├─ All songs (this artist, in library) → song list
- │                                └─ More on Spotify → catalogue albums, 10 per page, Add on each
+ │                                ├─ Popular (top 5) → See all → Popular songs (search-ranked, 30 per page)
+ │                                └─ Discography → All releases (tabs: Albums · Singles & EPs · Compilations · Appears on)
+ │   Any album row → Album page;  any song row ⋯ → Song details → Song page
+ │   Song page → Album page / Artist page;  Album page → Artist page;  Now Playing → Song / Album / Artist
  ├─ Albums ──────── A–Z list ──→ Album page (liner)
  ├─ Songs ───────── A–Z list (tap plays, queue continues down the list)
  ├─ Playlists ───── list ──────→ Playlist page (liner)
@@ -119,16 +133,45 @@ Everywhere: now-playing bar with output pill → Output picker
   - Store the choice locally.
   - Section headers follow the sort: letters for Title and Artist; decades for Year, written "1970s" or "2020s" with a lowercase s and **not uppercased** (the decade header turns off `text-transform`; R2-5); "This month", "Earlier this year", then years for Recently added.
   - The A–Z index only shows for Title and Artist. Type-to-jump always matches the album title.
-- **Songs:** text rows. Title is the song, subtitle is "Artist · Album". There is no chevron: tapping a row plays it, with the rest of the list as the queue. The ⋯ menu (long-press, or right-click on desktop) offers: Go to album, Go to artist, Add to queue, Remove from library, Open in Spotify.
+- **Songs:** text rows. Title is the song, subtitle is "Artist · Album". There is no chevron: tapping a row plays it, with the rest of the list as the queue. The ⋯ menu (long-press, or right-click on desktop) offers: **Song details**, Go to album, Go to artist, Add to queue, Remove from library, Open in Spotify.
 
 ### 2.3 Artist page (liner style)
 
-- **Top:** artist image at 120 × 120, unaltered with a 4px radius. If the image is not square, show it at its own aspect ratio with height 120. Below it, the name in Newsreader 36 and the meta line "6 albums · 48 songs in your library".
-- **Actions:** Play (solid), Shuffle (outline), then a follow toggle icon button on the right (in-library icon in accent-text when followed, add-circle in ink-2 when not). Play and Shuffle use the artist's songs in your library.
-- **Section "In your library":** a card of album rows. Subtitle is the year; newest first.
-- **Next card:** "All songs" (count) and "More on Spotify" (subtitle "Albums and singles not in your library").
-- **More on Spotify** opens a list of the artist's catalogue albums, 10 per page. Each row has an Add button, and "Show more" sits below the card.
+Every artist gets this page, whether in the library or not. It is reached from the Artists list, from links on album, song and Now Playing pages, and from search, genre and Discography rows.
+
+- **Top:** artist image at 120 × 120, unaltered with a 4px radius. If the image is not square, show it at its own aspect ratio with height 120. Below it, the name in Newsreader 36 and a meta line: "6 albums · 48 songs in your library", or "Not in your library".
+- **Actions:**
+  - Play (solid) and Shuffle (outline). With library songs they use the artist's library songs; otherwise they play the Popular list.
+  - A follow toggle icon button on the right, with the constant name "Follow <name>" and `aria-pressed`.
+- **Sections, in order:**
+  1. **In your library**, only if the artist has saved albums or songs. A card holds the library album rows (subtitle is the year, newest first), then the last row "All songs" (count) → this artist's library songs.
+  2. **Popular.** Under the header, a scope note in 13/18 ink-2: "Ranked by Spotify search, which favours the most-played songs." Then a card:
+     - 5 **ranked song rows** (§9.21), each with an Add toggle; tapping plays from that song, with the list as the queue;
+     - then a final row "See all popular songs" with a chevron → §2.3.2.
+     - While loading: 5 skeleton rows. If nothing is found, use the copy in §10 and hide the card.
+  3. **Discography.** A card with one row: "All releases", subtitle "Albums, singles, compilations, appearances", chevron → §2.3.1.
 - **Footer:** attribution row (§9.12).
+
+**How "Popular" is computed:** the Personal tier has no top-tracks endpoint and no `popularity` field. Search `type=track` with `q=artist:"<name>"`, and keep only tracks whose `artists[]` includes this artist's id. Remove duplicates by normalised title plus duration within 2 s, keeping the first, so re-releases collapse. Keep the search order. For the artist page, fetch 3 × 10 and cache it with the library cache. Don't call it "top tracks" anywhere.
+
+#### 2.3.1 All releases (Discography)
+
+- **Top bar:** back "‹ <Artist>", title "Discography".
+- **Tabs (§9.18):** **Albums · Singles & EPs · Compilations · Appears on**, mapped to `include_groups` album / single / compilation / appears_on, one group per tab. The row scrolls horizontally on narrow screens, and the active tab scrolls into view. Hide a tab once it is known to be empty.
+- **Under the tabs,** 13 ink-2: "9 albums · newest first". Use `total` from the response, and the tab's noun.
+- **Rows** are art rows:
+  - title is the release name; subtitle is the year, plus " · In your library" when saved; for Appears on, "Year · Album artist";
+  - **Add toggle** on the right (in-library in accent-text when saved), with the rest of the row opening the album page;
+  - the album currently playing gets the rust playing style.
+- **Order and paging:** newest first, which is the API's order. Load 30 at a time (3 × 10), with "Show more" below the card. Never use infinite scroll.
+- **Empty tab:** "No singles or EPs" / "Spotify lists none for this artist." (with the matching noun).
+
+#### 2.3.2 Popular songs
+
+- **Top bar:** back "‹ <Artist>", title "Popular".
+- **Scope note** at the top (search icon, 14 ink-2): "Ranked by Spotify search, which favours the most-played songs. Tap a song to play from there."
+- **List:** ranked rows (§9.21) with an Add toggle, 30 per page, and "Show more" below. Stop offering "Show more" when a page adds no new tracks for this artist, or when offset reaches 1000.
+- Tapping plays from that row, with the rest of the list as the queue. The ⋯ menu offers Song details, Go to album, Add to queue and Open in Spotify.
 
 ### 2.4 Album page: the liner page
 
@@ -136,7 +179,7 @@ On phone the parts stack in this order:
 
 1. **Cover:** full content width (viewport minus 2 × 16), square, unaltered, 4px radius.
 2. **Title:** Newsreader 400, 36/40, tracking −0.012em, 20px below the cover.
-3. **Artist line:** Newsreader italic 20/26, 4px below. It links to the artist page.
+3. **Artist line:** Newsreader italic 20/26, 4px below. **Each artist name is its own visible link** (§9.20) to that artist's page, separated by ", " and " & ".
 4. **Meta line:** Inter 14 ink-2, tabular numerals, for example "1979 · Northlight Records · 11 songs, 43 min". The label field is deprecated in the API, so leave that part out when it is empty.
 5. **Actions, 20px below:** **Play** (solid ink, play icon) and **Shuffle** (outline, shuffle icon). Push the in-library toggle and the ⋯ menu to the right.
 6. **Track list, 20px below.** Hairline above and between rows. Each row is 52px with a grid of `28px number | title | duration`.
@@ -144,7 +187,36 @@ On phone the parts stack in this order:
    - When a track's artists differ from the album artist, add the names after the title in ink-2: "Title · Guest Name".
 7. **Footer, 32px below:** Inter 13 ink-2 with "Released 14 March 1979", then the copyright lines (© and ℗) from `copyrights`. Then the attribution row: Spotify logo slot and "Open in Spotify ↗".
 
-The ⋯ menu contains: Add to queue, Go to artist, Open in Spotify, Copy link. Tapping a track plays the album from that track.
+The ⋯ menu contains: Add to queue, Go to artist, Open in Spotify, Copy link. Tapping a track plays the album from that track, and each track's ⋯ menu (long-press or right-click) offers **Song details**.
+
+### 2.4.1 Song page (liner style, one track)
+
+- **How to get there:**
+  - **Song details** in the ⋯ menu of every song row: library Songs, album and playlist tracks, Search, Genre, Popular, Up next;
+  - tapping the **title on Now Playing**;
+  - a deep link (`#/track/<id>`).
+- Tapping a song row still **plays** it; it never opens this page.
+- **Data:** `GET /tracks/{id}`.
+
+Parts, stacked on phone:
+
+1. **Cover:** the album art at 200 × 200, left-aligned, unaltered, radius 4. It is smaller than on the album page, which tells the user this is one track rather than the record.
+2. **Kicker:** caps label "SONG", 12/16 ink-2.
+3. **Title:** Newsreader 36/40 (52/56 on desktop).
+4. **Artist line:** Newsreader italic 20/26, with each artist a visible link (§9.20).
+5. **Album line:** 14/20 ink-2, "From <Album> · 1979", where the album name is an accent-text underlined link to the album page. For singles: "Single · 2021", with "Single" linking to the release.
+6. **Meta:** 14 ink-2, tabular numerals: "Track 3 of 11 · 3:55". Add " · Disc 2" when the album has more than one disc, and " · Explicit" when the track is explicit.
+7. **Actions:**
+   - **Play** (solid), which plays the album from this track so that Next follows the record;
+   - **Add to queue** (outline, queue icon);
+   - a **library toggle** on the right ("Add <title> to library", `aria-pressed`, liked songs);
+   - the ⋯ menu: Go to album, Go to artist, Open in Spotify, Copy link.
+8. **Section "On this record":** a card with an album row (art, title, "Album · year"), then one art row per artist (artist image, name, "Artist"). All have chevrons. These are the large touch targets for the same destinations as the links above.
+9. **Footer:** attribution row with "Open in Spotify ↗".
+
+- **Desktop:** the page shows in the liner pane, with the header laid out like the album page: cover 200, text to its right.
+- **Back label:** the screen it came from ("Search", "Harbour Lights", "Now Playing").
+- **Errors:** an unavailable track shows "This song isn't available" / "Spotify can't play it in your country, or it was removed." It still links to the album and artist when they are known.
 
 The top-bar title is empty at first. When the album title scrolls under the bar, the album name fades in there (opacity, 140ms).
 
@@ -173,7 +245,7 @@ The Personal tier has no artist genres, so genres cannot group the library. Inst
 **Genre page**, for example "Folk":
 
 - **Scope note** at the top: search icon plus 14px ink-2 text "Folk from all of Spotify, not just your library. Add what you like."
-- **Section "Artists":** 10 per request in a card. Rows have art, name and the subtitle "Artist", or "In your library" if followed. Each row has an Add toggle, and tapping the row opens the artist page.
+- **Section "Artists":** 30 per page (3 requests of 10) in a card. Rows have art, name and the subtitle "Artist", or "In your library" if followed. Each row has an Add toggle, and tapping the row opens the artist page.
 - "Show more artists" sits below the card as a text button in accent-text, centred, 44px tall.
 - **Section "Songs":** the same, with the subtitle "Artist". Tapping plays the song. Rows have an Add toggle, and "Show more songs" sits below.
 - Albums cannot be filtered by genre, so this page has no Albums section.
@@ -185,7 +257,8 @@ The Personal tier has no artist genres, so genres cannot group the library. Inst
 - **Field:** the search field sits under the top bar: 44px, on the surface colour, with a search icon on the left and a clear button on the right. It is autofocused, and searching starts 300ms after the user stops typing (debounce).
 - **Tabs:** All · Artists · Albums · Songs · Playlists, as text tabs. The active tab is ink with a 2px ink underline; the others are ink-2.
 - **All tab:** a section for each type, each showing at most 3 rows, with "Show all" on the right of the section header, which switches to that tab.
-- **Type tabs:** 10 results per request. A "Show more" text button sits below the card and fetches the next 10. Never use infinite scroll.
+- **Type tabs:** **30 results per page**, fetched as 3 requests of 10 (the API's maximum per request) and shown together. A "Show more" text button sits below the card and fetches the next 30. While loading, 3 skeleton rows sit under the existing results. Never use infinite scroll.
+- **Artist results** open the artist page (§2.3), which works for any artist.
 - **Rows:** art (none for songs), title and subtitle, and on the right an **Add toggle**: add-circle in ink-2 that becomes in-library in accent-text. **Playlist results have no Add toggle (D-6)**: they open the playlist, with a chevron.
   - One tap adds: the result is saved or followed, and the toast "Added to your library" appears with "Undo". Removing shows "Removed from your library" with "Undo".
   - Tapping the row opens the item. Tapping a song row plays it.
@@ -205,8 +278,9 @@ The Personal tier has no artist genres, so genres cannot group the library. Inst
 2. **Art:** full width, square, unaltered. Size it `min(100vw − 32px, 100dvh − 420px)` and centre it horizontally on short screens. At a 320 × 568 viewport this gives about 148px, which is fine.
 3. **Title block:**
    - title in Newsreader 26/30 on one line, with an ellipsis if too long;
-   - artist in Newsreader italic 18/24, linking to the artist;
-   - "Album name" as an accent-text link, then " · 1979" in ink-2;
+   - **title is a button** → Song page (§2.4.1), with no visual change except the hover and focus underline;
+   - artist in Newsreader italic 18/24, **each name a visible link** (§9.20) to the artist page;
+   - "Album name" as an accent-text **underlined** link to the album page, then " · 1979" in ink-2;
    - an in-library toggle at the top right of the block.
 4. **Scrubber** (§9.9) with elapsed time on the left and remaining time on the right (13px ink-2, tabular).
 5. **Transport:** shuffle 44 · previous 56 · play/pause 72 (solid ink circle) · next 56 · repeat 44.
@@ -360,6 +434,8 @@ There is exactly one selection bar per list. On touch the bar appears on press a
 | Tab | Move between regions: menu → pane → bar |
 | ? (Shift + /) | Shortcut overlay (sheet listing this table) |
 
+**v1.4:** there are no new single-key shortcuts. The ⋯ menu for the selected row, which includes **Song details**, opens with the Menu key or Shift+F10. On the song page and Now Playing, Tab reaches each artist and album link in reading order, and Enter follows it.
+
 Lists without inline controls use `role="listbox"` with roving `aria-activedescendant` (see §7), so arrows work without a Tab stop per row.
 
 ### 4.3 Pointer, wheel and touch
@@ -457,7 +533,7 @@ Every text colour is checked against **both** the ground and the surfaces it can
   - With `(pointer: coarse)`, or any touch layout (phone, tablet), every target is ≥44 × 44. Visuals can be smaller (pill 32, chevron 20) while the hit box is 44.
   - With `(pointer: fine)` on desktop, the bar's transport buttons may be 40 × 40. AA requires only 24, and the rest of the controls stay at 44.
   - Every slider, including the desktop inline scrubber, has a hit area **at least 32px tall** on desktop and 44px on touch. The 4px track is drawn centred inside it.
-- **Rows with an inline control (B-1):** Search results, the Genre page and More on Spotify have Add toggles. Don't nest the button inside a `role="option"`. Use `role="list"` with `listitem`s, each holding two real controls: the row body as a link/button ("Harbour Lights, album by Ida Brennan") and the toggle button. **Toggle naming (R2-6):** the button has a constant accessible name, "Add Harbour Lights to library", and its state is carried only by `aria-pressed` (false = not in the library, true = in the library). The visible icon changes (add-circle → in-library), but the name never does.
+- **Rows with an inline control (B-1):** Search results, the Genre page, Popular songs and All releases have Add toggles. Don't nest the button inside a `role="option"`. Use `role="list"` with `listitem`s, each holding two real controls: the row body as a link/button ("Harbour Lights, album by Ida Brennan") and the toggle button. **Toggle naming (R2-6):** the button has a constant accessible name, "Add Harbour Lights to library", and its state is carried only by `aria-pressed` (false = not in the library, true = in the library). The visible icon changes (add-circle → in-library), but the name never does.
   - Use a roving tabindex: ↑/↓ moves between row bodies, → or Tab moves to that row's toggle, and ← returns.
   - The visual selection bar is the same.
 - **Menu row labels:** the accessible name must start with the visible text, for example "Artists 160" rather than "Artists, 160", so speech input matches.
@@ -649,6 +725,25 @@ Full width, 36 high, under the top bar, ink fill, on-ink 13/500, 16px icon. Used
 - Thumb motion is `--dur-quick`. Focus-visible gives the standard focus ring around the track.
 - Contrast is in §6.
 
+### 9.20 Text links (v1.4)
+
+These are artist and album references inside the liner, song and Now Playing pages.
+
+- **Artist names** (serif italic): ink text with a 1px underline in `--line-strong`, offset 3px. On hover or focus the text and underline turn `--accent-text`.
+- **Album names** (sans): `--accent-text` with a 1px underline in the same colour, offset 3px.
+- **Behaviour:**
+  - The underline is always visible: colour alone never marks a link.
+  - Each name is a separate link, with a hit area padded to ≥44 tall using vertical padding on the inline element (the line-height stays the same).
+  - Accessible name is the visible name; the destination is clear from context.
+  - On a selected (blue) row, links aren't used; the whole row is the control.
+
+### 9.21 Ranked song row (v1.4)
+
+- **Layout:** like a text row (§9.1), with a 20px right-aligned rank number (14 ink-2, tabular) before the text, a 12 gap, title 17/500, subtitle "Album · year", and an Add toggle. Hairlines start at 44.
+- **Playing state** as usual: rust title.
+- **Pattern:** these rows use the list-with-toggle pattern from §7, not a listbox.
+- **Row name:** "1, Harbour Lights, from Harbour Lights, 1979".
+
 ### 9.18 Tabs
 
 44 high text buttons, 14/500, ink-2. The active tab is ink with a 2px ink underline inset 8. A 1px `--line` runs under the whole row. Use `role="tablist"`/`"tab"` with `aria-selected`.
@@ -668,6 +763,9 @@ Tone: plain, calm, second person, no exclamation marks, no blame.
 | Genres list empty | No genres | Add a genre to browse it across Spotify. | Add genre |
 | Genre no results | Nothing found for Folk | Spotify has no artists or songs tagged with this genre. Try a broader name. | Edit genres |
 | Search start | Search all of Spotify | Find artists, albums, songs and playlists. Add anything to your library in one tap. | |
+| Popular: none found | (section hidden on the artist page) · on the Popular list: Nothing to rank yet | Spotify search didn’t return songs credited to this artist. Try All releases. | All releases |
+| Discography empty tab | No singles or EPs | Spotify lists none for this artist. | |
+| Song unavailable | This song isn’t available | Spotify can’t play it in your country, or it was removed. | Go to album |
 | Search none | Nothing found for “x” | Check the spelling, or try fewer words. | |
 | Nothing playing | Nothing playing | Pick something from your library. | Browse library |
 | Queue empty | Nothing up next | Songs you add to the queue show up here. | |
@@ -733,8 +831,8 @@ Error codes appear only as small ink-2 text under the actions, for example "Erro
    - **Exceptions (D-14):** full-screen Now Playing and Up next on phone, which have their own transport and pill; Setup; Session ended. Sheets cover the bar while open.
 4. On phones, never offer "This browser". Show the Spotify-app note only when no phone device is listed.
 5. Artwork is never cropped, overlaid or rounded beyond 4px. The Spotify logo slot and "Open in Spotify" appear on liner footers, Now Playing, setup and About.
-6. Genres browse the whole catalogue (`genre:"…"` search, artists and songs only, 10 per page, "Show more"), and the copy says so.
-7. Search and catalogue lists page 10 at a time with "Show more". There is no infinite scroll against the API.
+6. Genres browse the whole catalogue (`genre:"…"` search, artists and songs only, 30 per page as 3 × 10, "Show more"), and the copy says so.
+7. Search and catalogue lists (Search tabs, Genre, Popular, All releases) page **30 at a time** (3 requests of 10) with "Show more". There is no infinite scroll against the API. "Popular" is search-ranked: never call it top tracks, and never show popularity numbers.
 8. Plain letters in lists only do type-to-jump. Action keys are Shift + letter.
 9. On QUOTA_EXCEEDED, show the calm state and never retry automatically. On other 429s, wait for Retry-After and retry at most 3 times.
 10. The redirect URI (the app's directory URL) is shown in full (wrapping, never truncated) with Copy.
