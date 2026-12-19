@@ -120,14 +120,14 @@ const hitBox = (page, sel) => page.evaluate((sel) => [...document.querySelectorA
     return `first Show more offsets ${offs.join(',')}; stopped after ${taps} more taps at ${total} rows, max offset ${maxOff}`;
   });
 
-  await test('De-dup rule (judgement): normTitle collapses re-releases but also merges genuinely different songs', async () => {
+  await test('De-dup rule (v1.4.1): normTitle collapses version re-releases; Part/Take stay distinct', async () => {
     const r = await page.evaluate(async () => {
       const { normTitle } = await import(new URL('js/catalog.js', location.href).href);
       const pairs = [['Harbour Lights', 'Harbour Lights - Remastered 2011'], ['Harbour Lights', 'Harbour Lights (Live)'], ['Movement - Part I', 'Movement - Part II'], ['Paranoid Android', 'Paranoid Android - Single Edit'], ['Intro', 'Intro'], ['Take Five', 'Take Five (Take 2)'], ['Blue Monday', 'Blue Monday (1988 Mix)'], ['Song for X', 'Song for Y'], ['Untitled', 'Untitled'], ['One', 'One - Acoustic']];
       return pairs.map(([a, b]) => `${a} | ${b} → ${normTitle(a) === normTitle(b) ? 'MERGED' : 'kept'}`);
     });
     globalThis.dedup = r;
-    const wrong = r.filter((x) => /Part I \| Movement - Part II → MERGED/.test(x));
+    const wrong = r.filter((x) => /(Part I \| Movement - Part II|Take Five \(Take 2\)|Song for X) → MERGED/.test(x) || /(Remastered 2011|\(Live\)|Single Edit|1988 Mix|One - Acoustic) → kept/.test(x));
     assert(!wrong.length, r.join('; '));
     return r.join('; ');
   });

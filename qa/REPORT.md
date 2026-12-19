@@ -1,6 +1,77 @@
-**Verdict (round 6): NOT RELEASABLE. There is one major regression (R6-1: on phone, the back label now overlaps the screen title) and two minor issues (R6-2 tab focus, R6-3 Popular de-duplication). The new features otherwise work and pass axe.**
+**Verdict (round 7): RELEASABLE. R6-1, R6-2, R6-3 and R6-5 are fixed, and no regressions were found. R6-4 is fixed for the Song page links but not for the Now Playing title (R7-1, polish). Two other polish items remain (R7-2, R7-3).**
 
-# Round 6 (feature round)
+# Round 7
+
+Tested on 2026-12-19 against `main` @ 65b91eb (Builder 728dd99, 57038b0, 65b91eb; DESIGN v1.4.1 @ feb6832), in mock mode. I verified each fix independently with the new suite `qa/tests/t12-round7.cjs`. The Builder selfcheck passes.
+
+| Suite | Round 7 |
+|---|---|
+| t1 | 8/8 |
+| t2 | 10/10 |
+| t3 | 9/9 |
+| t5 | 17/17 |
+| t6 | 9/9 |
+| t7 | 15/15 |
+| t8 | 6/6 |
+| t9 | 20/20 |
+| t10 | 20/20 |
+| t11 | 29/29. The de-dup check now follows v1.4.1. |
+| t4 axe, 96 runs | 0 violations |
+| **t12-round7** | 7/8. The one failure is R7-1 (polish). |
+| Shots, 5 viewports × 2 themes | 0 console errors |
+
+Logs are in `qa/results/r7-*.log`.
+
+## Fix verification
+
+**R6-1, phone back label: resolved.** I walked 11 paths at both 390px and 320px: Artist, Popular, Discography, album from releases, song from album, artist from song, a long album name from Albums, artist from the long album, playlist, and artist from search. Results:
+- The label never touches the title. The minimum gap is 20px.
+- Long names ellipsize ("The Endless Harb…").
+- The accessible name is always "Back to <full destination>".
+- At 320px the label drops to the chevron alone when there's no room.
+
+Screenshots: `qa/shots/phone-390-light-r7-back-long.png`, `phone-320-light-r7-back-long.png`.
+
+**R6-2, release tabs: resolved.** Pressing →, →, ←, End, Home and ← keeps focus on the selected tab each time. Exactly one tab has `tabindex="0"`, and Tab moves into the panel.
+
+**R6-3, de-dup: resolved, and it matches v1.4.1.** I checked 10 pairs that should merge and 10 that should stay separate:
+- **Merged (version suffixes):** Remastered 2011, (Live), [2019 Mix], (Taylor's Version), Single Edit, (Live) [Remastered], "- Live at …", "– Acoustic", (Demo), Mono.
+- **Kept separate:** Part I/II, Pt. 1/2, Take 2, (Reprise), (feat. …), and titles that merely contain a keyword ("Live Forever", "Mix Tape", "Single Ladies").
+- **Generic titles:** "Intro" and "Untitled" merge only within one album.
+
+In the app, Popular shows no duplicate keys and no re-release rows.
+
+**R6-4, hit areas: partly resolved.** The Song page links measure 44px (album) and 46px (artist). The Now Playing title button is still under 44px; see R7-1.
+
+**R6-5, fetching past a known total: resolved.**
+- All releases: Show more for 36 albums fetches only offset 30.
+- `searchPage` with a known total of 25 never asks for offset 30 or beyond.
+- Popular's maximum offset was 410, below the total of 414.
+
+## Remaining items (all polish)
+
+**R7-1 · polish · Builder · The Now Playing title button's hit area is 36–37px**, on both phone and desktop. It is drawn at 44px, but the artist line's padded links (`z-index: 1`) cover its bottom 7px. That passes AA's 24px but misses §9.20's 44px. Fix: let the title button sit above the artist line, or reduce the artist link's top padding by 7px.
+
+**R7-2 · polish · Builder · Some back labels show cut text when the spec says chevron only.** v1.4.1 says that below 48px the back button shows the chevron alone. Two cases show cut text instead:
+- 390px: "Alb…" at 46px, on a long album.
+- 320px: "Gold…" at 47px, on a song page.
+
+In the first case the liner title is still invisible at the top (opacity 0), but its 190px cell is reserved anyway. Fix: apply the 48px rule. Optionally, size the cap from the visible title only.
+
+**R7-3 · polish · pre-existing · Search tabs ignore arrow keys.** The All releases tabs now support them.
+
+**Not tested here:**
+- the live Web Playback SDK under the CSP;
+- touch gestures on a real device;
+- the live Spotify API (rate limits and real catalogue titles for de-duplication).
+
+Do a short smoke test with a real account after deploy.
+
+---
+
+# Round 6 (2026-12-19, `main` @ 41b5192)
+
+**Round-6 verdict: NOT RELEASABLE (R6-1).**
 
 Tested on 2026-12-19 against `main` @ 41b5192 (DESIGN v1.4 @ 3285f87; lead 8a77c0a; Builder dc9017a, 339f866, 41b5192), in mock mode. The mock includes the deep-catalogue artist "The Endless Harbours", who isn't in the library. The Builder selfcheck passes 27/27.
 

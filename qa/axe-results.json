@@ -77,13 +77,7 @@
  },
  "phone-light NOW": {
   "axe": [],
-  "small": [
-   {
-    "w": 180,
-    "h": 30,
-    "d": "Blue Echo Velvet"
-   }
-  ],
+  "small": [],
   "unlabeled": []
  },
  "phone-light QUEUE": {
@@ -113,17 +107,35 @@
  },
  "phone-light POPULAR": {
   "axe": [],
-  "small": [],
+  "small": [
+   {
+    "w": 42,
+    "h": 44,
+    "d": "Back to Artist"
+   }
+  ],
   "unlabeled": []
  },
  "phone-light RELEASES": {
   "axe": [],
-  "small": [],
+  "small": [
+   {
+    "w": 42,
+    "h": 44,
+    "d": "Back to Artist"
+   }
+  ],
   "unlabeled": []
  },
  "phone-light RELEASES_APPEARS": {
   "axe": [],
-  "small": [],
+  "small": [
+   {
+    "w": 42,
+    "h": 44,
+    "d": "Back to Artist"
+   }
+  ],
   "unlabeled": []
  },
  "phone-light SONG": {
@@ -220,13 +232,7 @@
  },
  "phone-dark NOW": {
   "axe": [],
-  "small": [
-   {
-    "w": 180,
-    "h": 30,
-    "d": "Blue Echo Velvet"
-   }
-  ],
+  "small": [],
   "unlabeled": []
  },
  "phone-dark QUEUE": {
@@ -256,17 +262,35 @@
  },
  "phone-dark POPULAR": {
   "axe": [],
-  "small": [],
+  "small": [
+   {
+    "w": 42,
+    "h": 44,
+    "d": "Back to Artist"
+   }
+  ],
   "unlabeled": []
  },
  "phone-dark RELEASES": {
   "axe": [],
-  "small": [],
+  "small": [
+   {
+    "w": 42,
+    "h": 44,
+    "d": "Back to Artist"
+   }
+  ],
   "unlabeled": []
  },
  "phone-dark RELEASES_APPEARS": {
   "axe": [],
-  "small": [],
+  "small": [
+   {
+    "w": 42,
+    "h": 44,
+    "d": "Back to Artist"
+   }
+  ],
   "unlabeled": []
  },
  "phone-dark SONG": {
@@ -288,11 +312,6 @@
  "desktop-light #/": {
   "axe": [],
   "small": [
-   {
-    "w": 180,
-    "h": 30,
-    "d": "Blue Echo Velvet"
-   },
    {
     "w": 40,
     "h": 40,
@@ -454,11 +473,6 @@
   "axe": [],
   "small": [
    {
-    "w": 180,
-    "h": 30,
-    "d": "Blue Echo Velvet"
-   },
-   {
     "w": 40,
     "h": 40,
     "d": "Pause"
@@ -495,11 +509,6 @@
   "axe": [],
   "small": [
    {
-    "w": 180,
-    "h": 30,
-    "d": "Blue Echo Velvet"
-   },
-   {
     "w": 40,
     "h": 40,
     "d": "Pause"
@@ -535,11 +544,6 @@
  "desktop-light #/genre/Folk": {
   "axe": [],
   "small": [
-   {
-    "w": 180,
-    "h": 30,
-    "d": "Blue Echo Velvet"
-   },
    {
     "w": 40,
     "h": 40,
@@ -639,11 +643,6 @@
   "axe": [],
   "small": [
    {
-    "w": 180,
-    "h": 30,
-    "d": "Blue Echo Velvet"
-   },
-   {
     "w": 40,
     "h": 40,
     "d": "Pause"
@@ -679,11 +678,6 @@
  "desktop-light SEARCHQ": {
   "axe": [],
   "small": [
-   {
-    "w": 180,
-    "h": 30,
-    "d": "Blue Echo Velvet"
-   },
    {
     "w": 40,
     "h": 40,
@@ -736,11 +730,6 @@
     "d": "Copy"
    },
    {
-    "w": 180,
-    "h": 30,
-    "d": "Blue Echo Velvet"
-   },
-   {
     "w": 40,
     "h": 40,
     "d": "Pause"
@@ -776,11 +765,6 @@
  "desktop-light NOW": {
   "axe": [],
   "small": [
-   {
-    "w": 180,
-    "h": 30,
-    "d": "Blue Echo Velvet"
-   },
    {
     "w": 40,
     "h": 40,
@@ -910,11 +894,6 @@
  "desktop-light GENRE_EDIT": {
   "axe": [],
   "small": [
-   {
-    "w": 180,
-    "h": 30,
-    "d": "Blue Echo Velvet"
-   },
    {
     "w": 40,
     "h": 40,
@@ -1143,11 +1122,6 @@
   "axe": [],
   "small": [
    {
-    "w": 180,
-    "h": 30,
-    "d": "Blue Echo Velvet"
-   },
-   {
     "w": 40,
     "h": 40,
     "d": "Pause"
@@ -1308,11 +1282,6 @@
   "axe": [],
   "small": [
    {
-    "w": 180,
-    "h": 30,
-    "d": "Blue Echo Velvet"
-   },
-   {
     "w": 40,
     "h": 40,
     "d": "Pause"
@@ -1349,11 +1318,6 @@
   "axe": [],
   "small": [
    {
-    "w": 180,
-    "h": 30,
-    "d": "Blue Echo Velvet"
-   },
-   {
     "w": 40,
     "h": 40,
     "d": "Pause"
@@ -1389,11 +1353,6 @@
  "desktop-dark #/genre/Folk": {
   "axe": [],
   "small": [
-   {
-    "w": 180,
-    "h": 30,
-    "d": "Blue Echo Velvet"
-   },
    {
     "w": 40,
     "h": 40,
@@ -1493,11 +1452,6 @@
   "axe": [],
   "small": [
    {
-    "w": 180,
-    "h": 30,
-    "d": "Blue Echo Velvet"
-   },
-   {
     "w": 40,
     "h": 40,
     "d": "Pause"
@@ -1533,11 +1487,6 @@
  "desktop-dark SEARCHQ": {
   "axe": [],
   "small": [
-   {
-    "w": 180,
-    "h": 30,
-    "d": "Blue Echo Velvet"
-   },
    {
     "w": 40,
     "h": 40,
@@ -1590,11 +1539,6 @@
     "d": "Copy"
    },
    {
-    "w": 180,
-    "h": 30,
-    "d": "Blue Echo Velvet"
-   },
-   {
     "w": 40,
     "h": 40,
     "d": "Pause"
@@ -1630,11 +1574,6 @@
  "desktop-dark NOW": {
   "axe": [],
   "small": [
-   {
-    "w": 180,
-    "h": 30,
-    "d": "Blue Echo Velvet"
-   },
    {
     "w": 40,
     "h": 40,
@@ -1764,11 +1703,6 @@
  "desktop-dark GENRE_EDIT": {
   "axe": [],
   "small": [
-   {
-    "w": 180,
-    "h": 30,
-    "d": "Blue Echo Velvet"
-   },
    {
     "w": 40,
     "h": 40,
