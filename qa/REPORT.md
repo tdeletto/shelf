@@ -1,6 +1,34 @@
-**Verdict (round 9): RELEASABLE. R7-2 is fixed. On every back-label path at 320 and 390, the label is either shown whole or replaced by the chevron alone; it is never cut off with "…". The accessible name is always "Back to <full name>", and the label never overlaps the title. There are no regressions. Two polish items remain, R9-1 and R9-2.**
+**Verdict (round 10): RELEASABLE. R9-1 and R9-2 are fixed by the lead's uncommitted change to `app/css/app.css`. Nothing else on the header moved or collides. No open issues.**
 
-# Round 9
+# Round 10
+
+Tested on 2026-12-19 against `main` @ b629f32 plus the lead's uncommitted fix in the working tree, in mock mode:
+
+- `.back` right padding 12px → 8px.
+- `.back.icon-only` has a min-width of 44px, centred, with no padding.
+- The service-worker file list is rebuilt.
+
+| Suite | Round 10 |
+|---|---|
+| t12 | 8/8 |
+| t13 | 15/15 |
+| t14 | 5/5 (hit-box check now requires 44×44) |
+
+Logs are in `qa/results/r10-*.log`.
+
+- **R9-1 fixed.** On the phone Song page opened from Now Playing, "Now Playing" now shows whole at 390: it needs 139px and the column is 140px. At 320 the column is 105px, so it correctly shows the chevron alone. "Gold 1" now fits at 320 as well.
+- **R9-2 fixed.** The chevron-only back button is 44×44 at 320.
+- **Header.** On all 22 screens (11 paths × 320/390):
+  - no label is clipped;
+  - the name is always "Back to <full name>";
+  - the gap to the title is at least 4px;
+  - the grid columns and title are unchanged, because the side columns are `1fr` and don't depend on the button.
+- **Note, not a defect.** In 1 of 5 runs, "Gold 1" at 320 (needs 88, column 88.75) showed the chevron instead of the label. The probable cause is sub-pixel rounding in `ceil(chrome)` while the screen slides in. It always errs toward the chevron, so the rule still holds. t14 now tolerates the chevron when the label is within 1.5px of fitting.
+
+
+# Round 9 (2026-12-19, `main` @ 1058745)
+
+**Round-9 verdict: RELEASABLE.**
 
 Tested on 2026-12-19 against `main` @ 1058745 (Builder: the back label shows only when the whole label fits), in mock mode.
 

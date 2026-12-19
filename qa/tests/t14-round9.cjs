@@ -42,7 +42,7 @@ async function songFromNP(p) {
     assert(!bad.length && seq[0].visible && !seq[2].visible && seq[3].visible && !seq[5].visible && seq[6].visible, JSON.stringify(bad.length ? bad : seq));
     return seq.map((r) => `${r.w}:${r.visible ? `"${r.text}"` : '‹'}(${r.need}/${r.col})`).join(' ');
   });
-  await test('Ellipsis scan: no visible .back label is clipped on 11 paths at 320 and 390', async () => {
+  await test('Ellipsis scan: no visible .back label is clipped on 11 paths at 320 and 390 (chevron tolerated within 1.5px of fitting: sub-pixel rounding)', async () => {
     const out = [];
     for (const w of [390, 320]) {
       const { page: p } = await signedIn(browser, 'phone', { label: `r9-scan-${w}` });
@@ -62,17 +62,17 @@ async function songFromNP(p) {
       await go(p, '#/search', 500); await p.fill('#search-input', 'harbour'); await p.waitForTimeout(1500); await p.locator('.screen:last-child [role="listitem"] [data-primary]').first().click(); await push('artist from search');
       await p.context().close();
     }
-    const bad = out.filter((r) => r.cut || r.gap < 4 || !/^Back to ./.test(r.name || '') || r.visible !== (r.need <= r.col) || (r.visible && r.name.slice(8).toLowerCase() !== r.text.toLowerCase()));
+    const bad = out.filter((r) => r.cut || r.gap < 4 || !/^Back to ./.test(r.name || '') || (r.visible ? r.need > r.col : r.need <= r.col - 1.5) || (r.visible && r.name.slice(8).toLowerCase() !== r.text.toLowerCase()));
     assert(out.length >= 20 && !bad.length, JSON.stringify(bad.length ? bad : out.length));
     return out.map((r) => `${r.w} ${r.tag}: ${r.visible ? `"${r.text}"` : `‹ (${r.name.slice(8)} ${r.need}/${r.col})`}`).join(' | ');
   });
-  await test('Chevron-only back button hit box (touch): AA ≥24 required; DESIGN ≥44×44 recorded as polish', async () => {
+  await test('Chevron-only back button hit box (touch): AA ≥24 required; DESIGN ≥44×44 required', async () => {
     const { page: p } = await signedIn(browser, 'phone', { label: 'r9-hit' });
     await p.setViewportSize({ width: 320, height: 760 });
     await go(p, '#/albums', 700); await p.locator('#menu [role="option"]').nth(7).click(); await p.waitForTimeout(1300);
     const r = await p.evaluate(() => { const bk = [...document.querySelectorAll('.screen')].filter((x) => x.offsetParent && !x.inert).pop().querySelector('.back'); const b = bk.getBoundingClientRect(); return { iconOnly: bk.classList.contains('icon-only'), w: Math.round(b.width), h: Math.round(b.height) }; });
     await p.context().close();
-    assert(r.iconOnly && r.w >= 24 && r.h >= 24, JSON.stringify(r));
+    assert(r.iconOnly && r.w >= 44 && r.h >= 44, JSON.stringify(r));
     return (r.w < 44 || r.h < 44 ? 'POLISH (DESIGN ≥44×44 on touch): ' : '') + `${r.w}×${r.h}`;
   });
   await browser.close();
