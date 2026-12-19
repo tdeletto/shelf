@@ -82,10 +82,10 @@ export default async function settings(ctx) {
 
   // Keyboard: single-key (character) shortcuts can be turned off (WCAG 2.1.4).
   const keysOn = () => prefs().shortcuts !== false;
-  const keysSwitch = h('button.row.switch-row#pref-shortcuts', { type: 'button', role: 'switch', 'aria-checked': String(keysOn()), 'aria-describedby': 'pref-shortcuts-help', on: { click: () => {
+  const keysSwitch = h('button.row.switch-row#pref-shortcuts', { type: 'button', role: 'switch', 'aria-checked': String(keysOn()), 'aria-labelledby': 'pref-shortcuts-label', 'aria-describedby': 'pref-shortcuts-help', on: { click: () => {
     setPref('shortcuts', !keysOn()); keysSwitch.setAttribute('aria-checked', String(keysOn()));
   } } },
-  h('div.txt', h('div.t', 'Keyboard shortcuts'), h('div.s.wrap#pref-shortcuts-help', 'Single-key shortcuts like Shift+S and /. Turn off if you use speech input or they get in your way.')),
+  h('div.txt', h('div.t#pref-shortcuts-label', 'Keyboard shortcuts'), h('div.s.wrap#pref-shortcuts-help', 'Single-key shortcuts like Shift+S and /. Turn off if you use speech input or they get in your way.')),
   h('span.switch', { 'aria-hidden': 'true' }));
   const keysCard = [h('h2.sect', 'Keyboard'), h('div.card', keysSwitch)];
 
