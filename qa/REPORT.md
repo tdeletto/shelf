@@ -1,6 +1,46 @@
-**Verdict (round 4): NOT RELEASABLE. One major regression (R4-1): the Builder removed the global Space play/pause shortcut even with shortcuts On, which contradicts v1.3 and the lead's ruling. Every other round-3 finding is resolved and no AA failures remain.**
+**Verdict (round 5): RELEASABLE. No open findings at any severity. Every finding from rounds 1–4 is resolved, and nothing has regressed.**
 
-# Round 4
+# Round 5
+
+Tested on 2026-12-19 against `main` @ be9e69a, with the same setup as before.
+
+**R4-1 is resolved.**
+- **Shortcuts On:** Space toggles play/pause when focus is outside text fields and controls.
+- **Focused control:** Space activates only that control; the switch flips and no play request is sent.
+- **Text field:** Space types a space.
+- **Shortcuts Off:** Space only activates the focused control.
+- **`?` sheet:** reads "Space: Play / pause" again.
+
+**Test change:** the t10 Space check now verifies the change in player state. On "This browser" the toggle goes through the (mock) Web Playback SDK, not a Web API call, and the check now accepts either path. That is correct behaviour.
+
+| Suite | Round 5 |
+|---|---|
+| t1 | 8/8 |
+| t2 | 10/10 |
+| t3 | 9/9 |
+| t5 | 17/17 |
+| t6 | 9/9 |
+| t7 | 14/14 |
+| t8 | 6/6 |
+| t9 | 20/20 |
+| t10 | 20/20 |
+| t4 axe, 72 runs | 0 violations |
+| Screenshots, 5 viewports × 2 themes | 0 console errors |
+
+Logs are in `qa/results/r5-*.log`.
+
+**Not covered by testing here (carried from round 1):**
+- The live Web Playback SDK is untested under the CSP, because sdk.scdn.co is blocked in this sandbox.
+- Long-press and swipe gestures were tested only with Chromium touch emulation.
+- Everything ran in mock mode, never against the live Spotify API.
+
+Do a short real-device and real-account smoke test after deploy.
+
+---
+
+# Round 4 (2026-12-19, `main` @ 20360ec)
+
+**Round-4 verdict: NOT RELEASABLE (R4-1).**
 
 Tested on 2026-12-19 against `main` @ 20360ec (DESIGN v1.3 @ 363b64d), with the same setup as before.
 

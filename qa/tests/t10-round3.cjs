@@ -137,7 +137,10 @@ async function startPlayback(page) {
     await page.keyboard.press(' '); await page.waitForTimeout(700);
     const p1 = (await P(page)).playing; const sent = await logSince(page, n0, /\/me\/player\/(play|pause)/);
     if (p1 !== p0) { await page.keyboard.press(' '); await page.waitForTimeout(700); }
-    assert(p1 !== p0 && sent.length, `Space with shortcuts On did nothing: playing ${p0}→${p1}, requests ${sent.join(', ') || 'none'}`);
+    // Verified by player state: on "This browser" the toggle goes through the Web Playback SDK, elsewhere via the Web API.
+    const dev = (await P(page)).device?.name;
+    assert(p1 !== p0, `Space with shortcuts On did nothing: playing ${p0}→${p1}, device ${dev}, requests ${sent.join(', ') || 'none (SDK path)'}`);
+    return `device ${dev}: ${sent.length ? 'Web API ' + sent.join(', ') : 'SDK toggle'}`;
   });
 
   await test('Space ruling (On): Space on a focused button activates that button only; in a text field it types', async () => {
