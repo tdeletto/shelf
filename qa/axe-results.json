@@ -107,35 +107,17 @@
  },
  "phone-light POPULAR": {
   "axe": [],
-  "small": [
-   {
-    "w": 42,
-    "h": 44,
-    "d": "Back to Artist"
-   }
-  ],
+  "small": [],
   "unlabeled": []
  },
  "phone-light RELEASES": {
   "axe": [],
-  "small": [
-   {
-    "w": 42,
-    "h": 44,
-    "d": "Back to Artist"
-   }
-  ],
+  "small": [],
   "unlabeled": []
  },
  "phone-light RELEASES_APPEARS": {
   "axe": [],
-  "small": [
-   {
-    "w": 42,
-    "h": 44,
-    "d": "Back to Artist"
-   }
-  ],
+  "small": [],
   "unlabeled": []
  },
  "phone-light SONG": {
@@ -262,35 +244,17 @@
  },
  "phone-dark POPULAR": {
   "axe": [],
-  "small": [
-   {
-    "w": 42,
-    "h": 44,
-    "d": "Back to Artist"
-   }
-  ],
+  "small": [],
   "unlabeled": []
  },
  "phone-dark RELEASES": {
   "axe": [],
-  "small": [
-   {
-    "w": 42,
-    "h": 44,
-    "d": "Back to Artist"
-   }
-  ],
+  "small": [],
   "unlabeled": []
  },
  "phone-dark RELEASES_APPEARS": {
   "axe": [],
-  "small": [
-   {
-    "w": 42,
-    "h": 44,
-    "d": "Back to Artist"
-   }
-  ],
+  "small": [],
   "unlabeled": []
  },
  "phone-dark SONG": {

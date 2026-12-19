@@ -1,0 +1,17 @@
+PASS Authorize URL requests exactly the 11 needed scopes (9 + user-read-email + user-read-private), no duplicates user-library-read user-library-modify user-follow-read user-follow-modify playlist-read-private playlist-read-collaborative user-read-playback-state user-modify-playback-state streaming user-read-email user-read-private
+PASS Fresh grant: SDK ready ("This browser" in output list), no reconnect prompt, Settings status wraps 
+PASS Old grant (no email/private scopes): SDK not started; one calm prompt with "Reconnect Spotify" 
+PASS Prompt does not nag: reload and navigation show it no more; Settings keeps status + Reconnect button 
+PASS Phone with an old grant: no prompt (the browser player is not offered on phones) 
+PASS Reconnect from the prompt preserves the route; afterwards SDK starts, no prompt, no Reconnect row #/albums → #/albums
+PASS Token claims scopes but SDK rejects (authentication_error "Invalid token scopes"): full message with Reconnect, logged once logged: [r8] warning: Spotify Web Playback SDK authentication_error: Invalid token scopes
+PASS SDK error copy readable at the narrowest desktop width and at 200% zoom (no clipping, no overlap) [{"w":1024,"shown":true,"clipped":false,"inRow":true,"toggleOverlap":false},{"w":900,"shown":false}]
+PASS No email or profile e-mail stored: localStorage, sessionStorage and IndexedDB hold no "@" address or "email" key scanned shelf + local/session storage
+PASS Code check: /me is memory-cached only and only id, display name and avatar are kept 
+PASS R7-3 Search tabs: ←/→/Home/End move selection and keep focus (roving tabindex, one tab stop) ArrowRight→Artists, ArrowRight→Albums, ArrowLeft→Artists, End→Playlists, Home→All, ArrowLeft→Playlists
+PASS R7-1 desktop: Now Playing title button hit area ≥44 and does not cover the artist links {"title":44,"links":["Viktor Varga:44","Blue:44"]}
+PASS R7-1 phone: Now Playing title button hit area ≥44 and does not cover the artist links {"title":44,"links":["The Bright Strangers:44","Blue:44"]}
+FAIL R7-2 back label at 390px: whole label, or ellipsized at ≥48px, or chevron alone — never a clipped word under 48px :: [{"tag":"long album from Albums","label":"Albums","w":46,"cut":true,"name":"Back to Albums","gap":20}]
+FAIL R7-2 back label at 320px: whole label, or ellipsized at ≥48px, or chevron alone — never a clipped word under 48px :: [{"tag":"song deep link","label":"Songs","w":47,"cut":true,"name":"Back to Songs","gap":20},{"tag":"song from album","label":"Gold 1","w":47,"cut":true,"name":"Back to Gold 1","gap":20}]
+
+13/15 passed

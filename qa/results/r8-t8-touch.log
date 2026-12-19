@@ -1,0 +1,9 @@
+PASS Left-edge swipe goes back (Artists → Home) 
+PASS Long-press (500ms) on a song opens the ⋯ menu 
+PASS Pull-to-refresh on Albums triggers a library refresh 
+PASS Swipe down closes Now Playing 
+PASS Swipe down closes the output sheet 
+PASS Tap on compact bar (outside buttons) opens Now Playing 
+console: []
+
+6/6 passed

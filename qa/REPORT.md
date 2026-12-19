@@ -1,6 +1,58 @@
-**Verdict (round 7): RELEASABLE. R6-1, R6-2, R6-3 and R6-5 are fixed, and no regressions were found. R6-4 is fixed for the Song page links but not for the Now Playing title (R7-1, polish). Two other polish items remain (R7-2, R7-3).**
+**Verdict (round 8): RELEASABLE. The browser-player sign-in fix is correct: the right scopes, a single reconnect prompt, the player starting after reconnect, and the full error message. No email is stored, and no regressions were found. R7-1 and R7-3 are fixed. R7-2 is still open (polish).**
 
-# Round 7
+# Round 8
+
+Tested on 2026-12-19 against `main` @ 6e50c1f (Builder 9af2dfd, de20c9c, 6e50c1f), in mock mode. The mock browser player now rejects a token without the required scopes, as the real Spotify player does, with an authentication_error of "Invalid token scopes".
+
+| Suite | Round 8 |
+|---|---|
+| t1 | 8/8 |
+| t2 | 10/10 |
+| t3 | 9/9 |
+| t5 | 17/17 |
+| t6 | 9/9 |
+| t7 | 15/15 |
+| t8 | 6/6 |
+| t9 | 20/20 |
+| t10 | 20/20 |
+| t11 | 29/29 |
+| t12 | 8/8 |
+| t4 axe, 96 runs | 0 violations |
+| **t13-round8** (new) | 13/15. The two failures are R7-2 at 390px and at 320px. |
+| Builder selfcheck | passes |
+| Shots, 5 viewports × 2 themes | 0 console errors |
+
+Logs are in `qa/results/r8-*.log`.
+
+## Browser player ("Play in this browser") verified
+
+- **Scopes.** The sign-in request asks for exactly 11 scopes: the previous 9 plus `user-read-email` and `user-read-private`, with no duplicates. The Spotify Web Playback SDK requires those two (see `design/spotify-docs/scopes.md`), so this is the cause of the authentication_error the user saw.
+- **Session from an older sign-in.** The browser player isn't started. One prompt appears, "Shelf needs one more permission to play in this browser." with a **Reconnect Spotify** button. After a reload and navigation it doesn't appear again. Settings keeps the status line and a Reconnect row; the generic Reconnect row isn't shown twice. Phones get no prompt, because the browser player isn't offered there.
+- **Reconnecting.** It returns to the same route (`#/albums` → `#/albums`). The new grant includes both scopes, the browser player reaches "ready", and there is no further prompt or Reconnect row after a reload.
+- **Player rejects the token anyway.** Settings shows the full message: "Couldn't sign the browser player in (Invalid token scopes). Reconnect Spotify, and check that Web Playback SDK is ticked under APIs used in your Spotify app's settings." It shows a Reconnect button and the error is logged to the console as a warning.
+- **Readability.** The status text wraps and isn't clipped or overlapped by the toggle at 1280px or at 1024px, the narrowest desktop width. The Playback card exists only on desktop, so at 320px (phone layout) there is no browser-player copy to check.
+- **Email.**
+  - I scanned localStorage, sessionStorage and IndexedDB (`shelf`) and found no email address and no "email" key.
+  - The profile request (`/me`) is cached in memory only. Only the id, display name and avatar are kept. No app code reads `.email`.
+  - Limitation: the mock's profile response has no email field. The live check therefore relies on reading the code, plus that scan.
+
+**Note for the user:** after deploying, Shelf will ask once to reconnect Spotify. This also requires "Web Playback SDK" to be ticked under "APIs used" in the Spotify app's settings on the developer dashboard.
+
+## Round 7 items
+
+| ID | Status | Evidence |
+|---|---|---|
+| R7-1, Now Playing title hit area | **Resolved** | 44px on desktop and phone, and the artist and album links stay at 44px. |
+| R7-2, back label cut text | **Open · polish** | Still shows "Son…" for "Songs" (47px) and "Gold…" (47px) at 320px, and "Alb…" (46px) at 390px. The new check (`room = column − 38`) overestimates the space by a few pixels, so labels just over the limit are cut instead of switching to the chevron. See `qa/shots/phone-320-r8-back-song.png`. Fix: measure the actual space (button width minus chevron and padding) and switch when the label's natural width is larger and the space is under 48px. |
+| R7-3, Search tabs arrow keys | **Resolved** | ←, →, Home and End keep focus on the selected tab, with exactly one tab in the Tab order. |
+
+**Not tested here:** the live Spotify Web Playback SDK (sdk.scdn.co is blocked in this sandbox), real devices, and the live API. After deploying, do a real-account smoke test of "Play in this browser".
+
+---
+
+# Round 7 (2026-12-19, `main` @ 65b91eb)
+
+**Round-7 verdict: RELEASABLE (polish R7-1..R7-3).**
 
 Tested on 2026-12-19 against `main` @ 65b91eb (Builder 728dd99, 57038b0, 65b91eb; DESIGN v1.4.1 @ feb6832), in mock mode. I verified each fix independently with the new suite `qa/tests/t12-round7.cjs`. The Builder selfcheck passes.
 
