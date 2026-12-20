@@ -1,32 +1,32 @@
-PASS setup: redirect URI shown in full with Copy; Client ID validated; PKCE authorize URL 1061ms 
-PASS mock boot shows sign-in; consent shows correct params; sign-in completes 221ms 
-PASS first library sync completes with expected counts 1180ms 
-PASS artists list: virtualized listbox, A–Z index clear of rows, type-ahead, back 718ms 
-PASS album page: liner + footer logo; Play with no device opens picker; never "This browser" on phone 2119ms 
-PASS now playing: next, pause/resume, shuffle, repeat; logo + Open in Spotify 2178ms 
+PASS setup: redirect URI shown in full with Copy; Client ID validated; PKCE authorize URL 1160ms 
+PASS mock boot shows sign-in; consent shows correct params; sign-in completes 225ms 
+PASS first library sync completes with expected counts 1392ms 
+PASS artists list: virtualized listbox, A–Z index clear of rows, type-ahead, back 701ms 
+PASS album page: liner + footer logo; Play with no device opens picker; never "This browser" on phone 2104ms 
+PASS now playing: next, pause/resume, shuffle, repeat; logo + Open in Spotify 2181ms 
 PASS device transfer: sleeping speaker is woken with one retry; sheet stays open 2891ms 
-PASS songs, genres (catalogue search + Show more), playlists (owned, followed, unlisted) 2097ms 
-PASS genres edit: add, reorder with Alt+↓, remove 540ms 
-PASS search: "/" focuses, results, Add updates the library index immediately 2725ms 
-PASS artist page for any artist: Popular top 5 de-duplicated + See all, Discography; unknown id → 404 state 524ms 
-PASS Popular songs: 30 ranked rows, Show more adds new rows, no duplicate titles 673ms 
-PASS Popular de-dup rule (unit): only version suffixes collapse; Part/Take/generic titles stay distinct 4ms 
-PASS All releases: tabs, 30 per page + Show more, Add saves, Appears on; old /more hash works 2182ms 
-PASS Song page: ⋯ Song details; underlined 44px links to artist and album; Play album from track; Add; 404 3248ms 
+PASS songs, genres (catalogue search + Show more), playlists (owned, followed, unlisted) 2211ms 
+PASS genres edit: add, reorder with Alt+↓, remove 590ms 
+PASS search: "/" focuses, results, Add updates the library index immediately 2779ms 
+PASS artist page for any artist: Popular top 5 de-duplicated + See all, Discography; unknown id → 404 state 530ms 
+PASS Popular songs: 30 ranked rows, Show more adds new rows, no duplicate titles 712ms 
+PASS Popular de-dup rule (unit): only version suffixes collapse; Part/Take/generic titles stay distinct 3ms 
+PASS All releases: tabs, 30 per page + Show more, Add saves, Appears on; old /more hash works 2149ms 
+PASS Song page: ⋯ Song details; underlined 44px links to artist and album; Play album from track; Add; 404 3215ms 
 PASS Now Playing title opens the Song page 1261ms 
-PASS incremental sync picks up changes made elsewhere (adds + removal via total check) 675ms 
-PASS 429 QUOTA_EXCEEDED: calm state, no retry button, endpoint not called again; manual retry lifts it 2298ms 
-PASS 429 rate limit waits Retry-After and retries 2046ms 
-PASS 403 lists likely causes; 5xx explains 2790ms 
-PASS 403 Premium required on playback shows Premium message 643ms 
-PASS 401 once: token refreshed transparently 260ms 
-PASS offline: banner shows, cached library still browsable 1094ms 
-PASS Settings: redirect URI with Copy, logo in About, theme switch 340ms 
-PASS refresh failure sends the user back to sign in 386ms 
-PASS sign out clears tokens and the on-device library 682ms 
-PASS desktop: 380px menu column, pane, 80px bar; selection drives the pane 1682ms 
-PASS desktop: popover picker lists "This browser"; Web Playback SDK takes over via events 1312ms 
-PASS desktop: browser-player sign-in error shows the SDK message in full with Reconnect 561ms 
-PASS desktop: an older grant without the SDK scopes → SDK not started, one-time prompt, Reconnect restores the player 2395ms 
+PASS incremental sync picks up changes made elsewhere (adds + removal via total check) 720ms 
+PASS 429 QUOTA_EXCEEDED: calm state, no retry button, endpoint not called again; manual retry lifts it 2323ms 
+PASS 429 rate limit waits Retry-After and retries 2049ms 
+PASS 403 lists likely causes; 5xx explains 2803ms 
+PASS 403 Premium required on playback shows Premium message 645ms 
+PASS 401 once: token refreshed transparently 262ms 
+PASS offline: banner shows, cached library still browsable 1091ms 
+PASS Settings: redirect URI with Copy, logo in About, theme switch 321ms 
+PASS refresh failure sends the user back to sign in 448ms 
+PASS sign out clears tokens and the on-device library 705ms 
+PASS desktop: 380px menu column, pane, 80px bar; selection drives the pane 1976ms 
+PASS desktop: popover picker lists "This browser"; Web Playback SDK takes over via events 1331ms 
+PASS desktop: browser-player sign-in error shows the SDK message in full with Reconnect 575ms 
+PASS desktop: an older grant without the SDK scopes → SDK not started, one-time prompt, Reconnect restores the player 2810ms 
 Console errors: 0
 30/30 passed

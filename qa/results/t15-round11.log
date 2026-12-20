@@ -1,12 +1,12 @@
 PASS (a) New version deployed, app reopened: switches automatically within one reload, no toast, no loop reopen → qa-v2 after 1 automatic reload(s); caches shelf-shell-qa-v2; no toast; no further reloads in 16s
-PASS (a2) Worker already waiting at launch (the user's case): next launch activates it, no toast waiting worker + toast mid-session; reload → qa-v2 (1 navigations), no toast
+PASS (a2) Worker already waiting at launch (the user's case): next launch activates it, no toast waiting worker + toast mid-session; reload → qa-v2 (2 navigations), no toast
 PASS (b) New version mid-session (>15s): toast, no automatic reload; Reload swaps cleanly once toast via visibilitychange → Reload → qa-v2, 1 reload, caches shelf-shell-qa-v2
 PASS Offline still works after an update (shell from the new cache) offline reload → qa-v2: "Skip to now playing Offline. Your saved library is still here. Shelf  Your music"
 PASS Stale HTTP cache (max-age=600 on every file): the new precache holds the new files, not cached old ones precached js/main.js is qa-v2
-FAIL First-visit tab (became controlled by claim, not at load): mid-session update → toast → Reload actually reloads to the new version :: Reload tapped but the page stayed on the old build while its cache was replaced: {"hadControllerAtLoad":false,"toast":true,"navs":0,"build":"qa-v1","keys":"shelf-shell-qa-v2"}
-FAIL Playback in this browser (mock SDK) is never cut off by an automatic swap — update lands inside the 15s launch window while playing :: music cut off by an automatic reload: {"secsAtUpdate":5,"playing":false,"navs":2,"build":"qa-v2","toast":"","np":"Mirror WinterViktor VargaThis browser"}
+PASS First-visit tab (became controlled by claim, not at load): mid-session update → toast → Reload actually reloads to the new version {"hadControllerAtLoad":true,"toast":true,"navs":1,"build":"qa-v2","keys":"shelf-shell-qa-v2"}
+PASS Playback in this browser (mock SDK) is never cut off by an automatic swap — update lands inside the 15s launch window while playing {"secsAtUpdate":5,"playing":true,"navs":1,"build":"qa-v1","toast":"A new version of Shelf is ready.\nReload","np":"Mirror WinterViktor VargaThis browser"}
 PASS Playback in tab 1 is not cut off when a second Shelf tab is opened while an update is waiting {"toastTab1":true,"tab1Playing":true,"tab1Navs":0,"tab1Build":"qa-v1","tab2Build":"qa-v1"}
-PASS Migration from the previous build (2b44174) to b146505: what a user on the old build sees reload 1: qa-old +toast | reload 2: qa-old | reload 3: qa-old | all tabs closed, reopened: qa-new | then reload: qa-new | then reload: qa-new
+PASS Migration from the previous build (2b44174) to 919096a: what a user on the old build sees reload 1: qa-old +toast | reload 2: qa-old | reload 3: qa-old | all tabs closed, reopened: qa-new | then reload: qa-new | then reload: qa-new
 console: []
 
-7/9 passed
+9/9 passed
