@@ -252,6 +252,7 @@ document.addEventListener('keydown', (e) => {
 
 // ---- service worker ----
 if ('serviceWorker' in navigator) {
+  var userAsked = false; // eslint-disable-line no-var -- shared by the toast and controllerchange below
   navigator.serviceWorker.register('./sw.js').then((reg) => {
     // A new version waiting at launch: nothing is playing in this page yet, so switch now
     // (controllerchange below reloads once). Later in a session, offer it instead, so
@@ -259,8 +260,9 @@ if ('serviceWorker' in navigator) {
     const launch = performance.now() < 15000;
     const offer = (w) => {
       if (!w || !navigator.serviceWorker.controller) return;
-      if (launch && performance.now() < 15000) { w.postMessage('skipWaiting'); return; }
-      toast('A new version of Shelf is ready.', { timeout: 0, action: { label: 'Reload', fn: () => w.postMessage('skipWaiting') } });
+      const playingHere = player.sdkActive() && player.state()?.isPlaying;
+      if (launch && performance.now() < 15000 && !playingHere) { w.postMessage('skipWaiting'); return; }
+      toast('A new version of Shelf is ready.', { timeout: 0, action: { label: 'Reload', fn: () => { userAsked = true; w.postMessage('skipWaiting'); } } });
     };
     if (reg.waiting) offer(reg.waiting);
     reg.addEventListener('updatefound', () => {
@@ -273,6 +275,7 @@ if ('serviceWorker' in navigator) {
   // Reload only when an updated worker replaces an existing one (not on first install).
   const hadController = !!navigator.serviceWorker.controller;
   let reloading = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController && !reloading) { reloading = true; location.reload(); } });
+  // userAsked: the toast's Reload also reloads a tab that started without a controller (first visit).
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if ((hadController || userAsked) && !reloading) { reloading = true; location.reload(); } });
 }
 export { NOTICE_KEY };
