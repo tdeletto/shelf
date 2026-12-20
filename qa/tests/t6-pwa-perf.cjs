@@ -72,29 +72,8 @@ const APP = '/home/user/shelf/app';
     return t.slice(0, 80).replace(/\n/g, ' | ');
   });
 
-  await test('SW update flow: new version → "A new version of Shelf is ready" toast → Reload swaps cleanly', async () => {
-    const swPath = `${APP}/sw.js`;
-    const orig = fs.readFileSync(swPath, 'utf8');
-    const ctx = await browser.newContext(VIEWPORTS.desktop);
-    const page = await ctx.newPage(); const s2 = []; require('./lib.cjs').watch(page, s2, 'swupd');
-    try {
-      await page.goto('http://127.0.0.1:8000/');
-      await page.waitForFunction(async () => !!(await navigator.serviceWorker.getRegistration())?.active);
-      await page.reload(); await page.waitForTimeout(800);
-      fs.writeFileSync(swPath, orig.replace(/const VERSION = '[^']+'/, "const VERSION = 'qa-test-1'"));
-      await page.evaluate(async () => (await navigator.serviceWorker.getRegistration()).update());
-      await page.waitForTimeout(2500);
-      const t = await page.innerText('#toasts');
-      assert(/A new version of Shelf is ready/.test(t), `toast: ${t}`);
-      await page.click('#toasts button:has-text("Reload")');
-      await page.waitForTimeout(3000);
-      const navType = await page.evaluate(() => performance.getEntriesByType('navigation')[0].type);
-      assert(navType === 'reload', `page did not reload (${navType})`);
-      const keys = await page.evaluate(async () => (await caches.keys()).join(','));
-      assert(/qa-test-1/.test(keys) && !/0e1dcc521f/.test(keys), `caches ${keys}`);
-      return `caches after update: ${keys}; console: ${s2.length}`;
-    } finally { fs.writeFileSync(swPath, orig); await ctx.close(); }
-  });
+  // SW update flow moved to t15-round11.cjs (round 11): launch auto-swap, mid-session toast, no loop, offline,
+  // playback, stale HTTP cache and migration, against scratch copies of the app so app/sw.js is never edited.
 
   await test('Weight: JS/CSS/fonts transferred on cold load; load time', async () => {
     const ctx = await browser.newContext(VIEWPORTS.desktop);

@@ -25,7 +25,7 @@ PASS Desktop Now Playing: title is a button to the Song page; artist and album a
 PASS Album page: artist name links underlined; hit area ≥44 (§9.20) 
 PASS Phone: artist → Popular → back; Discography tabs scroll horizontally without page overflow; Song page stacked {"ov":{"doc":false,"tabs":"auto"},"back":"Songs"}
 PASS Phone: back label (now the previous screen's name) never overlaps the title (B-6 regression check) 
-PASS Phone Now Playing: tapping the title opens the Song page; back named "Back to Now Playing", label whole or chevron only (R7-2 rule) chevron only (label would not fit)
+PASS Phone Now Playing: tapping the title opens the Song page; back named "Back to Now Playing", label whole or chevron only (R7-2 rule) label "Now Playing" shown whole
 PASS Sub-path /shelf/: deep links reload to Song, Popular and All releases track:SONG | artist:Popular | artist:Discography | tab=Singles & EPs
 
 29/29 passed

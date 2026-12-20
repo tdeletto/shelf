@@ -1,6 +1,78 @@
-**Verdict (round 10): RELEASABLE. R9-1 and R9-2 are fixed by the lead's uncommitted change to `app/css/app.css`. Nothing else on the header moved or collides. No open issues.**
+**Verdict (round 11): RELEASABLE for the urgent update fix. A waiting version now takes over at launch, a new version during a session shows the toast, there is no reload loop, offline still works, and precaching skips the HTTP cache. But the fix fails two of the stated requirements in edge cases (R11-1, R11-2). Each is a small change, so I recommend fixing both before this deploy. No other regressions.**
 
-# Round 10
+# Round 11
+
+Tested on 2026-12-20 against `main` @ b146505 (lead: launch auto-swap, mid-session toast, `reg.update()` on visibilitychange, precache with `cache: 'reload'`).
+
+| Suite | Round 11 |
+|---|---|
+| t1 | 8/8 |
+| t2 | 10/10 |
+| t3 | 9/9 |
+| t5 | 17/17 |
+| t6 | 8/8 (old SW test moved to t15) |
+| t7 | 15/15 |
+| t8 | 6/6 |
+| t9 | 20/20 |
+| t10 | 20/20 |
+| t11 | 29/29 |
+| t12 | 8/8 |
+| t13 | 15/15 |
+| t14 | 5/5 |
+| **t15-round11** (new) | 7/9 (R11-1, R11-2) |
+| t4 axe, 96 runs | 0 violations |
+| Builder selfcheck | 30/30 |
+| Shots, 5 viewports × 2 themes | 0 console errors |
+
+`app/` was left unchanged.
+
+**How t15 works.**
+- It deploys scratch copies of the app (`git archive`, with VERSION and a build marker patched in) to a temp directory.
+- `qa/tests/static-server.cjs` serves them on :8002 with `Cache-Control: max-age=600` on every file except `sw.js`, as a CDN would. So stale-cache bugs show up.
+- `app/sw.js` is no longer edited during tests.
+- "Returning user" means the page was loaded under the worker. In Chromium, the first-visit page and the first reload after it both report no controller while `main.js` runs.
+
+## Verified
+
+- **(a) New version deployed, app reopened.**
+  - It switches to the new build after one automatic reload, with no toast.
+  - Only the new shell cache is left.
+  - In the 16s after that, there are no more reloads (no loop).
+- **(a2) The user's case: a worker already waiting at launch.**
+  - Mid-session the toast appears.
+  - If it's ignored, the next launch or reload activates the waiting worker automatically, with one reload and no toast.
+- **(b) New version arrives mid-session (>15s).**
+  - The `visibilitychange` check finds it and shows "A new version of Shelf is ready." with Reload, and there is no automatic reload.
+  - Reload swaps to the new build with exactly one reload, and the old cache is removed.
+- **Offline after an update.** The shell loads from the new cache, with the offline banner.
+- **Stale HTTP cache.** Every file is served with max-age=600 and the browser's HTTP cache already holds the old files, yet the new precache's `js/main.js` is the new build. `cache: 'reload'` works.
+- **Two tabs.**
+  - Tab 1 is playing in this browser and has the toast. Opening a second Shelf tab does not reload tab 1, and the music keeps going.
+  - Tab 2 also stays on the old build while tab 1 is open. That is acceptable.
+- **Migration from the previous build (2b44174).**
+  - Reload 1 shows the old build's toast.
+  - Reloads 2 and 3 stay on the old build with no toast.
+  - After all Shelf tabs are closed and Shelf is reopened, it runs the new build, and it stays on it.
+  - **So the user needs one manual step on their current install:** tap Reload on the toast if it shows, or fully close every Shelf tab or window (on a phone, swipe the installed app away) and reopen. Reloading alone keeps them on the old build. From then on, the new code applies updates by itself.
+
+## Defects
+
+- **R11-1 (minor): Reload on the toast does nothing in a first-visit tab.**
+  - `hadController` is read once, while `main.js` runs. In a tab that became controlled through `clients.claim()` (the first visit, and in Chromium also the first reload after it), it is `false`.
+  - When a new version arrives later in that session:
+    - the toast still shows (by then the page has a controller);
+    - tapping Reload activates the new worker and deletes the old cache;
+    - but the page never reloads, so the old JS keeps running against the new cache.
+  - Fix: in `offer()`, record that this page asked for the swap (or check the controller when `controllerchange` fires) and reload on that, not on the load-time controller.
+- **R11-2 (minor, but it breaks "never cut off"): the automatic swap can cut off music.**
+  - The launch rule only looks at time (<15s). If playback starts in this browser before the new worker finishes installing (a slow network, or tapping Play right away), the auto swap reloads the page and stops the music.
+  - In t15, playing at about 5s while the update installed cut the music, with an automatic reload.
+  - Fix: in `offer()`, skip the auto swap and show the toast if anything is playing (or has played) in this browser, or if the player has been connected.
+
+
+# Round 10 (2026-12-19, `main` @ b629f32 + working tree)
+
+**Round-10 verdict: RELEASABLE.**
 
 Tested on 2026-12-19 against `main` @ b629f32 plus the lead's uncommitted fix in the working tree, in mock mode:
 

@@ -2,7 +2,6 @@
 SMALL TARGETS:
   Change 80x36 → 4 phone-light #/settings, phone-dark #/settings
   Copy 85x36 → 4 phone-light #/settings, phone-dark #/settings
-  Back to Artists 42x44 → 2 phone-light PROARTIST, phone-dark PROARTIST
   Gold 1 40x44 → 4 phone-light SONG, phone-dark SONG
   Pause 40x40 → 66 desktop-light #/, desktop-light #/
   Shuffle 40x40 → 48 desktop-light #/, desktop-light #/artists
