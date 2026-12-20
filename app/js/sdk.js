@@ -30,7 +30,7 @@ export function eligibility() {
   return '';
 }
 
-const RECONNECT_HELP = 'Reconnect Spotify, and check that Web Playback SDK is ticked under APIs used in your Spotify app’s settings.';
+const RECONNECT_HELP = 'Reconnect Spotify to give Shelf the permissions the browser player needs.';
 const withMsg = (text, message) => (message ? `${text} (${message})` : text);
 
 function fail(msg, block, reconnect = false) {

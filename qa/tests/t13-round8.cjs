@@ -88,7 +88,7 @@ async function agree(page) { await page.waitForSelector('#mock-agree', { timeout
     const rc = await page.locator('.btn-sdk-reconnect:visible').count();
     const logs = sink.slice(n0).filter((l) => /authentication_error/.test(l));
     await shot(page, 'desktop-light-r8-sdk-auth-error');
-    const expect = 'Couldn’t sign the browser player in (Invalid token scopes). Reconnect Spotify, and check that Web Playback SDK is ticked under APIs used in your Spotify app’s settings.';
+    const expect = 'Couldn’t sign the browser player in (Invalid token scopes). Reconnect Spotify to give Shelf the permissions the browser player needs.';
     assert(line.text === expect && !line.clipped && rc === 1 && logs.length >= 1, JSON.stringify({ line, rc, logs }));
     return `logged: ${logs[0]}`;
   });

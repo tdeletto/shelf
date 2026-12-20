@@ -86,7 +86,7 @@ export default function setup(ctx) {
       h('p.body2', 'Shelf uses a small Spotify app that you own. It takes about two minutes, once.'),
       h('ol.steps',
         h('li', h('span.sn', '1'), h('div', 'Open the ', ext('Spotify Developer Dashboard'), ' and choose ', h('b', 'Create app'), '.')),
-        h('li', h('span.sn', '2'), h('div', 'Name it anything. Under APIs, tick ', h('b', 'Web API'), ' and ', h('b', 'Web Playback SDK'), '.')),
+        h('li', h('span.sn', '2'), h('div', 'Name it anything and accept Spotify’s terms.')),
         h('li', h('span.sn', '3'), h('div', 'Add this Redirect URI, exactly:', uriTile(uri), hostWarning())),
         h('li', h('span.sn', '4'), h('div', 'Save, then copy the app’s ', h('b', 'Client ID'), ' into the box below.'))),
       form,

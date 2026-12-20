@@ -522,7 +522,7 @@ const toastText = (page) => page.locator('#toasts').innerText();
     await box.uncheck(); await dp.waitForTimeout(200); await box.check();
     await dp.waitForFunction(() => /Invalid token scopes/.test(document.getElementById('sdk-status')?.textContent || ''), null, { timeout: 5000 });
     const st = await dp.$eval('#sdk-status', (e) => ({ t: e.textContent, ws: getComputedStyle(e).whiteSpace, cut: e.scrollWidth > e.clientWidth + 1 }));
-    assert(/Couldn’t sign the browser player in \(Invalid token scopes\)\. Reconnect Spotify, and check that Web Playback SDK is ticked/.test(st.t) && st.ws !== 'nowrap' && !st.cut, JSON.stringify(st));
+    assert(/Couldn’t sign the browser player in \(Invalid token scopes\)\. Reconnect Spotify to give Shelf the permissions/.test(st.t) && st.ws !== 'nowrap' && !st.cut, JSON.stringify(st));
     assert(await dp.locator('.btn-sdk-reconnect:visible').count() === 1, 'Reconnect next to the status');
   });
 

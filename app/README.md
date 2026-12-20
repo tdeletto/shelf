@@ -42,8 +42,7 @@ Open `http://127.0.0.1:8000/?mock=1`. Mock mode is remembered until you open `?m
 ## Spotify dashboard setup (one time)
 
 1. Open <https://developer.spotify.com/dashboard> and choose **Create app**. Any name and description will do.
-2. Under the APIs used, tick **Web API** and **Web Playback SDK**. Without the Web Playback SDK ticked,
-   "Play in this browser" can't sign in. On an existing app, open its **Settings** and tick it there.
+2. Accept the Developer Terms and Design Guidelines. (Spotify's current dashboard has no list of APIs to tick.)
 3. Add the **Redirect URI** that Shelf's setup screen shows, then save. Use the screen's Copy button.
    It's the folder Shelf is served from, for example `https://tdeletto.github.io/shelf/` or `http://127.0.0.1:8000/`.
    It must match exactly, including the trailing slash.
