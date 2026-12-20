@@ -253,14 +253,22 @@ document.addEventListener('keydown', (e) => {
 // ---- service worker ----
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').then((reg) => {
+    // A new version waiting at launch: nothing is playing in this page yet, so switch now
+    // (controllerchange below reloads once). Later in a session, offer it instead, so
+    // music playing in this browser isn't cut off.
+    const launch = performance.now() < 15000;
+    const offer = (w) => {
+      if (!w || !navigator.serviceWorker.controller) return;
+      if (launch && performance.now() < 15000) { w.postMessage('skipWaiting'); return; }
+      toast('A new version of Shelf is ready.', { timeout: 0, action: { label: 'Reload', fn: () => w.postMessage('skipWaiting') } });
+    };
+    if (reg.waiting) offer(reg.waiting);
     reg.addEventListener('updatefound', () => {
       const w = reg.installing;
-      w?.addEventListener('statechange', () => {
-        if (w.state === 'installed' && navigator.serviceWorker.controller) {
-          toast('A new version of Shelf is ready.', { timeout: 0, action: { label: 'Reload', fn: () => w.postMessage('skipWaiting') } });
-        }
-      });
+      w?.addEventListener('statechange', () => { if (w.state === 'installed') offer(w); });
     });
+    // Installed apps and pinned tabs can stay open for days: look for updates when Shelf comes back into view.
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
   }).catch(() => {});
   // Reload only when an updated worker replaces an existing one (not on first install).
   const hadController = !!navigator.serviceWorker.controller;
