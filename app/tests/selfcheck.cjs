@@ -171,6 +171,8 @@ const toastText = (page) => page.locator('#toasts').innerText();
     assert(st.shuffle === true && st.repeat === 'context', `shuffle/repeat ${JSON.stringify(st)}`);
     assert(await np.locator('.np-foot .sp-logo').count() === 1, 'logo in Now Playing');
     assert((await np.locator('.np-foot').innerText()).includes('Open in Spotify'), 'Open in Spotify');
+    const artistLine = await page.innerText('#np-layer .np-artist');
+    assert(artistLine.trim() && !/null|undefined/.test(artistLine), `artist line "${artistLine}"`);
   });
 
   await test('device transfer: sleeping speaker is woken with one retry; sheet stays open', async () => {

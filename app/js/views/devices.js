@@ -3,7 +3,7 @@
 // Polls only while open. Tapping a row transfers playback; the sheet stays open meanwhile.
 import { h, icon } from '../ui/dom.js';
 import { openSheet, lastPillClose } from '../ui/sheet.js';
-import { errorToast } from '../ui/toast.js';
+import { errorToast, toast } from '../ui/toast.js';
 import { emptyState } from '../ui/rows.js';
 import { deviceIcon, setSwitching } from '../ui/pill.js';
 import * as devices from '../devices.js';
@@ -12,6 +12,67 @@ import * as sp from '../spotify.js';
 import * as router from '../router.js';
 
 let open = null;
+
+const isPhone = (d) => ['smartphone', 'tablet'].includes((d.type || '').toLowerCase());
+
+// ---------- Phone launch: open the Spotify app, then play here on return ----------
+// A phone shows up in Spotify Connect only while its Spotify app runs, and a web page can't start
+// the app without a tap. So the tap opens spotify:, and when Shelf is visible again it waits for
+// this phone to appear in the device list, then runs the command that was waiting for a device.
+let launch = null;
+const LAUNCH_TTL = 3 * 60 * 1000; // ignore a return long after the tap
+const FIND_FOR = 15000;
+
+function armLaunch(state) {
+  launch = { pending: state.pending, before: new Set(state.list.map((d) => d.id)), at: Date.now(), state };
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !launch) return;
+  const l = launch;
+  launch = null;
+  if (Date.now() - l.at > LAUNCH_TTL) return;
+  finishLaunch(l);
+});
+
+async function finishLaunch(l) {
+  const live = (s) => (open === l.state ? s : null);
+  live(l.state)?.status?.('Looking for this phone…');
+  const until = Date.now() + FIND_FOR;
+  let phone = null;
+  while (!phone && Date.now() < until) {
+    try {
+      const phones = (await devices.list()).filter((d) => isPhone(d) && !d.isRestricted);
+      // Prefer the phone that appeared since the tap; else the only phone listed.
+      phone = phones.find((d) => !l.before.has(d.id)) || (phones.length === 1 ? phones[0] : null);
+    } catch { /* keep trying until the deadline */ }
+    if (!phone) await new Promise((r) => setTimeout(r, 1000));
+  }
+  if (!phone) {
+    const msg = 'Couldn’t find this phone. Keep Spotify open for a moment, then choose it here.';
+    if (live(l.state)) l.state.status(msg); else toast(msg);
+    return;
+  }
+  if (!l.pending) { // nothing waiting: the picker's own poll shows the phone
+    live(l.state)?.status('');
+    return;
+  }
+  setSwitching(true);
+  try {
+    try { await l.pending.run(phone.id); } catch (e) {
+      if (e.code !== 'DEVICE_GONE' && e.code !== 'NO_DEVICE') throw e;
+      await new Promise((r) => setTimeout(r, 1500)); // the app may still be registering
+      await l.pending.run(phone.id);
+    }
+    if (live(l.state)) { l.state.pending = null; l.state.close?.(); }
+    toast(`Playing on ${phone.name}`);
+  } catch (e) {
+    errorToast(e);
+    if (live(l.state)) l.state.status('Choose this phone below to try again.');
+  } finally {
+    setSwitching(false);
+  }
+}
 
 export function typeLine(d) {
   if (d.isThisBrowser) return 'Plays here, in Shelf';
@@ -32,10 +93,19 @@ export function typeLine(d) {
 
 /** pending: { run(deviceId), message } when a command is waiting for a device. */
 export function openDevicePicker(pending) {
-  if (open) { if (pending) open.pending = pending; else open.close?.(); return; } // pill toggles it closed
+  if (open) { if (pending) { open.pending = pending; open.paintNote?.(); } else open.close?.(); return; } // pill toggles it closed
   if (!pending && performance.now() - lastPillClose.at < 500) return; // just closed by pressing the pill
   const desktop = router.isDesktop();
-  const note = h('p.note', { hidden: true }, 'Phones and tablets play through the Spotify app. Open it once and this device appears here. ', h('a.link', { href: 'spotify:', rel: 'noopener' }, 'Open Spotify'));
+  const launchLink = h('a.link', { href: 'spotify:', rel: 'noopener' }, 'Open Spotify');
+  const note = h('p.note', { hidden: true }, h('span.note-t', 'Phones and tablets play through the Spotify app. Open it once and this device appears here. '), launchLink);
+  // Tapping the link leaves for the Spotify app; arm a resume so that coming back finishes the job (§phone launch).
+  launchLink.addEventListener('click', () => armLaunch(state));
+  const paintNote = () => {
+    note.querySelector('.note-t').textContent = state.pending
+      ? 'This phone isn’t listed yet. Shelf will open Spotify, then start playing here when you come back. '
+      : 'Phones and tablets play through the Spotify app. Open it once and this device appears here. ';
+    launchLink.textContent = state.pending ? 'Play on this phone' : 'Open Spotify';
+  };
   const pendingNote = h('p.note', { hidden: !pending }, 'Choose where to play. Nothing is playing right now, so Shelf needs a device.');
   const listEl = h('div.devs', { role: 'group', 'aria-label': 'Devices' });
   const refreshBtn = h('button.iconbtn', { type: 'button', 'aria-label': 'Refresh devices' }, icon('refresh'));
@@ -48,6 +118,9 @@ export function openDevicePicker(pending) {
     onClose: () => { state.stop?.(); open = null; },
   });
   state.close = sheet.close;
+  state.paintNote = paintNote;
+  state.status = (msg) => { pendingNote.hidden = !msg; pendingNote.textContent = msg; };
+  paintNote();
 
   async function pick(d, row) {
     if (state.busy) return;
@@ -89,7 +162,8 @@ export function openDevicePicker(pending) {
     // "This browser" exists on desktop only; never offer it on phones.
     list = list.filter((d) => desktop || !d.isThisBrowser);
     state.list = list;
-    note.hidden = desktop || list.some((d) => ['smartphone', 'tablet'].includes((d.type || '').toLowerCase()));
+    note.hidden = desktop || list.some(isPhone);
+    paintNote();
     if (!list.length) {
       listEl.replaceChildren(emptyState({ icon: 'speaker', title: 'No devices found', body: 'Open Spotify on a phone or computer on this network, or wake your speaker, then refresh.', action: { label: 'Refresh', fn: () => refresh(true) } }));
       return;

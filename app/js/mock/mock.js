@@ -23,6 +23,8 @@ export function install({ fault } = {}) {
     expireToken: server.expireAccessToken,
     resetLibrary: server.resetLibrary,
     dropScopes: server.dropScopes,
+    removeDevice: server.removeDevice,
+    addDevice: server.addDevice,
     get ids() { return server.ids(); },
     get lastAuthorizeUrl() { return sessionStorage.getItem('shelf.mock.lastAuthorizeUrl'); },
   };

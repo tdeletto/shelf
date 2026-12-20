@@ -102,8 +102,9 @@ export function trackMenu(i) {
 /** Each artist its own link, separated by ", " and " & " before the last. */
 export function artistLinks(artists = []) {
   const list = artists.filter((a) => a?.name);
+  // No null separators: callers spread this into replaceChildren(), which would print "null".
   return list.flatMap((a, i) => [
-    i === 0 ? null : i === list.length - 1 ? ' & ' : ', ',
+    ...(i === 0 ? [] : [i === list.length - 1 ? ' & ' : ', ']),
     a.id ? h('a.tlink', { href: `#/artist/${a.id}` }, a.name) : a.name,
   ]);
 }
