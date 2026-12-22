@@ -530,5 +530,7 @@ export async function mockFetch(input, opts = {}) {
 /** Test hooks: take a Connect device away (e.g. the phone, as if its Spotify app is closed) or bring one back. */
 export const removeDevice = (id) => { S.devices = S.devices.filter((d) => d.id !== id); };
 export const addDevice = (d) => { if (!deviceById(d.id)) S.devices.push({ volume_percent: 70, supports_volume: false, ...d }); };
+/** Test hook: choose a device in the Spotify app (makes it active, nothing playing yet). */
+export const activateDevice = (id) => { P().deviceId = id; };
 export const debugState = () => ({ player: { ...S.player, list: S.player.list.length }, saved: S.saved.length, liked: S.liked.length, followed: S.followed.length, devices: S.devices.map(devObj) });
 export { colorArt };

@@ -9,9 +9,9 @@ PASS SDK error copy readable at the narrowest desktop width and at 200% zoom (no
 PASS No email or profile e-mail stored: localStorage, sessionStorage and IndexedDB hold no "@" address or "email" key scanned shelf + local/session storage
 PASS Code check: /me is memory-cached only and only id, display name and avatar are kept 
 PASS R7-3 Search tabs: ←/→/Home/End move selection and keep focus (roving tabindex, one tab stop) ArrowRight→Artists, ArrowRight→Albums, ArrowLeft→Artists, End→Playlists, Home→All, ArrowLeft→Playlists
-FAIL R7-1 desktop: Now Playing title button hit area ≥44 and does not cover the artist links :: {"title":44,"links":["Viktor Varga:34","Blue:44"]}
-FAIL R7-1 phone: Now Playing title button hit area ≥44 and does not cover the artist links :: {"title":44,"links":["The Bright Strangers:34","Blue:44"]}
+PASS R7-1 desktop: Now Playing title button hit area ≥44 and does not cover the artist links {"title":44,"links":["Viktor Varga:44","Blue:44"]}
+PASS R7-1 phone: Now Playing title button hit area ≥44 and does not cover the artist links {"title":44,"links":["The Bright Strangers:44","Blue:44"]}
 PASS R7-2 back label at 390px: whole label or chevron alone — no ellipsis at all (lead rule, R9) long album from Albums: "‹" 0px gap 52 | song deep link: "Songs" 51px gap 51 | releases: "‹" 0px gap 95 | album from releases: "Discography" 101px gap 35 | song from album: "Gold 1" 49px gap 53 | artist from Artists: "Artists" 51px gap 63
 PASS R7-2 back label at 320px: whole label or chevron alone — no ellipsis at all (lead rule, R9) long album from Albums: "‹" 0px gap 17 | song deep link: "‹" 0px gap 53 | releases: "‹" 0px gap 60 | album from releases: "‹" 0px gap 87 | song from album: "Gold 1" 49px gap 18 | artist from Artists: "Artists" 51px gap 28
 
-13/15 passed
+15/15 passed

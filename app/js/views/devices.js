@@ -15,60 +15,96 @@ let open = null;
 
 const isPhone = (d) => ['smartphone', 'tablet'].includes((d.type || '').toLowerCase());
 
-// ---------- Phone launch: open the Spotify app, then play here on return ----------
-// A phone shows up in Spotify Connect only while its Spotify app runs, and a web page can't start
-// the app without a tap. So the tap opens spotify:, and when Shelf is visible again it waits for
-// this phone to appear in the device list, then runs the command that was waiting for a device.
+// ---------- Spotify launch: open the Spotify app, then finish the job on return ----------
+// Spotify's device list only has devices registered with the account. A phone registers while its
+// Spotify app runs; an idle Cast speaker registers once it is picked in the Spotify app (which finds
+// it on the local network; a web page can't). So a tap opens spotify:, and when Shelf is back in
+// front it waits for that device, then runs the command that was waiting for one.
 let launch = null;
 const LAUNCH_TTL = 3 * 60 * 1000; // ignore a return long after the tap
 const FIND_FOR = 15000;
+const COPY = {
+  phone: { looking: 'Looking for this phone…', none: 'Couldn’t find this phone. Keep Spotify open for a moment, then choose it here.', retry: 'Choose this phone below to try again.' },
+  speaker: { looking: 'Looking for your speaker…', none: 'Couldn’t find a new speaker. Choose it in Spotify, then come back here.', retry: 'Choose the speaker below to try again.' },
+};
 
-function armLaunch(state) {
-  launch = { pending: state.pending, before: new Set(state.list.map((d) => d.id)), at: Date.now(), state };
+function armLaunch(state, kind) {
+  launch = {
+    kind, pending: state.pending, state, at: Date.now(), commands: player.commandCount(),
+    before: new Set(state.list.map((d) => d.id)),
+    activeBefore: state.list.find((d) => d.isActive)?.id,
+  };
 }
 
-document.addEventListener('visibilitychange', () => {
+const FIND = {
+  // The phone that appeared since the tap; else the only phone listed.
+  phone(list, l) {
+    const phones = list.filter(isPhone);
+    return phones.find((d) => !l.before.has(d.id)) || (phones.length === 1 ? phones[0] : null);
+  },
+  // The device made active in Spotify; else the only speaker that appeared since the tap. Opening
+  // Spotify can briefly make the phone itself active, so a phone counts only after a few seconds.
+  speaker(list, l, waited) {
+    const active = list.find((d) => d.isActive && d.id !== l.activeBefore && (!isPhone(d) || waited > 4000));
+    const fresh = list.filter((d) => !l.before.has(d.id) && !isPhone(d) && !d.isThisBrowser && (d.type || '').toLowerCase() !== 'computer');
+    return active || (fresh.length === 1 ? fresh[0] : null);
+  },
+};
+
+// A desktop window may only lose focus, not become hidden, when Spotify opens.
+function onReturn() {
   if (document.hidden || !launch) return;
   const l = launch;
   launch = null;
   if (Date.now() - l.at > LAUNCH_TTL) return;
+  if (l.again && open !== l.state) return;
   finishLaunch(l);
-});
+}
+document.addEventListener('visibilitychange', onReturn);
+window.addEventListener('focus', onReturn);
 
 async function finishLaunch(l) {
-  const live = (s) => (open === l.state ? s : null);
-  live(l.state)?.status?.('Looking for this phone…');
-  const until = Date.now() + FIND_FOR;
-  let phone = null;
-  while (!phone && Date.now() < until) {
+  const copy = COPY[l.kind];
+  const wasOpen = open === l.state;
+  const isOpen = () => open === l.state;
+  if (wasOpen) l.state.refresh();
+  if (!l.pending) return; // nothing waiting: the refreshed list is all that's needed
+  // Another choice was made meanwhile: a row picked, a newer command, another picker, or the sheet dismissed.
+  const superseded = () => l.state.busy || l.state.pending !== l.pending || player.commandCount() !== l.commands
+    || (open && !isOpen()) || (wasOpen && !isOpen());
+  if (superseded()) return;
+  if (isOpen()) l.state.status(copy.looking);
+  const from = Date.now();
+  let target = null;
+  while (Date.now() - from < FIND_FOR) {
     try {
-      const phones = (await devices.list()).filter((d) => isPhone(d) && !d.isRestricted);
-      // Prefer the phone that appeared since the tap; else the only phone listed.
-      phone = phones.find((d) => !l.before.has(d.id)) || (phones.length === 1 ? phones[0] : null);
+      target = FIND[l.kind]((await devices.list()).filter((d) => !d.isRestricted), l, Date.now() - from);
     } catch { /* keep trying until the deadline */ }
-    if (!phone) await new Promise((r) => setTimeout(r, 1000));
+    if (superseded()) return;
+    if (target) break;
+    await new Promise((r) => setTimeout(r, 1000));
+    if (superseded()) return;
   }
-  if (!phone) {
-    const msg = 'Couldn’t find this phone. Keep Spotify open for a moment, then choose it here.';
-    if (live(l.state)) l.state.status(msg); else toast(msg);
-    return;
-  }
-  if (!l.pending) { // nothing waiting: the picker's own poll shows the phone
-    live(l.state)?.status('');
+  if (!target) {
+    if (isOpen()) {
+      l.state.status(copy.none);
+      if (!launch) launch = { ...l, again: true }; // going back to Spotify and returning tries again
+    } else toast(copy.none);
     return;
   }
   setSwitching(true);
   try {
-    try { await l.pending.run(phone.id); } catch (e) {
+    try { await l.pending.run(target.id); } catch (e) {
       if (e.code !== 'DEVICE_GONE' && e.code !== 'NO_DEVICE') throw e;
       await new Promise((r) => setTimeout(r, 1500)); // the app may still be registering
-      await l.pending.run(phone.id);
+      await l.pending.run(target.id);
     }
-    if (live(l.state)) { l.state.pending = null; l.state.close?.(); }
-    toast(`Playing on ${phone.name}`);
+    l.state.pending = null;
+    if (isOpen()) l.state.close();
+    toast(`Playing on ${target.name}`);
   } catch (e) {
     errorToast(e);
-    if (live(l.state)) l.state.status('Choose this phone below to try again.');
+    if (isOpen()) l.state.status(copy.retry);
   } finally {
     setSwitching(false);
   }
@@ -99,7 +135,7 @@ export function openDevicePicker(pending) {
   const launchLink = h('a.link', { href: 'spotify:', rel: 'noopener' }, 'Open Spotify');
   const note = h('p.note', { hidden: true }, h('span.note-t', 'Phones and tablets play through the Spotify app. Open it once and this device appears here. '), launchLink);
   // Tapping the link leaves for the Spotify app; arm a resume so that coming back finishes the job (§phone launch).
-  launchLink.addEventListener('click', () => armLaunch(state));
+  launchLink.addEventListener('click', () => armLaunch(state, 'phone'));
   const paintNote = () => {
     note.querySelector('.note-t').textContent = state.pending
       ? 'This phone isn’t listed yet. Shelf will open Spotify, then start playing here when you come back. '
@@ -110,15 +146,20 @@ export function openDevicePicker(pending) {
   const listEl = h('div.devs', { role: 'group', 'aria-label': 'Devices' });
   const refreshBtn = h('button.iconbtn', { type: 'button', 'aria-label': 'Refresh devices' }, icon('refresh'));
   const hint = h('p.hint', icon('bluetooth'), h('span', 'Bluetooth? Connect it in your phone or computer settings, then pick that device here.'));
+  // Always offered: idle Cast speakers are missing from Spotify's list until picked in its app.
+  const speakerLink = h('a.link', { href: 'spotify:', rel: 'noopener' }, 'Find more speakers');
+  speakerLink.addEventListener('click', () => armLaunch(state, 'speaker'));
+  const speakerHint = h('p.hint', icon('speaker'), h('span', 'Speaker missing? Choose it in Spotify, then come back here. ', speakerLink));
   const state = { pending, stop: null, busy: null, list: [] };
   open = state;
   const sheet = openSheet({
     title: 'Play on', popover: true, className: 'picker', headExtra: refreshBtn,
-    content: [pendingNote, note, listEl, hint],
+    content: [pendingNote, note, listEl, speakerHint, hint],
     onClose: () => { state.stop?.(); open = null; },
   });
   state.close = sheet.close;
   state.paintNote = paintNote;
+  state.refresh = () => refresh(false);
   state.status = (msg) => { pendingNote.hidden = !msg; pendingNote.textContent = msg; };
   paintNote();
 

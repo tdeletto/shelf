@@ -312,6 +312,7 @@ The Personal tier has no artist genres, so genres cannot group the library. Inst
 
 The picker is a **bottom sheet** on phone and tablet, and a **popover** on desktop: 360 wide, anchored 8px above the output pill, right-aligned with it. Open it from any output pill, or press Shift + O.
 
+- **Find more speakers:** a hint row under the list, always shown: "Speaker missing? Choose it in Spotify, then come back here." with a link that opens Spotify. On return the list refreshes and a waiting play starts on the speaker that was chosen.
 - **Header:** "Play on" (17/600) with a refresh icon button on the right. While refreshing, the icon rotates once (600ms; none under reduced motion) and the list shows skeleton device rows.
 - **Phone and tablet note** at the top. Show it wherever the Web Playback SDK isn't offered (phones and tablets), and only when no Smartphone or Tablet device appears in the list. Copy (D-12): "Phones and tablets play through the Spotify app. Open it once and this device appears here." followed by the inline link "Open Spotify" (deep link `spotify:`). Never show the note on desktop.
 - **Device rows**, 64px: 40px circular tile with the device icon, name (16/500), type line (14 ink-2), and a check on the right for the active device.

@@ -19,9 +19,12 @@ export function watch(onList, onError, everyMs = 5000) {
   let stopped = false;
   let timer = 0;
   const tick = async () => {
-    try { const l = await list(); if (!stopped) onList(l); }
-    catch (e) { if (!stopped) onError(e); }
-    if (!stopped && !document.hidden) timer = setTimeout(tick, everyMs);
+    // Skip the request while hidden, but keep the timer so the list catches up on return.
+    if (!document.hidden) {
+      try { const l = await list(); if (!stopped) onList(l); }
+      catch (e) { if (!stopped) onError(e); }
+    }
+    if (!stopped) timer = setTimeout(tick, everyMs);
   };
   tick();
   return () => { stopped = true; clearTimeout(timer); };

@@ -1,5 +1,5 @@
 PASS Keyboard-only: open Albums, drill in, → into pane, Tab to Play, Enter plays (picker if no device) pane starts: Blue
-PASS Enter on a track in the pane plays the album from that track Tab-out after 7 Tabs: popover open=false, focus on DIV "Tracks of Blue"
+PASS Enter on a track in the pane plays the album from that track Tab-out after 8 Tabs: popover open=false, focus on DIV "Tracks of Blue"
 PASS Space toggles play/pause (not when a button has focus) 
 PASS Ctrl+→ next, Ctrl+← previous 
 PASS Ctrl+↑/↓ volume ±5 

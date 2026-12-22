@@ -92,12 +92,17 @@ function reconcile(ms = 700) {
   st.timer = setTimeout(refresh, ms);
 }
 
+let commands = 0;
+/** Counts the player commands issued, so a delayed one can tell that a newer one replaced it. */
+export const commandCount = () => commands;
+
 /**
  * Run a player command. apiCall(deviceId?) talks to the Web API; sdkCall(player) is used when
  * this browser is the active device. optimistic(prev) returns fields to show immediately.
  * On "no active device" the output picker opens and the command is retried on the chosen device.
  */
 async function run(apiCall, { optimistic, sdkCall } = {}) {
+  commands++;
   // Offline: playback controls are disabled (38%); keyboard shortcuts land here too.
   if (document.documentElement.classList.contains('offline')) throw new ApiError('You’re offline. Playback needs a connection.', { code: 'OFFLINE' });
   const prev = st.state;

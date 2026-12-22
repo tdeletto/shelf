@@ -1,0 +1,23 @@
+PASS phone: hint row under the list, "Find more speakers" (href spotify:) is the last spotify: link; phone link first {"links":["Play on this phone","Find more speakers"],"hint":"Speaker missing? Choose it in Spotify, then come back here. Find more speakers","afterList":true,"href":"spotify:"}
+PASS desktop: hint row under the list, "Find more speakers" (href spotify:) is the last spotify: link; phone link first {"links":["Find more speakers"],"hint":"Speaker missing? Choose it in Spotify, then come back here. Find more speakers","afterList":true,"href":"spotify:"}
+PASS phone 320px light: link hit target ≥44 tall, no overlap with device rows, fits, readable; keyboard reachable {"hitH":46,"lines":1,"overlap":false,"linkRight":170,"dlgRight":320,"vw":320,"hOverflow":false,"contrast":5.81,"underline":"none","keyboard":true,"focusRing":true}
+PASS phone 390px dark: link hit target ≥44 tall, no overlap with device rows, fits, readable; keyboard reachable {"hitH":46,"lines":1,"overlap":false,"linkRight":239,"dlgRight":390,"vw":390,"hOverflow":false,"contrast":6.56,"underline":"none","keyboard":true,"focusRing":true}
+PASS desktop 1280px dark: link hit target ≥44 tall, no overlap with device rows, fits, readable; keyboard reachable {"hitH":46,"lines":1,"overlap":false,"linkRight":1181,"dlgRight":1264,"vw":1280,"hOverflow":false,"contrast":6.56,"underline":"none","keyboard":true,"focusRing":true}
+PASS No pending play: return refreshes the list at once (new speaker shows <2s), no status, no playback rows after 1.5s include the new speaker; status ""
+PASS Pending play + speaker chosen (active) in Spotify → "Looking for your speaker…" → plays there, sheet closes, toast "Looking for your speaker…" → mockdev-nest-mini-0101, spotify:album:Wg83ZuRa6agei8Mixcgw1h; toast "Playing on Bedroom speaker"
+PASS Pending play + exactly one new speaker, not active → plays on it played on mockdev-nest-mini-0101
+PASS Phone briefly active after opening Spotify is ignored for 4s; the speaker chosen at ~2s wins nothing played in the first 2s; then mockdev-nest-mini-0101
+PASS Only the phone becomes active → after 4s it counts, plays on the phone played on the phone after 4534ms
+PASS Two new speakers, neither active → no guess; "Couldn’t find a new speaker…"; a second return (sheet open) looks again and plays on the one chosen "Couldn’t find a new speaker. Choose it in Spotify, then come back here." → second return → mockdev-nest-hub-0102
+PASS Cancel: picking a row during the search plays there only; the search never replays; a later return does nothing Living Room; play calls 2 → 2 after another return
+PASS Cancel: dismissing the sheet during the search → nothing plays when the speaker turns up no playback, no toast
+PASS Cancel: starting a different play during the search (sheet open) → the old command never runs old album not played; player idle (new command waits for a choice)
+FAIL Sheet dismissed BEFORE return, then a different play starts during the search → the old command must not run :: old album played on the speaker while the new play waited: {"a1":"Wg83ZuRa6agei8Mixcgw1h","a2":"x5mRSXGCDhtNm2YsVOr2sT","ctx":"spotify:album:Wg83ZuRa6agei8Mixcgw1h","t":"Playing on Bedroom speaker"}
+PASS Focus and visibilitychange together start playback once play calls: 1; toasts: 1
+PASS Desktop: window focus alone (never hidden) counts as the return played on mockdev-nest-mini-0101
+PASS Return after the 3-minute TTL → no refresh-triggered search, no playback nothing
+PASS watch(): no device requests while hidden (12s); polling resumes within 5s of return visible: 2 in 6s; hidden 12s: 0; resumed after 1510ms; still polling (2 more in ~6s)
+PASS DEVICE_GONE on the first play to the found speaker → one retry after ~1.5s → plays, toast 2 attempts, 1500ms apart; played; toast "Playing on Bedroom speaker"
+PASS No console errors or warnings across t17 0
+
+20/21 passed

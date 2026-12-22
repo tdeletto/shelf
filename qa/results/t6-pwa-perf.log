@@ -2,7 +2,7 @@ PASS Manifest: fields, relative start_url/scope, icons exist with right sizes, m
 PASS Installability (CDP Page.getInstallabilityErrors) and SW controls page manifest errors: []
 PASS Offline after first load: app shell + cached library work (mock), deep link too album offline shows tracks: true :: Albums | Blue Fire Dust | Offline. Your saved library is still here. | Blue Fire Dust |  | 589 Saints |  | 1966 · 9 songs, 32 min |  | Pla
 PASS Offline first visit to a non-cached navigation → offline.html 
-PASS Weight: JS/CSS/fonts transferred on cold load; load time requests 39, {"js":"179.2KB","css":"61.1KB","font":"116.4KB","img":"4.4KB","other":"13.3KB"}, load 78ms, setup ready 127ms, {"dcl":70,"fcp":104}; mock modules loaded in real mode: 0
+PASS Weight: JS/CSS/fonts transferred on cold load; load time requests 39, {"js":"181.5KB","css":"61.2KB","font":"116.4KB","img":"4.4KB","other":"13.3KB"}, load 78ms, setup ready 139ms, {"dcl":68,"fcp":124}; mock modules loaded in real mode: 0
 PASS Request counts: first sync, idle minute, resync (incremental stops at known items) first sync 115 req {"POST /api/token":1,"GET /me":1,"GET /me/player":1,"GET /me/albums":8,"GET /albums/{id}/tracks":1,"GET /me/tracks":100,"GET /me/following":2,"GET /me/playlists":1}
    resync(no changes) 5 {"GET /me/albums":1,"GET /me/tracks":1,"GET /me/following":2,"GET /me/playlists":1}
    resync after external change 13 {"GET /me/albums":9,"GET /me/tracks":1,"GET /me/following":2,"GET /me/playlists":1}; home: Shelf Artists 160 Albums 399 Songs 5,003 Playlists 7 Genres 20 Search Now Playin

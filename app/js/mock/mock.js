@@ -25,6 +25,7 @@ export function install({ fault } = {}) {
     dropScopes: server.dropScopes,
     removeDevice: server.removeDevice,
     addDevice: server.addDevice,
+    activateDevice: server.activateDevice,
     get ids() { return server.ids(); },
     get lastAuthorizeUrl() { return sessionStorage.getItem('shelf.mock.lastAuthorizeUrl'); },
   };

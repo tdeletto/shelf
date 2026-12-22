@@ -1,4 +1,4 @@
-PASS Songs (5,000): scroll the whole list in 300px steps; no blank gaps; DOM bounded {"steps":1001,"gaps":[],"gapCount":0,"maxOpts":34,"maxNodes":313,"ms":33343,"p95":33,"height":300904,"last":"5000"}
+PASS Songs (5,000): scroll the whole list in 300px steps; no blank gaps; DOM bounded {"steps":1001,"gaps":[],"gapCount":0,"maxOpts":34,"maxNodes":313,"ms":33341,"p95":33,"height":300904,"last":"5000"}
 PASS Songs: fast fling (scrollTop jumps of 4000px) never leaves an empty viewport 
 PASS A–Z index: tap "M" jumps to M section; bubble shows; empty letter jumps to next first row: The Midnight Foxes; rail width 44
 PASS Type-ahead with "l" inside a word must not toggle the library (B: L shortcut conflict) 
