@@ -29,7 +29,6 @@ function saveTokens(json, refreshToken, sessionId, scope) {
 }
 export const isSignedIn = () => !!readTokens();
 export function grantedScopes() { return (readTokens()?.scope || '').split(/\s+/).filter(Boolean); }
-/** Scopes Shelf needs that the stored token lacks (e.g. after an app update). */
 /** SDK scopes the stored token lacks (an older grant): the browser player can't sign in. */
 export function missingSdkScopes() {
   const t = readTokens();
@@ -37,6 +36,7 @@ export function missingSdkScopes() {
   const g = new Set(grantedScopes());
   return SDK_SCOPES.filter((s) => !g.has(s));
 }
+/** Scopes Shelf asks for that the stored token lacks (e.g. after an app update). */
 export function missingScopes() {
   const t = readTokens();
   if (!t || !t.scope) return [];

@@ -297,7 +297,22 @@ async function syncFollowed() {
   await db.replaceAll('artists', list);
 }
 
+// Playlists added or removed lately: id → { rec (null = removed), done (0 while the request runs) }.
+// A list fetched around the same time may predate the change, so the change wins over it.
+const playlistEdits = new Map();
+const EDIT_GRACE_MS = 30_000;
+function withRecentEdits(list, fetchedFrom) {
+  for (const [id, e] of playlistEdits) {
+    if (e.done && e.done < fetchedFrom - EDIT_GRACE_MS) { playlistEdits.delete(id); continue; }
+    const at = list.findIndex((p) => p.id === id);
+    if (!e.rec && at >= 0) list.splice(at, 1);
+    else if (e.rec && at < 0) list.push(e.rec);
+  }
+  return list.sort((a, b) => a.pos - b.pos);
+}
+
 async function syncPlaylists() {
+  const from = Date.now();
   const list = [];
   let offset = 0;
   for (;;) {
@@ -315,12 +330,13 @@ async function syncPlaylists() {
     if (!page.next || !page.items.length) break;
     offset += page.items.length;
   }
-  S.playlists = list;
-  await db.replaceAll('playlists', list);
+  S.playlists = withRecentEdits(list, from);
+  await db.replaceAll('playlists', S.playlists);
 }
 
 export async function clear() {
   S.tracks = new Map(); S.albums = new Map(); S.followed = new Map(); S.playlists = []; S.meta = null;
+  playlistEdits.clear();
   dirtyT = new Set(); dirtyA = new Set();
   await db.clearAll();
   changed();
@@ -464,6 +480,35 @@ export async function setArtistFollowed(artist, follow) {
     throw e;
   }
   await db.replaceAll('artists', [...S.followed.values()]).catch(() => {});
+}
+
+export const isPlaylistSaved = (id) => S.playlists.some((p) => p.id === id);
+/** Removing your own playlist deletes it from the Spotify account, so callers ask first. */
+export const ownsPlaylist = (p) => !!p?.ownerId && p.ownerId === S.meta?.userId;
+/** p: a library playlist record, or the same fields for one that isn't saved. */
+export async function setPlaylistSaved(p, saved) {
+  const had = getPlaylist(p.id);
+  const put = (rec) => { S.playlists = [...S.playlists.filter((x) => x.id !== rec.id), rec].sort((a, b) => a.pos - b.pos); };
+  const drop = () => { S.playlists = S.playlists.filter((x) => x.id !== p.id); };
+  const uri = `spotify:playlist:${p.id}`;
+  if (saved) put({ collaborative: false, snapshot: '', total: 0, ...p, uri, pos: p.pos ?? Math.min(0, ...S.playlists.map((x) => x.pos)) - 1 });
+  else drop();
+  const edit = { rec: saved ? getPlaylist(p.id) : null, done: 0 };
+  playlistEdits.set(p.id, edit);
+  changed();
+  try {
+    await (saved ? sp.saveToLibrary([uri]) : sp.removeFromLibrary([uri]));
+    edit.done = Date.now();
+  } catch (e) {
+    if (playlistEdits.get(p.id) === edit) {
+      playlistEdits.delete(p.id);
+      if (had) put(had); else drop();
+      changed();
+    }
+    throw e;
+  } finally {
+    await db.replaceAll('playlists', S.playlists).catch(() => {}); // also after a failure: a sync may have stored the list meanwhile
+  }
 }
 
 /** Remember an artist image fetched for the artist page (followed artists only are persisted). */

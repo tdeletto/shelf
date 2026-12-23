@@ -1,6 +1,6 @@
 // Fetch wrapper for the Web API: token, 401 refresh-once, 429 (quota vs rate limit), 403/404/5xx
 // messages, GET de-duplication, and in-memory + IndexedDB response caching.
-import { API_BASE, LS } from './config.js';
+import { API_BASE, LS, PLAYLIST_SCOPE } from './config.js';
 import { transport } from './transport.js';
 import * as auth from './auth.js';
 import * as bus from './bus.js';
@@ -188,7 +188,8 @@ function describe(status, err, path, key) {
     if (/not be registered|not registered/i.test(err.message)) {
       return new ApiError('Spotify turned this request away: your Spotify account isn’t on this app’s User Management list.', { ...o, code: 'NOT_ALLOWLISTED' });
     }
-    const missing = auth.missingScopes();
+    // Older grants lack the optional playlist scope; it is checked before use, so it never explains a 403.
+    const missing = auth.missingScopes().filter((s) => s !== PLAYLIST_SCOPE);
     if (missing.length) return new ApiError('Shelf is missing a permission. Reconnecting fixes this.', { ...o, code: 'SCOPE' });
     if (isPlayer) {
       if (err.reason === 'PREMIUM_REQUIRED') return new ApiError('Playback needs Premium. Controlling playback requires Spotify Premium on the account you signed in with.', { ...o, code: 'PREMIUM' });

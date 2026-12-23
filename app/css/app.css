@@ -622,3 +622,9 @@ body:has(#np-layer.open) .toast-host { bottom: calc(env(safe-area-inset-bottom) 
 .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--surface); box-shadow: var(--shadow-card); transition: transform var(--dur-quick) var(--ease-out); }
 [aria-checked="true"] > .switch { background: var(--accent); }
 [aria-checked="true"] > .switch::after { transform: translateX(18px); }
+/* Narrow phones: Play, Shuffle, library and ⋯ fit on one line (album and playlist pages). */
+@media (max-width: 359px) {
+  .l-actions { gap: 4px; }
+  .l-actions .grow { flex: 1 1 0; margin-left: -4px; }
+  .l-actions > .btn { padding-inline: 13px; }
+}

@@ -34,16 +34,17 @@ function freshState() {
     saved: D.savedAlbums.map((x) => [...x]),
     liked: D.liked.map((x) => [...x]),
     followed: [...D.followed],
+    playlists: D.playlists.map((p) => p.id),
   };
 }
-function persist() { localStorage.setItem(KEY_STATE, JSON.stringify({ saved: S.saved, liked: S.liked, followed: S.followed })); }
+function persist() { localStorage.setItem(KEY_STATE, JSON.stringify({ saved: S.saved, liked: S.liked, followed: S.followed, playlists: S.playlists })); }
 export function init() {
   if (D) return;
   D = generate();
   let lib = null;
   try { lib = JSON.parse(localStorage.getItem(KEY_STATE) || 'null'); } catch { /* ignore */ }
   S = {
-    ...(lib || freshState()),
+    ...freshState(), ...lib,
     devices: [
       { id: 'mockdev-livingroom-0001', name: 'Living Room speaker', type: 'Speaker', volume_percent: 40, supports_volume: true },
       { id: 'mockdev-wholehouse-0002', name: 'Whole House', type: 'CastAudio', volume_percent: 35, supports_volume: true },
@@ -319,7 +320,7 @@ async function route(method, url, body) {
   }
   if (method === 'GET' && path === '/me/playlists') {
     const limit = intParam(q, 'limit', 20, 50, 1); const offset = intParam(q, 'offset', 0, 100000);
-    return ok(paging(url.toString(), D.playlists, offset, limit, (p) => playlistObj(p, false)));
+    return ok(paging(url.toString(), S.playlists.map((id) => D.playlists.find((p) => p.id === id)), offset, limit, (p) => playlistObj(p, false)));
   }
   if (path === '/me/library' && (method === 'PUT' || method === 'DELETE')) {
     const uris = (q.get('uris') || '').split(',').filter(Boolean);
@@ -331,7 +332,10 @@ async function route(method, url, body) {
       if (type === 'track') { S.liked = S.liked.filter((x) => x[0] !== id); if (method === 'PUT') S.liked.unshift([id, now]); }
       else if (type === 'album') { S.saved = S.saved.filter((x) => x[0] !== id); if (method === 'PUT') S.saved.unshift([id, now]); }
       else if (type === 'artist') { S.followed = S.followed.filter((x) => x !== id); if (method === 'PUT') S.followed.unshift(id); }
-      else throw err(400, 'Unsupported URI type');
+      else if (type === 'playlist') {
+        if (!authState().scope?.split(' ').includes('playlist-modify-public')) throw err(403, 'Insufficient client scope');
+        S.playlists = S.playlists.filter((x) => x !== id); if (method === 'PUT') S.playlists.unshift(id);
+      } else throw err(400, 'Unsupported URI type');
     }
     persist();
     return { status: 200, body: null };
@@ -339,7 +343,7 @@ async function route(method, url, body) {
   if (method === 'GET' && path === '/me/library/contains') {
     const uris = (q.get('uris') || '').split(',').filter(Boolean);
     if (!uris.length || uris.length > 40) throw err(400, 'Bad request: uris');
-    return ok(uris.map((u) => { const [, t, id] = u.split(':'); return t === 'track' ? S.liked.some((x) => x[0] === id) : t === 'album' ? S.saved.some((x) => x[0] === id) : S.followed.includes(id); }));
+    return ok(uris.map((u) => { const [, t, id] = u.split(':'); return t === 'track' ? S.liked.some((x) => x[0] === id) : t === 'album' ? S.saved.some((x) => x[0] === id) : t === 'playlist' ? S.playlists.includes(id) : S.followed.includes(id); }));
   }
   if (method === 'GET' && seg[0] === 'albums' && seg.length >= 2) {
     const al = D.AL.get(seg[1]);
@@ -532,5 +536,5 @@ export const removeDevice = (id) => { S.devices = S.devices.filter((d) => d.id !
 export const addDevice = (d) => { if (!deviceById(d.id)) S.devices.push({ volume_percent: 70, supports_volume: false, ...d }); };
 /** Test hook: choose a device in the Spotify app (makes it active, nothing playing yet). */
 export const activateDevice = (id) => { P().deviceId = id; };
-export const debugState = () => ({ player: { ...S.player, list: S.player.list.length }, saved: S.saved.length, liked: S.liked.length, followed: S.followed.length, devices: S.devices.map(devObj) });
+export const debugState = () => ({ player: { ...S.player, list: S.player.list.length }, saved: S.saved.length, liked: S.liked.length, followed: S.followed.length, playlists: [...S.playlists], devices: S.devices.map(devObj) });
 export { colorArt };

@@ -2,13 +2,14 @@
 // ⋯ menus, and the empty / error states with the copy from the design spec (§10).
 import { h, icon, bars } from './dom.js';
 import { names, plural } from './format.js';
-import { actionSheet } from './sheet.js';
+import { actionSheet, openSheet } from './sheet.js';
 import { toast, errorToast } from './toast.js';
 import { rowEl } from './listbox.js';
 import * as library from '../library.js';
 import * as player from '../player.js';
 import * as auth from '../auth.js';
 import * as router from '../router.js';
+import { PLAYLIST_SCOPE } from '../config.js';
 
 export const DASHBOARD = 'https://developer.spotify.com/dashboard';
 
@@ -59,7 +60,7 @@ export async function toggleWithToast(isOn, set, after) {
   } catch (e) { errorToast(e); after?.(); }
 }
 /** Icon toggle: add-circle (ink-2) ↔ in-library (accent-text). variant: 'add' (rows) | 'lib'. */
-export function libToggle({ isOn, set, variant = 'lib', name = '', label = '' }) {
+export function libToggle({ isOn, set, toggle, variant = 'lib', name = '', label = '' }) {
   const btn = h('button.iconbtn', { type: 'button', class: variant, tabindex: variant === 'add' ? '-1' : null });
   const paint = () => {
     const on = isOn();
@@ -69,7 +70,7 @@ export function libToggle({ isOn, set, variant = 'lib', name = '', label = '' })
     btn.setAttribute('aria-label', label || `Add ${name || 'this'} to library`);
     btn.replaceChildren(icon(on ? 'in-library' : 'add-circle'));
   };
-  btn.addEventListener('click', (e) => { e.stopPropagation(); toggleWithToast(isOn, set, paint); });
+  btn.addEventListener('click', (e) => { e.stopPropagation(); if (toggle) toggle(paint); else toggleWithToast(isOn, set, paint); });
   btn.addEventListener('pointerdown', (e) => e.stopPropagation());
   paint();
   btn.paint = paint;
@@ -78,6 +79,45 @@ export function libToggle({ isOn, set, variant = 'lib', name = '', label = '' })
 export const albumLib = (id) => ({ isOn: () => library.isAlbumSaved(id), set: (on) => library.setAlbumSaved(id, on) });
 export const trackLib = (i) => ({ isOn: () => library.isLiked(i.id), set: (on) => library.setTrackLiked(trackForLibrary(i), on) });
 export const artistLib = (a) => ({ isOn: () => library.isFollowed(a.id), set: (on) => library.setArtistFollowed(a.raw || a, on) });
+/** Playlists: ask for the extra permission on first use, and confirm before deleting your own. */
+export const playlistLib = (p) => {
+  const rec = library.getPlaylist(p.id) || p; // keeps its place in the list for Undo
+  const l = { isOn: () => library.isPlaylistSaved(p.id), set: (on) => library.setPlaylistSaved(rec, on) };
+  l.toggle = (after) => {
+    if (!library.hasData()) { toast('Your library is still loading. Try again in a moment.'); return; }
+    if (auth.missingScopes().includes(PLAYLIST_SCOPE)) {
+      confirmSheet({
+        title: 'Allow playlist changes?', action: 'Continue to Spotify', cls: 'btn-playlist-scope',
+        body: 'Shelf needs one more Spotify permission to add or remove playlists. Spotify will ask you to agree. Its wording covers managing your public playlists; Shelf only adds and removes them.',
+        fn: () => auth.signIn(),
+      });
+      return;
+    }
+    const go = () => toggleWithToast(l.isOn, l.set, after);
+    if (!l.isOn() || !library.ownsPlaylist(rec)) { go(); return; }
+    confirmSheet({
+      title: `Delete “${rec.name}”?`, action: 'Delete playlist', cls: 'btn-delete-playlist', fn: go,
+      body: 'You made this playlist, so removing it deletes it from your Spotify account, not only from Shelf.',
+    });
+  };
+  return l;
+};
+function confirmSheet({ title, body, action, cls, fn }) {
+  const s = openSheet({ title, className: 'confirm', content: [
+    h('p.note', body),
+    h('div.btn-row',
+      h('button.btn.solid', { type: 'button', class: cls, on: { click: () => { s.close(); fn(); } } }, action),
+      h('button.btn.outline', { type: 'button', on: { click: () => s.close() } }, 'Cancel')),
+  ] });
+}
+/** The add/remove line for a playlist's ⋯ menu. */
+export function playlistLibAction(p, after) {
+  if (!library.hasData()) return null; // first sync still running: saved or not is unknown
+  const l = playlistLib(p);
+  const on = l.isOn();
+  const label = !on ? 'Add to library' : library.ownsPlaylist(p) ? 'Delete playlist' : 'Remove from library';
+  return { label, icon: on ? 'remove-circle' : 'add-circle', fn: () => l.toggle(after) };
+}
 const libKey = (l) => ({ toggle: () => toggleWithToast(l.isOn, l.set) });
 
 // ---------- playing state ----------
@@ -171,6 +211,12 @@ export function playlistDesc(p) {
   const uri = p.uri || `spotify:playlist:${p.id}`;
   return {
     href: `#/playlist/${p.id}`,
+    lib: { toggle: () => playlistLib(p).toggle() },
+    menu: () => actionSheet(p.name, [
+      playlistLibAction(p),
+      { label: 'Open in Spotify', icon: 'external', href: library.openUrl(uri), external: true },
+      { label: 'Copy link', icon: 'copy', fn: () => copyText(library.openUrl(uri), 'Link copied') },
+    ]),
     render: () => rowEl({ art: art(p.imgS), title: p.name, sub: [p.ownerName ? `by ${p.ownerName}` : '', p.total != null ? plural(p.total, 'song') : ''].filter(Boolean).join(' · '), playing: isPlayingContext(uri) }),
   };
 }

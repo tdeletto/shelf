@@ -12,7 +12,7 @@ export const savedTracks = (offset = 0) => request('/me/tracks', { query: { limi
 export const followedArtists = (after) => request('/me/following', { query: { type: 'artist', limit: 50, after } });
 export const myPlaylists = (offset = 0) => request('/me/playlists', { query: { limit: 50, offset } });
 
-/** Save/remove any URIs (tracks, albums, artists). Max 40 per request. */
+/** Save/remove any URIs (tracks, albums, artists, playlists). Max 40 per request. */
 async function libraryWrite(method, uris) {
   for (let i = 0; i < uris.length; i += 40) {
     await request('/me/library', { method, query: { uris: csv(uris.slice(i, i + 40)) } });

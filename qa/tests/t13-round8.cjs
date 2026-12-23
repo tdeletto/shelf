@@ -1,7 +1,7 @@
 // Round 8: browser-player scopes and reconnect flow, SDK error copy, no email stored; R7-1..R7-3.
 const { chromium, signedIn, go, shot, watch } = require('./lib.cjs');
 const { test, assert, summary } = require('./runner.cjs');
-const EXPECTED = ['user-library-read', 'user-library-modify', 'user-follow-read', 'user-follow-modify', 'playlist-read-private', 'playlist-read-collaborative', 'user-read-playback-state', 'user-modify-playback-state', 'streaming', 'user-read-email', 'user-read-private'];
+const EXPECTED = ['user-library-read', 'user-library-modify', 'user-follow-read', 'user-follow-modify', 'playlist-modify-public', 'playlist-read-private', 'playlist-read-collaborative', 'user-read-playback-state', 'user-modify-playback-state', 'streaming', 'user-read-email', 'user-read-private'];
 const toastText = (page) => page.innerText('#toasts').catch(() => '');
 const sdkState = (page) => page.evaluate(async () => { const sdk = await import(new URL('js/sdk.js', location.href).href); return { status: sdk.status(), err: sdk.errorText?.() || '', reconnect: sdk.needsReconnect() }; });
 async function agree(page) { await page.waitForSelector('#mock-agree', { timeout: 15000 }); await page.$eval('#mock-agree', (b) => b.click()); await page.waitForTimeout(2500); }
@@ -11,11 +11,11 @@ async function agree(page) { await page.waitForSelector('#mock-agree', { timeout
   const sink = [];
   let { page } = await signedIn(browser, 'desktop', { label: 'r8', sink });
 
-  await test('Authorize URL requests exactly the 11 needed scopes (9 + user-read-email + user-read-private), no duplicates', async () => {
+  await test('Authorize URL requests exactly the 12 needed scopes (10 + user-read-email + user-read-private), no duplicates', async () => {
     const url = await page.evaluate(() => window.__shelfMock.lastAuthorizeUrl);
     const sc = new URL(url).searchParams.get('scope').split(' ');
     const extra = sc.filter((s) => !EXPECTED.includes(s)), missing = EXPECTED.filter((s) => !sc.includes(s));
-    assert(sc.length === 11 && new Set(sc).size === 11 && !extra.length && !missing.length, JSON.stringify({ sc, extra, missing }));
+    assert(sc.length === 12 && new Set(sc).size === 12 && !extra.length && !missing.length, JSON.stringify({ sc, extra, missing }));
     return sc.join(' ');
   });
 

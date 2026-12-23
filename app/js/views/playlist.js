@@ -4,13 +4,14 @@
 import { h, icon } from '../ui/dom.js';
 import { names, plural, longTime } from '../ui/format.js';
 import { errorToast } from '../ui/toast.js';
-import { attribution, errorState, emptyState, copyText, queueAll } from '../ui/rows.js';
+import { attribution, errorState, emptyState, copyText, queueAll, libToggle, playlistLib, playlistLibAction } from '../ui/rows.js';
 import { actionSheet } from '../ui/sheet.js';
 import { linerScreen, linerHead, coverEl, playButtons, trackList, skeletonTracks, fadeTitleOn } from './liner.js';
 import { hintOf, onPlayingChange } from './common.js';
 import * as library from '../library.js';
 import * as sp from '../spotify.js';
 import * as player from '../player.js';
+import * as bus from '../bus.js';
 
 /** Description text with any HTML removed (parsed inertly, never inserted as HTML). */
 function stripHtml(s) {
@@ -34,6 +35,7 @@ export default function playlist(ctx) {
   const play = (i) => player.playContext(uri, { offsetUri: tracks[i]?.uri, item: tracks[i] ? hintOf(tracks[i]) : undefined }).catch(errorToast);
   const tl = trackList({ ctx, scroller: s.scroll, label: 'Playlist songs', onPlay: play, twoLine: true });
   let cleanupFade = () => {};
+  let lib = null;
 
   function paintMeta() {
     const total = meta.total ?? tracks.length;
@@ -50,8 +52,11 @@ export default function playlist(ctx) {
       requestAnimationFrame(() => { if (clamp.scrollHeight > clamp.clientHeight + 2) moreBtn.hidden = false; });
     }
     paintMeta();
+    lib = libToggle({ ...playlistLib(meta), name: meta.name });
+    lib.hidden = !meta.name || !library.hasData(); // not until we know the playlist and whether it's saved
     const openMenu = () => actionSheet(meta.name, [
       tracks.length ? { label: 'Add to queue', icon: 'queue', fn: () => queueAll(null, tracks) } : null,
+      meta.name ? playlistLibAction(meta, () => lib.paint()) : null,
       { label: 'Open in Spotify', icon: 'external', href: library.openUrl(uri), external: true },
       { label: 'Copy link', icon: 'copy', fn: () => copyText(library.openUrl(uri), 'Link copied') },
     ]);
@@ -64,7 +69,7 @@ export default function playlist(ctx) {
       meta: null,
       actions: [metaEl, h('div.l-actions',
         playButtons({ play: () => play(0), shuffle: () => player.setShuffle(true).then(() => play(0)).catch(errorToast) }),
-        h('span.grow'),
+        h('span.grow'), lib,
         h('button.iconbtn', { type: 'button', 'aria-label': 'More', on: { click: openMenu } }, icon('more')))],
     });
     s.body.replaceChildren(head.el, tl.el, status, attribution(uri));
@@ -75,7 +80,7 @@ export default function playlist(ctx) {
 
   sp.playlist(id).then((p) => {
     if (!alive) return;
-    meta = { ...meta, id, name: p.name, description: p.description, ownerName: p.owner?.display_name || p.owner?.id, total: (p.items || p.tracks)?.total ?? meta.total, ...library.pickImages(p.images) };
+    meta = { ...meta, id, name: p.name, description: p.description, ownerId: p.owner?.id || '', ownerName: p.owner?.display_name || p.owner?.id, total: (p.items || p.tracks)?.total ?? meta.total, ...library.pickImages(p.images) };
     paintHead();
   }).catch(() => {});
 
@@ -118,6 +123,9 @@ export default function playlist(ctx) {
   const nearEnd = () => { if (alive && next != null && s.scroll.scrollTop + s.scroll.clientHeight * 2 > s.scroll.scrollHeight) loadMore(); };
   s.scroll.addEventListener('scroll', nearEnd, { passive: true });
   loadMore();
-  const off = onPlayingChange(() => tl.refresh());
-  return () => { alive = false; off(); cleanupFade(); };
+  const offs = [
+    onPlayingChange(() => tl.refresh()),
+    bus.on('library:sync-end', () => { if (lib.hidden) paintHead(); else lib.paint(); }),
+  ];
+  return () => { alive = false; offs.forEach((o) => o()); cleanupFade(); };
 }

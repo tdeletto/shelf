@@ -62,6 +62,7 @@ non-commercial use. For wider use, apply at <https://developer.spotify.com/busin
 | `user-library-modify` | save/remove albums and songs (`/me/library`) |
 | `user-follow-read` | followed artists |
 | `user-follow-modify` | save/remove artists (`/me/library` with artist URIs) |
+| `playlist-modify-public` | add/remove playlists (`/me/library` with playlist URIs); older sign-ins are asked on first use |
 | `playlist-read-private` | your playlists and their songs |
 | `playlist-read-collaborative` | include collaborative playlists in your list |
 | `user-read-playback-state` | now playing, devices, queue |

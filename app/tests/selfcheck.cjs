@@ -65,7 +65,7 @@ const toastText = (page) => page.locator('#toasts').innerText();
     assert(p.get('state')?.length >= 16, 'state');
     const scopes = p.get('scope').split(' ');
     // user-read-email and user-read-private: the Web Playback SDK rejects a token without them.
-    const want = ['user-library-read', 'user-library-modify', 'user-follow-read', 'user-follow-modify', 'playlist-read-private', 'playlist-read-collaborative', 'user-read-playback-state', 'user-modify-playback-state', 'streaming', 'user-read-email', 'user-read-private'];
+    const want = ['user-library-read', 'user-library-modify', 'user-follow-read', 'user-follow-modify', 'playlist-modify-public', 'playlist-read-private', 'playlist-read-collaborative', 'user-read-playback-state', 'user-modify-playback-state', 'streaming', 'user-read-email', 'user-read-private'];
     for (const s of want) assert(scopes.includes(s), `scope ${s}`);
     assert(scopes.length === want.length, `only the scopes Shelf needs: ${scopes}`);
     await ctx.close();

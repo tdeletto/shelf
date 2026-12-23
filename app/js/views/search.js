@@ -77,7 +77,7 @@ export default function search(ctx) {
         play: () => player.playUris(items.slice(i, i + 100).map((x) => x.uri), 0, { item: hintOf(it) }).catch(errorToast),
       });
     }
-    return playlistDesc({ id: it.id, uri: it.uri, name: it.name, ownerName: it.owner?.display_name || it.owner?.id, total: (it.items || it.tracks)?.total, ...library.pickImages(it.images) });
+    return playlistDesc({ id: it.id, uri: it.uri, name: it.name, ownerId: it.owner?.id || '', ownerName: it.owner?.display_name || it.owner?.id, total: (it.items || it.tracks)?.total, ...library.pickImages(it.images) });
   };
 
   function clearLists() { lists.forEach((l) => l.destroy()); lists = []; }

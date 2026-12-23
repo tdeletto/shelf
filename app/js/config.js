@@ -10,6 +10,7 @@ export const SCOPES = [
   'user-library-modify',        // save/remove albums and songs (/me/library)
   'user-follow-read',           // followed artists (/me/following)
   'user-follow-modify',         // save/remove artists (/me/library with artist URIs)
+  'playlist-modify-public',     // add/remove playlists (/me/library with playlist URIs)
   'playlist-read-private',      // your playlists and their items
   'playlist-read-collaborative',// include collaborative playlists in /me/playlists
   'user-read-playback-state',   // player state, devices, queue
@@ -20,6 +21,8 @@ export const SCOPES = [
   'user-read-email',
   'user-read-private',
 ];
+/** Added later, and only needed to add/remove playlists: asked for on first use, never required. */
+export const PLAYLIST_SCOPE = 'playlist-modify-public';
 /** Scopes the Web Playback SDK needs on the token. */
 export const SDK_SCOPES = ['streaming', 'user-read-email', 'user-read-private'];
 

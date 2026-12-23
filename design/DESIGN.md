@@ -54,7 +54,7 @@ Artwork in the reference is placeholder. The dashed "Spotify logo" box marks whe
   - Redirect URI is the app's own directory URL (D-3).
   - Paths are relative (D-4).
   - Settings › Account shows display name, avatar, "Signed in to Spotify" and the Premium note, with no email or plan (D-5).
-  - Playlists can't be saved or added; Shelf doesn't request `playlist-modify-public` (D-6).
+  - Playlists can't be saved or added; Shelf doesn't request `playlist-modify-public` (D-6). *Superseded: see §2.5.*
 - **Narrow screens and zoom (D-7):** behaviour below 360px and at 200% zoom is specified, with frames 19 and 20 in the reference.
 - **Smaller fixes:**
   - Toast placement over sheets and Now Playing (D-8).
@@ -241,7 +241,7 @@ Same as the liner page, with these differences:
 - If there is a description, show it in Newsreader italic 16/24 ink-2, at most 3 lines with "More" to expand. Strip any HTML.
 - The meta line is "24 songs · 1 hr 32 min".
 - Track rows add the artist as a second line (14 ink-2), so rows are 60px.
-- **No save toggle (D-6).** Shelf does not request `playlist-modify-public`, because that scope would also allow editing the user's public playlists. So the actions row is Play, Shuffle and ⋯ (Add to queue, Open in Spotify, Copy link). To save a playlist, use Open in Spotify.
+- **Library toggle (replaces D-6, at the user's request).** Between Shuffle and ⋯, as on albums; also in the ⋯ and long-press menus. It needs `playlist-modify-public`, asked for in a sheet on first use, never up front. Someone else's playlist is removed at once with Undo. Your own asks first ("Delete playlist"), because removing it deletes it from the Spotify account.
 - Load tracks 50 per page as the user scrolls. Show skeleton rows at the end while the next page loads.
 
 ### 2.6 Genres
