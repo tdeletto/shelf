@@ -119,7 +119,7 @@ Everywhere: now-playing bar with output pill → Output picker
 
 - The top bar shows the wordmark "Shelf" (Newsreader italic 24) in the centre and a Settings icon button on the right. There is no back button.
 - **Card 1 (Library):** Artists, Albums, Songs, Playlists, Genres. Counts come from the cached library. Genres shows how many genres the user keeps.
-- **Card 2:** Search, then Now Playing. The Now Playing row's subtitle is "Song · Artist", in rust with the bars icon while something plays. When nothing plays, the subtitle reads "Nothing playing" in ink-2.
+- **Card 2:** Search, Shuffle my library, then Now Playing. Shuffle my library plays 100 random songs drawn from liked songs and saved albums, each song once and avoiding the same artist twice in a row; the row is hidden while the library is empty. The Now Playing row's subtitle is "Song · Artist", in rust with the bars icon while something plays. When nothing plays, the subtitle reads "Nothing playing" in ink-2.
 - Below the cards, centred, 13px ink-2: "Library updated 2 hours ago · **Refresh**". Refresh is an accent-text link. While refreshing, the line reads "Updating library…", and when done it returns to "Library updated just now".
 - Settings sits in the top bar only, so it stays unobtrusive.
 
@@ -138,6 +138,11 @@ Everywhere: now-playing bar with output pill → Output picker
   - Store the choice locally.
   - Section headers follow the sort: letters for Title and Artist; decades for Year, written "1970s" or "2020s" with a lowercase s and **not uppercased** (the decade header turns off `text-transform`; R2-5); "This month", "Earlier this year", then years for Recently added.
   - The A–Z index only shows for Title and Artist. Type-to-jump always matches the album title.
+- **Album covers (carousel):** a covers button beside Sort opens `#/covers`: a full screen on phone, the pane on desktop. It shares the sort order, and the phone remembers which view was used last.
+  - The centre cover is flat; side covers turn 66°, overlap and sit further back. **This knowingly departs from Spotify's artwork guideline (don't animate or distort), at the user's request.** Artwork is still never cropped or overlaid with text.
+  - Flick, drag, wheel, arrows, Page Up/Down, Home/End, letters, or the slider. Tapping a side cover brings it to the centre; tapping the centre one (or Enter, or Songs) turns it over to show its songs. The dice picks a random album. Phones that can vibrate give a light tick per cover.
+  - Below: title (links to the album), artist, year and song count, Play/Pause, Songs, dice, slider. The section letter or decade is above the covers.
+  - Reduced motion: no gliding, turning or vibration.
 - **Songs:** text rows. Title is the song, subtitle is "Artist · Album". There is no chevron: tapping a row plays it, with the rest of the list as the queue. The ⋯ menu (long-press, or right-click on desktop) offers: **Song details**, Go to album, Go to artist, Add to queue, Remove from library, Open in Spotify.
 
 ### 2.3 Artist page (liner style)

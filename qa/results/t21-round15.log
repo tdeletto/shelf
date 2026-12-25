@@ -1,0 +1,19 @@
+PASS Touch (CDP): flick glides; a finger on the moving row catches it; vertical swipe does not move covers; second finger is harmless; drag ending off-stage settles {"flick":7,"moving":11,"caught":11,"caughtFlip":0,"vert":0,"two":{"at":0,"dragging":0},"before":0,"off":{"at":16,"dragging":0,"integer":true},"mis":0}
+FAIL Touch long-press on the centre cover opens the album menu (contextmenu) and does not open songs :: {"menu":0,"songs":1} (Chromium emulation may not synthesize contextmenu from a touch long-press)
+PASS Opening songs while the row is moving (Enter / Songs button / double-tap centre) shows the songs of the album the title names {"enter":{"back":"Blue Sky (Deluxe Edition)","title":"Blue Sky (Deluxe Edition)","n":1},"button":{"back":"City Signal","title":"City Signal","n":1},"dbl":{"n":1},"rapid":{"n":0,"hiddenCovers":0,"expanded":"false"}}
+PASS Slider, dice and sort while songs are open: songs close, no stuck hidden cover {"slider":{"n":0,"hidden":0},"dice":{"n":0,"hidden":0}}
+FAIL Library changes while open: externalChange + Refresh and resetLibrary keep the place when the album remains; removing the current album lands nearby, not at the start :: {"t0":"Dream River","t1":"Dream River","i0":30,"r2":{"title":"Blue","at":0,"stillThere":false},"mis1":0,"mis2":0}
+FAIL Failed and slow artwork: never the wrong cover; failed images are not re-requested every frame during a fling :: {"bad":101,"slow":101,"uniqueBad":12,"mis":0,"visible":9,"broken":0}
+PASS Leaving the page stops animation frames; elements stay bounded after many flings {"counts":[152,152,152,152,153],"rafAfterLeaving2s":0,"heapMB":23}
+PASS Keys on the focused stage: Space, /, ? and Shift+S/Shift+A behave as globally (no carousel move, no stray type-ahead) {"space":"no move","help":true,"slash":"#/search"}
+PASS Desktop: resize across 1024px with covers open keeps the album and shows no console errors {"t0":"Blue Sky (Deluxe Edition)","mid":{"url":"#/covers","title":"Blue Sky (Deluxe Edition)"},"end":{"url":"#/covers","title":"Blue Sky (Deluxe Edition)"}}
+FAIL Phone a11y light: axe clean, visible focus, 44px targets, slider value text :: {"v":[],"order":["cv-stage:390x468:ring","cv-title:358x44:ring","tlink:93x44:ring","btn:112x44:ring","btn:112x44:ring","iconbtn:44x44:ring","range:342x44:NO-RING"],"vt":"Blue, Viktor Varga, 1 of 400","small":[]}
+FAIL Phone a11y dark: axe clean, visible focus, 44px targets, slider value text :: {"v":[],"order":["cv-stage:390x468:ring","cv-title:358x44:ring","tlink:93x44:ring","btn:112x44:ring","btn:112x44:ring","iconbtn:44x44:ring","range:342x44:NO-RING"],"vt":"Blue, Viktor Varga, 1 of 400","small":[]}
+PASS small phone 320x568: covers, title, buttons and slider visible without horizontal overflow {"stage":"ok","title":"ok","play":"ok","songs":"ok","dice":"ok","scrub":"ok","hScroll":false}
+PASS below the 320px reflow minimum (390 at 200%) — informational: covers, title, buttons and slider visible without horizontal overflow INFO {"stage":"off 16..316","title":"off 16..16","play":"ok","songs":"off 152..264","dice":"off 272..316","scrub":"off 0..0","hScroll":false}
+PASS landscape 740x360 (slider hidden by design): covers, title, buttons and slider visible without horizontal overflow {"stage":"ok","title":"ok","play":"ok","songs":"ok","dice":"ok","scrub":"off 0..0","hScroll":false}
+PASS Shuffle my library: no device → picker → plays 100; keyboard activation; offline shows a message {"sub":"Shuffle my library 5,452 songs, from liked songs and albums","picker":4,"list1":100,"playing1":true,"list2":100,"sameOrder":false,"rowOff":1,"offMsg":"You’re offline. Playback needs a connection."}
+PASS Covers page offline: opens from cache and shows covers (data URLs) without errors {"covers":5,"title":"Blue","songs":1}
+PASS No console errors 1411 expected 404s from the bad-artwork test
+
+12/17 passed

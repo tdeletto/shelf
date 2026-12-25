@@ -220,9 +220,9 @@ export function playlistDesc(p) {
     render: () => rowEl({ art: art(p.imgS), title: p.name, sub: [p.ownerName ? `by ${p.ownerName}` : '', p.total != null ? plural(p.total, 'song') : ''].filter(Boolean).join(' · '), playing: isPlayingContext(uri) }),
   };
 }
-export const menuDesc = (href, title, { count = '', sub = '', playing = false, action } = {}) => ({
+export const menuDesc = (href, title, { count = '', sub = '', playing = false, action, chevron = true } = {}) => ({
   href, action,
-  render: () => rowEl({ title, count, sub, playing }),
+  render: () => rowEl({ title, count, sub, playing, chevron }),
 });
 
 export function albumMenu(a, tracks) {

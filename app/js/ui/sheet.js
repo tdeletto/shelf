@@ -45,9 +45,11 @@ export function openSheet({ title, content, onClose, className = '', popover = f
     e.preventDefault(); e.stopPropagation(); close();
   }
   document.addEventListener('keydown', onKey, true);
-  // Scrim click closes, except in the first 300ms (lifting the finger after a long-press).
-  const openedAt = performance.now();
-  dlg.addEventListener('click', (e) => { if (e.target === dlg && !asPopover && performance.now() - openedAt > 300) close(); });
+  // A scrim click closes, but only when the press began on the scrim too: lifting the finger after
+  // the long-press that opened this menu also arrives as a click here, however long the hold was.
+  let pressed = false;
+  dlg.addEventListener('pointerdown', (e) => { pressed = e.target === dlg; });
+  dlg.addEventListener('click', (e) => { if (e.target === dlg && pressed && !asPopover) close(); });
   // Desktop popover is non-modal: it closes when focus leaves it.
   let tabbing = false;
   if (asPopover) {

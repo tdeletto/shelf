@@ -45,7 +45,7 @@ export function redirectUri() {
 
 export function isMock() { return localStorage.getItem(LS.mock) === '1'; }
 
-const PREF_DEFAULTS = { shortcuts: true, includeAlbumTracks: false, albumSort: 'title', useBrowserPlayer: true };
+const PREF_DEFAULTS = { shortcuts: true, includeAlbumTracks: false, albumSort: 'title', albumView: 'list', useBrowserPlayer: true };
 /** Character-key shortcuts (Shift+letters, /, ?) on? Settings › Keyboard (WCAG 2.1.4). */
 export const shortcutsOn = () => prefs().shortcuts !== false;
 export function prefs() {

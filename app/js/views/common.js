@@ -21,6 +21,27 @@ export function shuffled(arr) {
   return a;
 }
 
+/** Songs "Shuffle my library" draws from: liked songs and every song on saved albums, once each. */
+export function libraryPool() {
+  const seen = new Set();
+  return library.songs(true).filter((t) => {
+    const k = `${t.name}|${t.artists[0]?.id || ''}`.toLowerCase(); // the same song liked and on an album
+    return !seen.has(k) && seen.add(k);
+  });
+}
+/** Play 100 random library songs (the most one request takes), avoiding the same artist twice in a row. */
+export function shuffleLibrary() {
+  const rest = shuffled(libraryPool()).slice(0, 100);
+  const list = [];
+  while (rest.length) {
+    const last = list[list.length - 1]?.artists[0]?.id;
+    const i = rest.findIndex((t) => t.artists[0]?.id !== last);
+    list.push(...rest.splice(Math.max(0, i), 1));
+  }
+  if (!list.length) return Promise.resolve();
+  return player.playUris(list.map((t) => t.uri), 0, { item: hintOf(list[0]) });
+}
+
 /** Calls fn when the playing track or context changes (for "playing" row marks). */
 export function onPlayingChange(fn) {
   let key = '';

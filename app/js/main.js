@@ -47,6 +47,7 @@ const music = () => ({ label: 'Music', hash: '#/' });
 router.route('/', v('home'));
 router.route('/artists', v('artists'), { back: music });
 router.route('/albums', v('albums'), { back: music });
+router.route('/covers', v('covers'), { area: 'pane', back: () => ({ label: 'Albums', hash: '#/albums' }) });
 router.route('/songs', v('songs'), { back: music });
 router.route('/playlists', v('playlists'), { back: music });
 router.route('/genres', v('genres'), { back: music });
