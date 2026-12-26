@@ -1,0 +1,8 @@
+artists.bin and genres.json say which genres an artist belongs to, keyed by Spotify artist id.
+They are built by app/tools/build-genres.py from:
+
+- MusicBrainz (https://musicbrainz.org), MetaBrainz Foundation. Genre data: CC BY-NC-SA 3.0,
+  https://creativecommons.org/licenses/by-nc-sa/3.0/. Changed: reduced to genre names per artist.
+- Wikidata (https://www.wikidata.org). CC0.
+
+These two files are therefore shared under CC BY-NC-SA 3.0: credit MusicBrainz, no commercial use.

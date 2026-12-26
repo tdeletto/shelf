@@ -4,6 +4,7 @@ import { screen, pullToRefresh } from '../ui/screen.js';
 import { listbox } from '../ui/listbox.js';
 import { menuDesc } from '../ui/rows.js';
 import { ago } from '../ui/format.js';
+import { pickGenre } from '../ui/genrepicker.js';
 import { errorToast } from '../ui/toast.js';
 import { onPlayingChange, libraryPool, shuffleLibrary } from './common.js';
 import { prefs } from '../config.js';
@@ -19,14 +20,16 @@ export default function home(ctx) {
   });
   pullToRefresh(scroll);
   const n = (x) => (library.hasData() ? x.toLocaleString() : '');
+  // On a phone each list opens the way it was last used: as a list or as covers.
+  const to = (list, one) => (!ctx.desktop && prefs()[`${one}View`] === 'covers' ? (list === 'albums' ? '#/covers' : `#/covers/${list}`) : `#/${list}`);
   const libItems = () => {
     const c = library.counts();
     return [
-      ['#/artists', 'Artists', n(c.artists)],
-      [!ctx.desktop && prefs().albumView === 'covers' ? '#/covers' : '#/albums', 'Albums', n(c.albums)],
-      ['#/songs', 'Songs', n(c.songs)],
-      ['#/playlists', 'Playlists', n(c.playlists)],
-      ['#/genres', 'Genres', genres.list().length.toLocaleString()],
+      [to('artists', 'artist'), 'Artists', n(c.artists)],
+      [to('albums', 'album'), 'Albums', n(c.albums)],
+      [to('songs', 'song'), 'Songs', n(c.songs)],
+      [to('playlists', 'playlist'), 'Playlists', n(c.playlists)],
+      [to('genres', 'genre'), 'Genres', genres.list().length.toLocaleString()],
     ];
   };
   const lib = listbox({ ctx, scroller: scroll, label: 'Library', items: libItems(), textOf: (x) => x[1], row: ([href, title, count]) => menuDesc(href, title, { count }) });
@@ -37,11 +40,11 @@ export default function home(ctx) {
   };
   // Counted once per library change, not on every repaint.
   let pool = 0;
-  const moreItems = () => { pool = libraryPool().length; return [['#/search', 'Search'], ...(pool ? [['shuffle', 'Shuffle my library']] : []), ['#/now', 'Now Playing']]; };
+  const moreItems = () => { pool = libraryPool().length; return [['#/search', 'Search'], ...(pool ? [['shuffle', 'Shuffle my library'], ['shuffle-genre', 'Shuffle a genre']] : []), ['#/now', 'Now Playing']]; };
   const more = listbox({
-    ctx, scroller: scroll, label: 'Search and Now Playing', textOf: (x) => x[1],
+    ctx, scroller: scroll, label: 'Search, shuffle and Now Playing', textOf: (x) => x[1],
     items: moreItems(),
-    row: ([href, title]) => (href === 'shuffle' ? menuDesc(null, title, { sub: `${pool.toLocaleString()} ${pool === 1 ? 'song' : 'songs'}, from liked songs and albums`, chevron: false, action: () => shuffleLibrary().catch(errorToast) }) : href === '#/now' ? menuDesc(href, title, np()) : menuDesc(href, title)),
+    row: ([href, title]) => (href === 'shuffle' ? menuDesc(null, title, { sub: `${pool.toLocaleString()} ${pool === 1 ? 'song' : 'songs'}, from liked songs and albums`, chevron: false, action: () => shuffleLibrary().catch(errorToast) }) : href === 'shuffle-genre' ? menuDesc(null, title, { chevron: false, sub: 'From your library', action: () => pickGenre({ kind: 'songs', items: libraryPool(), all: false, title: 'Shuffle a genre', onPick: (g) => shuffleLibrary(g).catch(errorToast) }) }) : href === '#/now' ? menuDesc(href, title, np()) : menuDesc(href, title)),
   });
   const updated = h('p.updated', { role: 'status' });
   const paintUpdated = () => {

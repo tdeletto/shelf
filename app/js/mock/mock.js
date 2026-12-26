@@ -2,6 +2,7 @@
 // Everything above those seams (auth, api, library, player, views) runs unchanged.
 import { transport } from '../transport.js';
 import * as auth from '../auth.js';
+import * as artistGenres from '../artistgenres.js';
 import * as sdk from '../sdk.js';
 import * as server from './server.js';
 import { h, add, fill } from '../ui/dom.js';
@@ -10,6 +11,7 @@ export function install({ fault } = {}) {
   server.init();
   if (fault) server.setConfig({ fault });
   transport.set(server.mockFetch);
+  artistGenres.setSource(server.artistGenres);
   auth.setNavigator(showConsent);
   sdk.setLoader(async () => { await import('./sdk.js'); });
   if (!auth.getClientId()) auth.setClientId('0123456789abcdef0123456789abcdef');

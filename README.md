@@ -10,3 +10,10 @@ playing, and choose where it plays. It has no feeds or recommendations.
 - `qa/` holds the tests.
 
 Live at <https://tdeletto.github.io/shelf/> (GitHub Pages, deployed by `.github/workflows/pages.yml`).
+
+## Genre data
+
+Spotify gives Personal-tier apps no artist genres, so genre filters use a table shipped in `app/data`,
+built by `app/tools/build-genres.py` from [MusicBrainz](https://musicbrainz.org) (genres are
+CC BY-NC-SA 3.0) and [Wikidata](https://www.wikidata.org) (CC0). See `app/data/LICENSE.txt`.
+Lookups happen on the device; your library is not sent to either.

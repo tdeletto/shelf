@@ -4,6 +4,7 @@ import { h, icon } from '../ui/dom.js';
 import { screen } from '../ui/screen.js';
 import { listbox, rowEl } from '../ui/listbox.js';
 import { emptyState, centered } from '../ui/rows.js';
+import { coversButton } from './common.js';
 import * as genres from '../genres.js';
 import { toast } from '../ui/toast.js';
 
@@ -11,7 +12,8 @@ export default function genresView(ctx) {
   let editing = false;
   let adding = false;
   const editBtn = h('button.textbtn', { type: 'button', on: { click: () => { editing = !editing; adding = false; paint(); } } }, 'Edit');
-  const { scroll } = screen(ctx, { title: 'Genres', right: [editBtn] });
+  const coversBtn = coversButton('#/covers/genres', 'genre');
+  const { scroll } = screen(ctx, { title: 'Genres', right: [coversBtn, editBtn] });
   let list = null;
 
   function paint() {
@@ -19,6 +21,7 @@ export default function genresView(ctx) {
     const items = genres.list();
     editBtn.textContent = editing ? 'Done' : 'Edit';
     editBtn.hidden = !items.length && !editing;
+    coversBtn.hidden = editing || !items.length;
     scroll.classList.remove('center');
     if (!items.length && !editing) {
       centered(scroll, emptyState({ icon: 'genre', title: 'No genres', body: 'Add a genre to browse it across Spotify.', action: { label: 'Add genre', solid: true, fn: () => { editing = true; adding = true; paint(); } } }));

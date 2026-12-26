@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const app = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SKIP = new Set(['tests', 'tools', 'sw.js', 'README.md', 'node_modules']);
+const SKIP = new Set(['data', 'tests', 'tools', 'sw.js', 'README.md', 'node_modules']);
 const files = [];
 (function walk(dir) {
   for (const name of readdirSync(dir).sort()) {
@@ -20,7 +20,11 @@ const files = [];
 const hash = createHash('sha256');
 for (const f of files) hash.update(f).update(readFileSync(join(app, f)));
 const version = hash.digest('hex').slice(0, 10);
-const block = `// PRECACHE-START\nconst VERSION = '${version}';\nconst PRECACHE = ${JSON.stringify(['./', ...files], null, 2)};\n// PRECACHE-END`;
+// The genre table is large and rarely changes: cached on first use, under its own version.
+const dataHash = createHash('sha256');
+for (const f of ['data/genres.json', 'data/artists.bin']) dataHash.update(readFileSync(join(app, f)));
+const dataVersion = dataHash.digest('hex').slice(0, 10);
+const block = `// PRECACHE-START\nconst VERSION = '${version}';\nconst DATA_VERSION = '${dataVersion}';\nconst PRECACHE = ${JSON.stringify(['./', ...files], null, 2)};\n// PRECACHE-END`;
 const swPath = join(app, 'sw.js');
 const sw = readFileSync(swPath, 'utf8').replace(/\/\/ PRECACHE-START[\s\S]*?\/\/ PRECACHE-END/, block);
 writeFileSync(swPath, sw);

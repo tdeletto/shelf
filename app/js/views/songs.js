@@ -1,4 +1,4 @@
-import { libraryScreen, hintOf } from './common.js';
+import { coversButton, libraryScreen, hintOf } from './common.js';
 import { songDesc } from '../ui/rows.js';
 import { errorToast } from '../ui/toast.js';
 import * as library from '../library.js';
@@ -8,6 +8,8 @@ import * as player from '../player.js';
 export default function songs(ctx) {
   const view = libraryScreen(ctx, {
     title: 'Songs',
+    right: [coversButton('#/covers/songs', 'song')],
+    filterKind: 'songs',
     items: () => library.songs(false),
     desc: (t, i) => songDesc(t, {
       play: () => {

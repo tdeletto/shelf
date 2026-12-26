@@ -119,7 +119,7 @@ Everywhere: now-playing bar with output pill → Output picker
 
 - The top bar shows the wordmark "Shelf" (Newsreader italic 24) in the centre and a Settings icon button on the right. There is no back button.
 - **Card 1 (Library):** Artists, Albums, Songs, Playlists, Genres. Counts come from the cached library. Genres shows how many genres the user keeps.
-- **Card 2:** Search, Shuffle my library, then Now Playing. Shuffle my library plays 100 random songs drawn from liked songs and saved albums, each song once and avoiding the same artist twice in a row; the row is hidden while the library is empty. The Now Playing row's subtitle is "Song · Artist", in rust with the bars icon while something plays. When nothing plays, the subtitle reads "Nothing playing" in ink-2.
+- **Card 2:** Search, Shuffle my library, then Now Playing. Shuffle my library plays 100 random songs drawn from liked songs and saved albums, each song once and avoiding the same artist twice in a row; the row is hidden while the library is empty. **Shuffle a genre** below it opens the genre sheet with counts and plays 100 random songs of the chosen genre. The Now Playing row's subtitle is "Song · Artist", in rust with the bars icon while something plays. When nothing plays, the subtitle reads "Nothing playing" in ink-2.
 - Below the cards, centred, 13px ink-2: "Library updated 2 hours ago · **Refresh**". Refresh is an accent-text link. While refreshing, the line reads "Updating library…", and when done it returns to "Library updated just now".
 - Settings sits in the top bar only, so it stays unobtrusive.
 
@@ -250,6 +250,14 @@ Same as the liner page, with these differences:
 - Load tracks 50 per page as the user scrolls. Show skeleton rows at the end while the next page loads.
 
 ### 2.6 Genres
+
+**Genre filter (Albums, Songs, Artists, Playlists; lists and covers).** A chip above the list reads "All genres" and opens a sheet: "All genres", the user's own genres with counts, then "More styles" found in the library. When on, the chip shows the genre in accent text with a clear button. A list and its covers share the filter; it lasts until the app is closed.
+- Genres belong to artists. They come from a table shipped with the app (`app/data`, built from MusicBrainz and Wikidata by `app/tools/build-genres.py`) and looked up on the device, so nothing about the library is sent anywhere. The sheet says what share of the list is covered.
+- A song or album takes its main artist's genres; the others count only when nothing is known about the main one. Broad genres include their styles ("Folk" covers "indie folk").
+- A playlist matches when at least a quarter of its songs do. Its songs are read from Spotify the first time playlists are filtered, then kept until the playlist changes. Playlists whose songs Spotify doesn't share are left out, and the sheet says so.
+
+**Covers for Artists, Songs, Playlists and Genres.** Same carousel as Albums (§2.2), opened from the covers button in each list and remembered per list on phone. Artists without a photo show one of their library covers. Tapping a song plays it from there on; the others turn over to show songs. Genres are plain tiles with the name; Shuffle plays that genre from the library, or from Spotify if the library has none.
+
 
 The Personal tier has no artist genres, so genres cannot group the library. Instead, Genres is a list of genres the user keeps. Each genre browses the whole catalogue with the search filter `genre:"name"`.
 

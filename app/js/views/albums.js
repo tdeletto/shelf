@@ -2,12 +2,11 @@
 // The covers button switches to the carousel (covers.js), which shares the sort order.
 // Section headers follow the sort; the A–Z index shows only for Title and Artist.
 import { h, icon } from '../ui/dom.js';
-import { libraryScreen } from './common.js';
+import { libraryScreen, coversButton } from './common.js';
 import { albumDesc } from '../ui/rows.js';
 import { openSheet } from '../ui/sheet.js';
 import * as library from '../library.js';
 import * as bus from '../bus.js';
-import { setPref } from '../config.js';
 
 const KEY = 'shelf.albumSort';
 const SORTS = [['title', 'Title'], ['artist', 'Artist'], ['year', 'Year, newest first'], ['recent', 'Recently added']];
@@ -48,7 +47,6 @@ export function sortButton() {
 
 export default function albums(ctx) {
   let sort = getSort();
-  const coversBtn = h('a.iconbtn.covers-view', { href: '#/covers', 'aria-label': 'Browse covers', on: { click: () => setPref('albumView', 'covers') } }, icon('covers'));
   const scr = libraryScreen(ctx, {
     title: 'Albums',
     items: () => library.albums(sort),
@@ -56,7 +54,8 @@ export default function albums(ctx) {
     letter: (a) => sectionOf(sort, a),
     textOf: (a) => a.name,
     azEnabled: () => sort === 'title' || sort === 'artist',
-    right: [coversBtn, sortButton()],
+    right: [coversButton('#/covers', 'album'), sortButton()],
+    filterKind: 'albums',
     className: 'art-list',
     empty: { icon: 'album', title: 'No saved albums', body: 'Albums you save show up here. Find one with Search and tap Add.' },
   });

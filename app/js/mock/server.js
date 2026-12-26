@@ -61,6 +61,9 @@ export function ids() {
 }
 export function resetLibrary() { S.saved = D.savedAlbums.map((x) => [...x]); S.liked = D.liked.map((x) => [...x]); S.followed = [...D.followed]; persist(); }
 
+/** Stands in for the bundled genre table; every 12th artist is unknown, as in real life. */
+export const artistGenres = (id) => { const a = D.A.get(id); return a && D.artists.indexOf(a) % 12 !== 11 ? a.genres : []; };
+
 /** Simulate changes made in another Spotify app (tests incremental sync). */
 export function externalChange() {
   const likedSet = new Set(S.liked.map((x) => x[0]));

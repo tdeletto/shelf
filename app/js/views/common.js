@@ -1,9 +1,12 @@
 // Helpers shared by views.
-import { h } from '../ui/dom.js';
+import { h, icon } from '../ui/dom.js';
 import { screen, pullToRefresh } from '../ui/screen.js';
 import { listbox, skeleton } from '../ui/listbox.js';
 import { azIndex } from '../ui/az.js';
 import { emptyState, centered, trackInfo } from '../ui/rows.js';
+import { genreChip } from '../ui/genrepicker.js';
+import { setPref } from '../config.js';
+import * as filter from '../genrefilter.js';
 import * as library from '../library.js';
 import * as player from '../player.js';
 import * as bus from '../bus.js';
@@ -29,18 +32,26 @@ export function libraryPool() {
     return !seen.has(k) && seen.add(k);
   });
 }
-/** Play 100 random library songs (the most one request takes), avoiding the same artist twice in a row. */
-export function shuffleLibrary() {
-  const rest = shuffled(libraryPool()).slice(0, 100);
+/** Reorders so the same artist isn't heard twice in a row where that can be avoided. */
+export function spread(tracks) {
+  const rest = tracks.slice(0, 100);
   const list = [];
   while (rest.length) {
     const last = list[list.length - 1]?.artists[0]?.id;
     const i = rest.findIndex((t) => t.artists[0]?.id !== last);
     list.push(...rest.splice(Math.max(0, i), 1));
   }
+  return list;
+}
+/** Play 100 random library songs (the most one request takes), from one genre or all of them. */
+export function shuffleLibrary(genre = '') {
+  const list = spread(shuffled(filter.apply('songs', libraryPool(), genre)));
   if (!list.length) return Promise.resolve();
   return player.playUris(list.map((t) => t.uri), 0, { item: hintOf(list[0]) });
 }
+
+/** Opens a list's covers carousel and remembers the choice for next time. */
+export const coversButton = (hash, one) => h('a.iconbtn.covers-view', { href: hash, 'aria-label': 'Browse covers', on: { click: () => setPref(`${one}View`, 'covers') } }, icon('covers'));
 
 /** Calls fn when the playing track or context changes (for "playing" row marks). */
 export function onPlayingChange(fn) {
@@ -54,36 +65,46 @@ export function onPlayingChange(fn) {
 }
 
 /** Library-backed A–Z list screen with skeleton, empty state, A–Z index and pull-to-refresh. */
-export function libraryScreen(ctx, { title, items, desc, letter, empty, label, textOf, className = '', right = [], azEnabled }) {
+export function libraryScreen(ctx, { title, items, desc, letter, empty, label, textOf, className = '', right = [], azEnabled, filterKind = '' }) {
   const { scroll } = screen(ctx, { title, right });
   const wrap = h('div');
-  scroll.append(wrap);
+  const chip = filterKind ? genreChip(filterKind) : null;
+  const show = () => { if (wrap.parentNode !== scroll) { scroll.classList.remove('center'); scroll.replaceChildren(...[chip?.el, wrap].filter(Boolean)); } };
+  show();
   pullToRefresh(scroll);
   let list = null;
   let az = null;
 
   function paint() {
-    const data = items();
+    const data = filterKind ? filter.apply(filterKind, items()) : items();
     if (!data.length) {
       list?.destroy(); list = null;
       az?.destroy(); az?.sync?.();
       if (!library.hasData() || library.syncing()) {
         scroll.classList.remove('center');
         wrap.replaceChildren(h('p.sync-line', { role: 'status' }, library.progressText()), skeleton({ rows: 4, art: className.includes('art'), letter: !!letter, groups: 3 }));
-        if (wrap.parentNode !== scroll) scroll.replaceChildren(wrap);
+        show();
+        return;
+      }
+      const g = filterKind && filter.get(filterKind);
+      if (g) {
+        show();
+        wrap.replaceChildren(emptyState({ icon: 'genre', title: `No ${g} ${title.toLowerCase()}`, body: 'Nothing in this list matches that genre.', action: { label: 'Show all genres', fn: () => filter.set(filterKind, '') } }));
         return;
       }
       centered(scroll, emptyState({ ...empty, action: empty.action || { label: 'Search Spotify', href: '#/search' } }));
       return;
     }
-    if (wrap.parentNode !== scroll) { scroll.classList.remove('center'); scroll.replaceChildren(wrap); }
+    show();
     if (list) { list.setItems(data); az?.sync(); return; }
     list = listbox({ ctx, scroller: scroll, label: label || title, items: data, row: (it, i) => desc(it, i, list), letterOf: letter, textOf, className });
     wrap.replaceChildren(list.el);
     if (letter) az = azIndex(ctx.el, scroll, list, azEnabled ? { enabled: azEnabled } : {});
   }
+  const rebuild = () => { list?.destroy(); az?.destroy(); az = null; list = null; ctx.el.querySelectorAll('.az, .az-bubble').forEach((n) => n.remove()); scroll.classList.remove('has-az'); scroll.scrollTop = 0; paint(); };
   paint();
   const offs = [
+    bus.on('genre:filter', (k) => { if (k === filterKind) rebuild(); }),
     bus.on('library:changed', paint),
     bus.on('library:sync-end', paint),
     bus.on('library:progress', () => { const l = wrap.querySelector('.sync-line'); if (l) l.textContent = library.progressText(); }),
@@ -91,7 +112,7 @@ export function libraryScreen(ctx, { title, items, desc, letter, empty, label, t
   ];
   return {
     get list() { return list; },
-    rebuild() { list?.destroy(); az?.destroy(); az?.sync && (az = null); list = null; ctx.el.querySelectorAll('.az, .az-bubble').forEach((n) => n.remove()); scroll.classList.remove('has-az'); scroll.scrollTop = 0; paint(); },
-    cleanup: () => { offs.forEach((o) => o()); list?.destroy(); az?.destroy(); },
+rebuild,
+    cleanup: () => { chip?.destroy(); offs.forEach((o) => o()); list?.destroy(); az?.destroy(); },
   };
 }

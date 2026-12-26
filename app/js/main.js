@@ -48,6 +48,8 @@ router.route('/', v('home'));
 router.route('/artists', v('artists'), { back: music });
 router.route('/albums', v('albums'), { back: music });
 router.route('/covers', v('covers'), { area: 'pane', back: () => ({ label: 'Albums', hash: '#/albums' }) });
+const LISTS = { artists: 'Artists', songs: 'Songs', playlists: 'Playlists', genres: 'Genres', albums: 'Albums' };
+router.route('/covers/:kind', v('covers'), { area: 'pane', back: (p) => ({ label: LISTS[p.kind] || 'Albums', hash: LISTS[p.kind] ? `#/${p.kind}` : '#/albums' }) });
 router.route('/songs', v('songs'), { back: music });
 router.route('/playlists', v('playlists'), { back: music });
 router.route('/genres', v('genres'), { back: music });
